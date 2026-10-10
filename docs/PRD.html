@@ -1,0 +1,355 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PRD — Complete Maintenance Management</title>
+<!-- Print copy of docs/PRD.md. The markdown is the source; regenerate this from it. -->
+<style>
+  :root {
+    --ink: #111;
+    --muted: #555;
+    --rule: #111;
+    --faint: #ddd;
+    --wash: #f6f6f4;
+  }
+  * { box-sizing: border-box; }
+  html { font-size: 11pt; }
+  body {
+    margin: 0;
+    padding: 2.5rem 1.25rem 4rem;
+    color: var(--ink);
+    background: #fff;
+    font-family: "Inter", "Segoe UI", system-ui, -apple-system, sans-serif;
+    line-height: 1.5;
+  }
+  main { max-width: 46rem; margin: 0 auto; }
+  h1 { font-size: 1.9rem; line-height: 1.2; margin: 0 0 .25rem; letter-spacing: -.01em; }
+  .meta { color: var(--muted); margin: 0 0 1.5rem; }
+  h2 {
+    font-size: 1.3rem;
+    margin: 2.2rem 0 .6rem;
+    padding-top: .5rem;
+    border-top: 1.5px solid var(--rule);
+  }
+  h3 { font-size: 1.05rem; margin: 1.4rem 0 .4rem; }
+  p, ul, ol { margin: 0 0 .75rem; }
+  ul, ol { padding-left: 1.4rem; }
+  li { margin-bottom: .3rem; }
+  em.success { display: block; color: var(--muted); font-style: italic; }
+  .lede { font-size: 1.05rem; }
+  .rule {
+    margin: 1rem 0;
+    padding: .7rem .9rem;
+    border-left: 3px solid var(--rule);
+    background: var(--wash);
+    font-weight: 600;
+  }
+  .table-wrap { overflow-x: auto; margin: 0 0 1rem; }
+  table { width: 100%; border-collapse: collapse; font-size: .9rem; }
+  th, td {
+    text-align: left;
+    vertical-align: top;
+    padding: .4rem .5rem;
+    border-bottom: 1px solid var(--faint);
+  }
+  thead th { border-bottom: 1.5px solid var(--rule); }
+  td:first-child { font-weight: 600; white-space: nowrap; }
+  code { font-family: ui-monospace, Consolas, monospace; font-size: .85em; }
+  .appendix { color: var(--muted); }
+  .appendix h2 { color: var(--ink); }
+
+  @page { size: A4; margin: 18mm 16mm 20mm; }
+  @media print {
+    html { font-size: 10pt; }
+    body { padding: 0; }
+    main { max-width: none; }
+    h2 { break-after: avoid; }
+    h3 { break-after: avoid; }
+    tr, li, .rule { break-inside: avoid; }
+    table { break-inside: auto; }
+    thead { display: table-header-group; }
+    .table-wrap { overflow: visible; }
+    .appendix { break-before: page; }
+  }
+</style>
+</head>
+<body>
+<main>
+
+<h1>Product Requirements — Complete Maintenance Management</h1>
+<p class="meta">Working title · Draft 1 · 10 October 2026</p>
+
+<p>This document describes what the product is for, who it serves, and what it must let them do — in the words a customer would use. It deliberately says nothing about how it is built. Where <code>SPECIFICATION.md</code> is the contract between a developer and an agent, this is the contract between the product and the people who will use it. If the two ever disagree about <em>what the user experiences</em>, this one should win and the spec should change.</p>
+
+<h2>1. The one-paragraph pitch</h2>
+<p class="lede">Every organisation that keeps physical things running — a plant, a farm, a fleet, a building, a ship — carries a huge, living body of knowledge about those things: what they are, what they're made of, what was measured, what was done, what's due, and who did it. Today that knowledge is scattered across people's heads, clipboards, spreadsheets, photos on phones, and rigid maintenance systems that make you fit your world into their forms. <strong>This app lets the people who do the work build a faithful, shared, living model of their things — by simply walking it, naming it, and writing down what they see — and then keeps that model trustworthy, findable, and theirs, online or off.</strong></p>
+
+<h2>2. The problem</h2>
+<ul>
+  <li><strong>Knowledge leaves with people.</strong> The technician who knows that pump #3 runs hot, that the spare filter is a different part number, and that the gauge reads 5 psi low — retires, and the knowledge goes too.</li>
+  <li><strong>Existing systems impose a shape.</strong> Traditional maintenance software arrives with a fixed schema: these asset types, these fields, these screens. Real sites don't fit, so people work around the system and the real record lives elsewhere.</li>
+  <li><strong>The record is untrusted.</strong> When a value can be overwritten with no trace, nobody quite believes it. Audits become archaeology.</li>
+  <li><strong>The work happens where the signal isn't.</strong> Basements, plant rooms, fields, ships' holds, remote sites. A tool that needs a connection is a tool that waits until later — and later the details are gone.</li>
+  <li><strong>One picture never suits everyone.</strong> An electrician sees the building as circuits; a facilities manager sees floors and rooms; a planner sees a list of overdue work; a quality lead sees inspection points. They are all looking at the same things.</li>
+</ul>
+
+<h2>3. Who it is for</h2>
+<p>The product is sector-agnostic. The roles below recur in every sector, under different job titles.</p>
+<div class="table-wrap"><table>
+  <thead><tr><th>Role</th><th>What they need from the product</th><th>What makes them switch off</th></tr></thead>
+  <tbody>
+    <tr><td>The technician</td><td>Find the thing in front of them in seconds, read and record facts with a thumb, see what's owed and what's been done. Works offline without thinking about it.</td><td>Forms, mandatory fields, typing on a phone, losing an entry to a dropped signal.</td></tr>
+    <tr><td>The supervisor / planner</td><td>See all the work in an area, what's overdue, what's unrecorded, who did what. Set up how their team's screens look.</td><td>Having to ask people what they did; reports that need a spreadsheet to read.</td></tr>
+    <tr><td>The manager / owner</td><td>Confidence that the record is complete and true; a vocabulary that matches how their organisation talks.</td><td>Software that makes their people slower; jargon.</td></tr>
+    <tr><td>The librarian</td><td>Curate the shared vocabulary — the kinds of facts and work the organisation records — and the starting point every new thing gets. (Often the supervisor wearing another hat.)</td><td>Duplicates nobody can tidy; changes they can't trace.</td></tr>
+    <tr><td>The auditor / inspector</td><td>Who knew what, when; what was approved, and whether it has changed since.</td><td>Records that can be silently edited.</td></tr>
+    <tr><td>The visitor</td><td>Contractor or new starter: get oriented quickly in someone else's site and contribute without breaking anything.</td><td>A wall of unfamiliar structure.</td></tr>
+  </tbody>
+</table></div>
+
+<h2>4. Product principles</h2>
+<p>These are the promises the product makes. Every feature should be checkable against them.</p>
+<ol>
+  <li><strong>Everything is a thing made of things.</strong> A site is made of buildings, a building of systems, a system of machines, a machine of parts. You find anything by walking down from where you are, and you always know where you are and how to get back.</li>
+  <li><strong>Facts live where they belong.</strong> What's true about a pump is written on the pump — not in a separate register, report, or spreadsheet.</li>
+  <li><strong>Name it first; everything else is optional.</strong> Adding a thing or a fact starts with a name. A fact with no value yet is not an error — it's a reminder that something is owed ("this pump has a serial number; nobody has read the plate yet").</li>
+  <li><strong>Edit where you stand.</strong> No edit modes, no separate forms, no "save and return". Read it, tap it, change it, carry on.</li>
+  <li><strong>Nothing is lost.</strong> Every change is kept, with who and when. Every value can be walked back. Every delete can be undone in the moment and restored later.</li>
+  <li><strong>The basement works like the office.</strong> Everything works offline, identically. The app catches up by itself when it can. Nobody ever has to think about sync.</li>
+  <li><strong>One shared truth, many personal views.</strong> There is one record. How each person <em>arranges</em> it — what's first, what's hidden, how it's grouped, what it's called — is theirs, and never silently changes anyone else's screen.</li>
+  <li><strong>The people who use it grow it.</strong> The kinds of facts the organisation records aren't rationed by an administrator. Anyone can coin a new one; reusing an existing one is always the easier path.</li>
+  <li><strong>Words are a setting.</strong> Whether you call it a job, task, work order, ticket, or action; an asset, item, location, or equipment — is the organisation's choice, not ours.</li>
+  <li><strong>Calm, document-like, information-first.</strong> The screen looks like a well-kept record, not a dashboard. The information is the foreground.</li>
+</ol>
+
+<h2>5. The core concepts, in the user's words</h2>
+<p>The product has a small number of concepts. Each has a <strong>default name</strong> and a set of <strong>alternative names</strong> an organisation can choose (see §9, Vocabulary).</p>
+<div class="table-wrap"><table>
+  <thead><tr><th>Concept</th><th>What it is to the user</th><th>Default name</th><th>Common alternatives</th></tr></thead>
+  <tbody>
+    <tr><td>Thing</td><td>Anything you keep track of: a site, a building, a machine, a component, a location, a vehicle. Made of other things.</td><td>Asset</td><td>Equipment, Item, Location, Unit, Component</td></tr>
+    <tr><td>Fact</td><td>One piece of recorded knowledge about a thing: a serial number, a pressure reading, a condition, a photo, a link.</td><td>Field</td><td>Attribute, Property, Spec, Detail</td></tr>
+    <tr><td>History</td><td>Every value a fact has ever had, who set it, and when.</td><td>History</td><td>Audit trail, Changes</td></tr>
+    <tr><td>Fact type</td><td>A reusable kind of fact — "Discharge Pressure (psi, normal 120–160)" — shared across the organisation so the same fact means the same thing everywhere.</td><td>Field definition</td><td>Attribute type, Data point, Spec type</td></tr>
+    <tr><td>The Library</td><td>The shared collection of fact types: what the organisation knows how to record.</td><td>Field Library</td><td>Catalogue, Dictionary, Data standards</td></tr>
+    <tr><td>Work</td><td>Something to be done to or about a thing. Has its own facts (status, priority, owner, due date) and its own history.</td><td>Job</td><td>Task, Work order, Ticket, Action, Project</td></tr>
+    <tr><td>Log</td><td>Time-stamped notes about a thing and everything under it — the running diary.</td><td>Logbook</td><td>Daybook, Diary, Shift log, Notes</td></tr>
+    <tr><td>Link</td><td>A pointer from one thing (or fact) to another, anywhere — "spare is stored <em>here</em>", "fed from <em>that</em> breaker".</td><td>Link</td><td>Reference, Related</td></tr>
+    <tr><td>Person</td><td>Someone who uses the product, with their own preferences and their own view.</td><td>Person</td><td>User, Member, Staff</td></tr>
+    <tr><td>Team</td><td>A group of people who share defaults and see the record the same way.</td><td>Team</td><td>Crew, Department, Shift, Site team</td></tr>
+    <tr><td>View</td><td>A person's or team's arrangement of the record: order, grouping, what's hidden, what's pinned.</td><td>View</td><td>Layout, Perspective</td></tr>
+    <tr><td>Pack</td><td>A ready-made starting point for a sector: fact types, the facts every new thing starts with, and the vocabulary.</td><td>Starter pack</td><td>Template set, Sector pack</td></tr>
+  </tbody>
+</table></div>
+<p><strong>What users never see:</strong> that all of these are, underneath, the same kind of record; that the "tree" is really a web; how anything is stored or synced.</p>
+
+<h2>6. How the record is organised</h2>
+<h3>6.1 A tree on the surface</h3>
+<p>The user always sees a tree: one place at the top (the home list of top-level things), and, when they tap into a thing, that thing at the top with its parts listed beneath it. Up goes back. That is the whole navigation model, and it should stay that simple.</p>
+
+<h3>6.2 A web underneath — revealed only as needed</h3>
+<p>Real things belong to more than one picture. A pump sits in <em>Building A → Plant Room 2</em>, but it is also part of <em>the Chilled Water System</em>, on <em>the Critical Spares list</em>, and in <em>Dave's weekly round</em>. The product must support a thing <strong>appearing in several places without being copied</strong> — edit it in one place and it's edited everywhere, because it <em>is</em> one thing.</p>
+<p>Requirements:</p>
+<ul>
+  <li>Every thing has <strong>one home</strong> — the place it physically or primarily lives.</li>
+  <li>A thing can <strong>also appear</strong> under other things. Each appearance can be removed without deleting the thing ("remove from this list" is never "delete").</li>
+  <li>The user is told, quietly, when what they're looking at also lives elsewhere ("also in 2 places"), and can go there.</li>
+  <li><strong>No user should ever have to understand graphs</strong> to use this. Someone who never uses a second appearance should never notice the capability exists.</li>
+</ul>
+
+<h3>6.3 Gathered views</h3>
+<p>Some places in the tree don't hold things — they <em>gather</em> them. "All the work under this building." "Every photo below this machine." "Every log entry for this site this week." These stay current by themselves, and they appear at every level, so the question "what's going on <em>below here</em>?" always has an answer one tap away.</p>
+
+<h2>7. Key experiences</h2>
+<p>These are the journeys the product must make excellent, roughly in the order a new organisation meets them.</p>
+
+<h3>7.1 First ten minutes</h3>
+<p>A new organisation picks a <strong>starter pack</strong> for its sector (or a blank start). The Library fills with sensible fact types, every new thing they create arrives with a few useful facts already waiting to be filled in, and the vocabulary reads like their own trade. They create their first site and first machine in under a minute, without reading anything.</p>
+<p><em class="success">Success: a useful first asset, with facts, before the person has wondered how anything works.</em></p>
+
+<h3>7.2 Capture in the field</h3>
+<p>A technician walks up to a machine. They find it — by walking down the tree, by searching its name, or (later) by scanning a tag on it. They see at a glance which facts are filled and which are still owed (unfilled facts look quieter, so the labels read as a to-do list). They double-tap a value, type the reading, and move on. If the reading is outside its normal range, they see it immediately. None of this depends on a signal.</p>
+<p><em class="success">Success: recording a reading takes seconds and never fails.</em></p>
+
+<h3>7.3 Answer a question</h3>
+<p>"What has this valve's pressure been doing?" "Who changed this serial number, and when?" "What's overdue below the east wing?" "Where's the spare for this?" Every one of these is answered from where the person already is: open the fact to see its history; open the gathered work for the area; follow the link.</p>
+<p><em class="success">Success: no question about a thing requires leaving the thing.</em></p>
+
+<h3>7.4 Plan and do work</h3>
+<p>Anyone can raise work against a thing. Work has its own facts (status, owner, priority, due date), its own history, and its own notes. Every level of the tree shows the work gathered beneath it, so a supervisor sees the building's work and a technician sees the machine's. Closing work is recorded like any other change.</p>
+<p><em>Later:</em> work that recurs (scheduled maintenance), work that requires sign-off, work that spans many things.</p>
+
+<h3>7.5 Grow the vocabulary</h3>
+<p>A technician needs to record something nobody has recorded before — "Belt Tension". They type the name where they'd add a fact, choose what kind of value it is (text, a choice from a list, a number with units and normal range, a photo, a link), and it exists — for them and, from then on, for everyone in the organisation. If "Belt Tension" already exists, the product shows them that first, because reuse should always be the easier path.</p>
+<p>The Library is also somewhere people go to <strong>browse and compare</strong>: every fact type can be seen working — type a value into its preview and watch it behave — without changing anything real.</p>
+<p><em class="success">Success: the organisation's vocabulary grows from the floor, and the same fact means the same thing on every machine.</em></p>
+
+<h3>7.6 Make it mine</h3>
+<p>People rearrange what they see: put the facts they check most at the top, group a machine's facts into <em>Identity / Electrical / Lubrication</em>, hide what they never use, pin the three machines on their round. <strong>This is personal by default</strong> — it changes their view, not the record, and never anyone else's screen. They can always return to the shared arrangement.</p>
+<p><em class="success">Success: two people looking at the same pump can each see it the way their job needs, and neither has disturbed the other.</em></p>
+
+<h3>7.7 Set the house standard</h3>
+<p>A supervisor or librarian sets what everyone starts with: which facts every new machine is born with, the shared order and grouping of facts, the words the organisation uses, the fact types that are "official". Defaults flow down — product → organisation → team → person — and at every level a person can see <em>where a setting came from</em> and, if they're allowed, change it there.</p>
+<p><em class="success">Success: a new team member's screen looks right on day one, and every "why is this here?" has a tappable answer.</em></p>
+
+<h3>7.8 Trust and audit</h3>
+<p>Every change to every fact, name, and arrangement is kept with who and when. Any value can be restored to an earlier one. Deletes can be undone on the spot and restored later from a recovery list. An auditor can see what was recorded, by whom, and when — and, later, what was <strong>approved</strong>, and whether it has changed since.</p>
+<p><em class="success">Success: nobody asks "is this right?" of the record without being able to find out.</em></p>
+
+<h2>8. Feature areas and priorities</h2>
+<p>Tiers, not dates. <strong>Baseline</strong> is the product as it stands today (roughly the level a rebuild must reach). <strong>Next</strong> is the coherent next release. <strong>Horizon</strong> is direction, not commitment.</p>
+
+<h3>8.1 Baseline — the product today</h3>
+<ul>
+  <li>The tree: home list, tap in, go up; create things anywhere; rename; delete with undo.</li>
+  <li>Facts on every thing: add by naming; edit in place; unfilled facts visible as owed.</li>
+  <li>Fact kinds: text (short and long), choice from a list (with "other"), number with units / decimals / normal range / alarm limits / freshness, photo, link to another thing or fact, link to a web page.</li>
+  <li>Full history on every fact; restore an earlier value.</li>
+  <li>Undo for the last action; restore deleted facts.</li>
+  <li>The shared Library: coin new fact types while adding; reuse existing ones; browse and compare them, live, without risk.</li>
+  <li>A starter pack: ~30 general maintenance fact types and the facts every new thing starts with.</li>
+  <li>Work and a log on every thing, gathered at every level.</li>
+  <li>Links that take you to their target in place.</li>
+  <li>Offline-first with automatic background sync; installable on a phone.</li>
+  <li>Keyboard-accessible throughout; mobile-first layout; calm document-like look.</li>
+</ul>
+
+<h3>8.2 Next — people, personal views, and settings</h3>
+<p>The coherent next step: the product stops being single-user.</p>
+<ul>
+  <li><strong>People and teams.</strong> Every change is attributed to a real person. People belong to teams.</li>
+  <li><strong>Personal views.</strong> Reorder, group, hide, and pin — personally, without changing the shared record (see §10.1 for the ordering rule).</li>
+  <li><strong>Settings that flow down.</strong> Product → organisation → team → person defaults, with "where did this come from?" on every inherited setting.</li>
+  <li><strong>Vocabulary as a setting</strong> (§9).</li>
+  <li><strong>Search.</strong> Find any thing or fact by name; search the Library before coining a new fact type.</li>
+  <li><strong>Recover anything.</strong> One place to find and restore deleted things and facts.</li>
+  <li><strong>Reorder facts and things</strong>, with a gesture that's learned once and used everywhere.</li>
+  <li><strong>Re-configure a fact type</strong> without breaking the facts already using it (e.g. "this should have been in bar, not psi").</li>
+  <li><strong>Sync status</strong> that reassures without nagging.</li>
+  <li><strong>Copy as template</strong> — clone a thing's structure (not its readings or history) to start a similar one.</li>
+</ul>
+
+<h3>8.3 Horizon</h3>
+<ul>
+  <li><strong>One thing, many places</strong> (§6.2), exposed in the interface.</li>
+  <li><strong>Recurring and scheduled work</strong>; reminders when readings go stale.</li>
+  <li><strong>Approvals and sign-off</strong> that remember exactly what was approved and show when it has since changed.</li>
+  <li><strong>Charts</strong> of a reading over time; <strong>galleries</strong> of every photo below a thing.</li>
+  <li><strong>Values that flow down</strong> — a criticality or rating set on a system and inherited by its parts unless they say otherwise.</li>
+  <li><strong>Templates</strong> — a named bundle of fact types applied to a new thing in one go ("Hydraulic power unit with accumulator").</li>
+  <li><strong>Org-specific packs</strong>: export a configured Library and defaults from one site, start the next site from it.</li>
+  <li><strong>Contextual help</strong> at every element of the interface, hideable.</li>
+  <li><strong>Import / export</strong> of the whole record.</li>
+  <li><strong>Tag scanning</strong> (QR / NFC) to jump straight to a thing.</li>
+  <li><strong>Integrations</strong> — readings from instruments, work to and from other systems.</li>
+</ul>
+
+<h2>9. Vocabulary</h2>
+<p>Words decide whether a customer lights up or switches off. The product should treat its own nouns as configuration.</p>
+<ul>
+  <li>Every user-facing noun in §5 has a default and can be renamed <strong>per organisation</strong>, in singular and plural ("Work order / Work orders").</li>
+  <li>A pack ships with its sector's vocabulary; a farm and a refinery should not read the same.</li>
+  <li>Whether a <em>person</em> can override the organisation's words for themselves is an open question (§13) — it helps individuals, and hurts shared conversation ("open the work order" / "what work order?").</li>
+  <li>The product's own internal terms never appear in the interface or help text.</li>
+</ul>
+
+<h2>10. Personal views over a shared record</h2>
+<p>This is the most important unsolved product question, and it's worth stating plainly.</p>
+<p class="rule">The rule: nobody's rearrangement silently changes anyone else's screen.</p>
+
+<h3>10.1 Order</h3>
+<p>Every list of things or facts has a <strong>house order</strong> — the shared, default arrangement — and each person can have their own. Today the house order is simply creation order and anyone who reorders changes it for everyone, which invites people to "dicker" over it.</p>
+<p>Requirements:</p>
+<ul>
+  <li>Reordering is <strong>personal by default</strong>.</li>
+  <li>Changing the house order is a <strong>deliberate, attributable act</strong> ("make this the order for everyone"), available to whoever the organisation allows.</li>
+  <li>A person can always <strong>reset to the house order</strong>.</li>
+  <li>New things appear in a predictable place in every view (by default: last).</li>
+  <li>A team can share an arrangement among its members without imposing it on everyone.</li>
+</ul>
+
+<h3>10.2 Grouping, hiding, pinning</h3>
+<p>The same rule applies. Groups (<em>Identity / Electrical</em>) can be house-level or personal; hiding is always personal; pinned favourites are always personal.</p>
+
+<h3>10.3 What is <em>not</em> personal</h3>
+<p>The facts themselves, their history, the things and their structure, and the Library are shared. A personal view changes how the record is <em>arranged and labelled</em>, never what it <em>says</em>.</p>
+
+<h2>11. Beyond maintenance</h2>
+<p>The same core — things made of things, facts on things, history, work, a shared vocabulary, personal views — fits several adjacent products. This PRD does not specify them; it records that the core must not close them off.</p>
+<ul>
+  <li><strong>Other maintenance sectors</strong>: facilities and buildings, fleet and vehicles, agriculture, marine, utilities, light manufacturing. Mainly a matter of packs and vocabulary.</li>
+  <li><strong>Quality management</strong>: inspection points as things, checks as facts with pass/fail history, non-conformances as work, approvals that pin exactly what was signed off.</li>
+  <li><strong>People and organisation</strong>: the organisation itself as a tree (company → site → team → person), people as things with facts (certifications, training, responsibilities), work assigned across both trees.</li>
+</ul>
+
+<h2>12. Non-functional requirements (user-visible)</h2>
+<ul>
+  <li><strong>Offline:</strong> every feature that doesn't inherently need another person works with no connection, indefinitely, with no difference in behaviour.</li>
+  <li><strong>Speed:</strong> opening a thing and recording a value feel instant on a mid-range phone.</li>
+  <li><strong>Durability:</strong> nothing a user enters is ever lost to a crash, a dropped signal, or a conflicting edit elsewhere. When two people change the same fact offline, the result is predictable and both changes are visible in history.</li>
+  <li><strong>Trust:</strong> history cannot be edited by users. Attribution is real.</li>
+  <li><strong>Privacy:</strong> people know what they create is shared with their organisation. Whether the Library is shared <em>beyond</em> one organisation is a decision, not a default (§13).</li>
+  <li><strong>Accessibility:</strong> fully usable by keyboard and screen reader; respects reduced-motion and text-size settings.</li>
+  <li><strong>Devices:</strong> phone first; comfortable on tablet and desktop; installable.</li>
+</ul>
+
+<h2>13. Open product questions</h2>
+<p>These need a decision before or during the next tier. Each is a product question, not an engineering one.</p>
+<ol>
+  <li><strong>Who owns the house order?</strong> Anyone, a role, or the team? Is changing it immediate or proposed-then-accepted? (§10.1)</li>
+  <li><strong>How far does the Library reach?</strong> One Library per organisation, per site, or shared across all customers? The current prototype has one global Library; that is unlikely to survive contact with a second customer.</li>
+  <li><strong>Duplicate fact types.</strong> When two people coin "Belt Tension", how are they told apart, merged, or retired — and by whom?</li>
+  <li><strong>Changing what a fact means.</strong> If a fact type's units or options are wrong, what happens to the facts already recorded with it? (Current direction: a change creates a new version; existing facts stay as they were until moved.)</li>
+  <li><strong>Renaming a fact on one thing vs everywhere.</strong></li>
+  <li><strong>Personal vocabulary</strong> — can individuals rename nouns for themselves? (§9)</li>
+  <li><strong>Permissions.</strong> What can a visitor, a technician, a supervisor, a librarian do? Is "where a setting lives decides who may change it" enough, or do we need roles?</li>
+  <li><strong>How visible is the web?</strong> When a thing appears in several places, how much do we show, and where? (§6.2)</li>
+  <li><strong>Facts on a thing vs parts of a thing.</strong> Some knowledge is ambiguous — is a motor a fact about a pump or a part of it? The product should make both easy and moving between them possible.</li>
+  <li><strong>Recording "checked, still fine".</strong> Re-confirming an unchanged value is a real event for inspections, and today it records nothing.</li>
+</ol>
+
+<h2>14. Measures of success</h2>
+<ul>
+  <li><strong>Time to first useful thing</strong> — from first open to a thing with filled facts.</li>
+  <li><strong>Recording time</strong> — tap-to-saved for a single reading in the field.</li>
+  <li><strong>Fill rate</strong> — share of owed facts that get filled over time.</li>
+  <li><strong>Reuse rate</strong> — fact types picked from the Library vs newly coined.</li>
+  <li><strong>Offline share</strong> — proportion of edits made without a connection, and the number of those ever lost (target: zero).</li>
+  <li><strong>Active recorders</strong> — people who record something each week, not just view.</li>
+  <li><strong>Arrangement conflicts</strong> — complaints or reversals of shared order (should fall once personal views land).</li>
+</ul>
+
+<h2>15. Non-goals</h2>
+<ul>
+  <li><strong>Not a control system or live telemetry platform.</strong> Readings are human-recorded; instrument feeds are a later integration, not the core.</li>
+  <li><strong>Not an ERP.</strong> Purchasing, inventory valuation, invoicing are out of scope.</li>
+  <li><strong>Not a schedule optimiser.</strong> The product records and surfaces work; it doesn't plan the week.</li>
+  <li><strong>Not a document store.</strong> Photos and links yes; managing PDFs and drawings as documents is a later question.</li>
+  <li><strong>No mandatory fields, no edit modes, no administrator gatekeeping of the vocabulary.</strong></li>
+</ul>
+
+<section class="appendix">
+<h2>Appendix — for builders only</h2>
+<p>The body of this PRD intentionally uses no implementation language. For anyone comparing it with <code>SPECIFICATION.md</code>, the rough correspondence is:</p>
+<div class="table-wrap"><table>
+  <thead><tr><th>PRD</th><th>Current spec</th></tr></thead>
+  <tbody>
+    <tr><td>Thing</td><td>Node (<code>kind: node</code>)</td></tr>
+    <tr><td>Fact</td><td>Field / DataField</td></tr>
+    <tr><td>Fact type</td><td>FieldDefinition</td></tr>
+    <tr><td>The Library</td><td>the <code>library</code> tree and its lens</td></tr>
+    <tr><td>Work, Log</td><td><code>job</code> / <code>jobs</code>, <code>log-entry</code> / <code>logbook</code></td></tr>
+    <tr><td>Gathered view</td><td>lens</td></tr>
+    <tr><td>Pack</td><td>Definition Pack</td></tr>
+    <tr><td>Appears in several places</td><td><code>virtualParents</code> / <code>other-end</code></td></tr>
+    <tr><td>Personal view, house order</td><td>per-viewer overlay, <code>siblingOrder</code></td></tr>
+    <tr><td>Settings that flow down</td><td>the <code>config</code> tree and the cascade</td></tr>
+  </tbody>
+</table></div>
+<p>This table is a translation aid, not a design. A rebuild should start from the body of this document and be free to find a different shape underneath.</p>
+</section>
+
+</main>
+</body>
+</html>
