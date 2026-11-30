@@ -100,6 +100,7 @@ So `Element.kind` is `node` or any other kind; "Field-like" is the inline region
 - **UpButton**: On the left end of isParent nodes (node at top of BRANCH view). Navigates up the tree using parentId to find the parent node. If parentId is null, navigates to ROOT view.
 - **CreateNodeButton**: Create new TreeNodes. One component with contextual variants for ROOT and BRANCH views.
 - **TreeNodeDetails**: Expandable section (simple chevron and label "Tree Node Details") containing details, actions, and settings pertaining to the whole TreeNode. DELETE button only for now; Rename and Move [Phase 2+].
+- **Linked from** (a band in TreeNodeDetails, shown only when something links here): every live `internal-link` whose target is this node, grouped by the link's label, one line per label: **Role** ← Dana Okafor, Alex Moreau. Each owner is a button that reveals it, the same travel a link's `→` makes. It is how "who holds this role" is answered without the app knowing what a role is. Backlinks are found by one query, `linksTo(id)`, a scan for now (LATER → *Edges have no inverse*).
 - **Snackbar**: Global transient notification toast. See Snackbar & Undo section below for full spec.
 
 ## TreeNode States
@@ -122,6 +123,7 @@ So `Element.kind` is `node` or any other kind; "Field-like" is the inline region
 
 ## CreateNodeButton Contextual Variants
 
+- **What to create comes from what's already here.** Beside the kinds, the picker offers the `Type Of` values the parent's children already carry (each paired with the kind that carries it), most used first. Picking one names the button after it ("+ Add Team", "Create New Pump") and opens the new node with `Type Of` already filled in. Picking a non-`node` kind names it after the kind ("+ Add Person"). Plain `node` keeps the labels below. Nothing is configured: the options grow from what the organisation builds, and a new type is simply typed into `Type Of` once.
 - **root** (ROOT view): Large button styled to mimic a ROOT node at the bottom of ROOT view. Aria-label/title: "Create New Asset".
 - **child** (BRANCH view): Small inline buttons aligned with the children indent gutter. For n child nodes, render n+1 buttons (between, above, below child nodes). Aria-label/title: "Create New Sub‑Asset Here". Clicking creates a `TreeNode` in isChild state and inserts it at the button's position.
 - **State on Create** New node appears in `isUnderConstruction` state with in‑situ Name and Subtitle fields.
@@ -662,7 +664,7 @@ The pack is **bundled into the app build** (`src/data/packs/defaultPack.ts`) —
 - Grouped as: identity and description (Description, Type Of, Tags, Location, Serial Number, Part Number, Manufacturer, Model, Status, Installed Date, Weight, Power Rating, Note, Main Image); maintenance and service (hours, service dates and intervals, criticality, condition, safety notes, supplier); fluids, consumables and spares (fuel, lubricant, oil capacity, filter part number, grease points); and nameplate/operating values read off a gauge by hand.
 - One row is not a field at all: `Logbook Policy`, the `logbook` policy Definition each provisioned Logbook container binds (see *Definition binding*).
 
-**The bindings ship with the pack, not as constants in code.** Three of them: `constructionDefaults` (the Definitions every new node is born with — `Type Of`, `Description`, `Tags`; see "Default DataFields at Node Creation" above), `lensPolicies` (lens kind → its policy Definition), and `lensNames` (lens kind → the container's display name). Consumers read them through resolver functions rather than reaching into the pack, which is the seam the `config`-tree cascade eventually resolves instead.
+**The bindings ship with the pack, not as constants in code.** Four of them: `classifier` (the Definition whose value says what a thing *is* — `Type Of`; the app reads it to offer "Add Team"-style creation, see *CreateNodeButton Contextual Variants*), `constructionDefaults` (the Definitions every new node is born with — `Type Of`, `Description`, `Tags`; see "Default DataFields at Node Creation" above), `lensPolicies` (lens kind → its policy Definition), and `lensNames` (lens kind → the container's display name). Consumers read them through resolver functions rather than reaching into the pack, which is the seam the `config`-tree cascade eventually resolves instead.
 
 ### Empty State (ROOT View)
 

@@ -136,6 +136,8 @@ Three forks for the inverse, rising in cost:
 - **Index the extracted target** — a Dexie dotted keypath on `value.targetId` works, but it writes one kind's value shape into the shared table's schema, and every version bump in `db.ts` is clear-on-upgrade.
 - **Edges become rows** — `{ sourceId, targetId, role }`, indexed both ways, synced and LWW'd like any Element. The real fork, and the reverse index falls out free.
 
+**The scan is chosen and shipped** (2026-11-30, People slice): `linksTo(id)` behind one query feeds the *Linked from* band. The other two forks stay open, and only that query changes when one is taken.
+
 **`internal-link` does not force the choice; `logical-container` does.** `Edges(members, multi)` cannot live in one scalar `value` slot, so that kind cannot be built without answering this, and `other-end` (authored from either end, one overlay edge) pushes the same way. Defer until one of them is picked up.
 
 **Not a kind.** A backlinks / "referenced by" surface is framework chrome on every Element, not a registry entry — SPEC → *Earning a kind* is explicit that being an Edges target is a use of a kind, never a behaviour it composes. Repoint-all *is* a kind's business, but the imperative kind: bulk repointing is the `cross-tree action` archetype, so it waits on `Action` with the rest.
