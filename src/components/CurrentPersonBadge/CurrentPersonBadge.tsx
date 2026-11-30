@@ -3,8 +3,8 @@
  * someone else (People slice).
  *
  * Auth is design-only in this phase, so identity is a choice and this badge is
- * honest about it: it shows the acting person bottom-left (the EMULATOR badge
- * holds bottom-right) and opens a list of every person. Picking one switches at
+ * honest about it: it shows the acting person bottom-right (the EMULATOR marker
+ * stacks above it) and opens a list of every person. Picking one switches at
  * once, with no reload — writes stamp the new id and the view state follows
  * (`loadPersonView`, wired in App.tsx).
  *

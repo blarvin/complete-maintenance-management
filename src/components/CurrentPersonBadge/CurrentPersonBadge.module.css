@@ -1,4 +1,8 @@
-/* CurrentPersonBadge — floating bottom-left "who am I" chip and its switcher.
+/* CurrentPersonBadge — floating bottom-right "who am I" chip and its switcher.
+ *
+ * The EMULATOR marker stacks above it (SyncTargetBadge.module.css). Both add
+ * --preview-toolbar-offset, set only on Netlify deploy previews, whose
+ * full-width toolbar would otherwise cover them (entry.client.tsx).
  *
  * Mirrors SyncTargetBadge's placement contract (fixed, safe-area aware, shares
  * --z-dropdown and is mounted before SnackbarHost so a toast paints on top),
@@ -6,8 +10,8 @@
 
 .badge {
     position: fixed;
-    left: calc(var(--space-4) + env(safe-area-inset-left));
-    bottom: calc(var(--space-4) + env(safe-area-inset-bottom));
+    right: calc(var(--space-4) + env(safe-area-inset-right));
+    bottom: calc(var(--space-4) + env(safe-area-inset-bottom) + var(--preview-toolbar-offset, 0px));
     z-index: var(--z-dropdown);
 
     display: inline-flex;
@@ -66,8 +70,8 @@
 
 .panel {
     position: fixed;
-    left: calc(var(--space-4) + env(safe-area-inset-left));
-    bottom: calc(var(--space-8) * 3 + env(safe-area-inset-bottom));
+    right: calc(var(--space-4) + env(safe-area-inset-right));
+    bottom: calc(var(--space-8) * 3 + env(safe-area-inset-bottom) + var(--preview-toolbar-offset, 0px));
     z-index: var(--z-dropdown);
 
     width: min(280px, calc(100vw - var(--space-8) * 2));
