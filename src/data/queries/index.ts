@@ -14,6 +14,7 @@ export function elementQueriesFromAdapter(adapter: StorageAdapter): IElementQuer
     getChildren: async (parentId) => unwrap(await adapter.listChildElements(parentId)),
     getDeletedChildren: async (parentId) => unwrap(await adapter.listDeletedChildElements(parentId)),
     getChildrenByKind: async (parentId, kind) => unwrap(await adapter.listChildElementsByKind(parentId, kind)),
+    getLinksTo: async (targetId) => unwrap(await adapter.listLinksTo(targetId)),
     getElementHistory: async (elementId) => unwrap(await adapter.getElementHistory(elementId)),
     nextSiblingOrder: async (parentId, kind) => unwrap(await adapter.nextSiblingOrder(parentId, kind)),
   };

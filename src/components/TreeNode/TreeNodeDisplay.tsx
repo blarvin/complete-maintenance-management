@@ -5,7 +5,7 @@
  * Field logic is delegated to FieldList component.
  */
 
-import { Show, createResource, createSignal } from 'solid-js';
+import { For, Show, createResource, createSignal } from 'solid-js';
 import { NodeHeader } from '../NodeHeader/NodeHeader';
 import { DataCard } from '../DataCard/DataCard';
 import { FieldList } from '../FieldList/FieldList';
@@ -30,6 +30,7 @@ import type { Kind } from '../../data/models';
 import styles from './TreeNode.module.css';
 import detailsStyles from '../TreeNodeDetails/TreeNodeDetails.module.css';
 import { personName } from '../../data/people';
+import { useLinksTo } from '../../hooks/useLinksTo';
 
 export type TreeNodeDisplayProps = {
     id: string;
@@ -44,7 +45,7 @@ export type TreeNodeDisplayProps = {
 
 export const TreeNodeDisplay = (props: TreeNodeDisplayProps) => {
     const appState = useAppState();
-    const { toggleCardExpanded, toggleNodeDetailsExpanded } = useAppTransitions();
+    const { toggleCardExpanded, toggleNodeDetailsExpanded, revealElement } = useAppTransitions();
 
     // Reveal target: a link pointing at this node brings it into view and
     // flashes it here, leaving the tap that re-roots to the user.
@@ -180,7 +181,46 @@ export const TreeNodeDisplay = (props: TreeNodeDisplayProps) => {
      * an open node panel — and two identically-titled headings is a real
      * ambiguity for a reader before it is one for a test selector.
      */
+    // Backlinks, read only while the panel is open: every card mounts this, and a
+    // closed panel has no reason to scan.
+    const backlinks = useLinksTo(() => (isDetailsExpanded() && !isChrome() ? props.id : null));
+
     const detailBands = (): DetailBand[] => [
+        {
+            id: 'links',
+            title: 'Linked from',
+            // Only when something links here — "who holds this role" and
+            // "what points at this pump", grouped by the link's own label.
+            present: backlinks().length > 0,
+            collapsible: true,
+            defaultOpen: true,
+            body: () => (
+                <ul class={detailsStyles.backlinks}>
+                    <For each={backlinks()}>
+                        {(group) => (
+                            <li class={detailsStyles.backlinkRow}>
+                                <span class={detailsStyles.backlinkLabel}>{group.label}</span>
+                                <span class={detailsStyles.backlinkArrow} aria-hidden="true">←</span>
+                                <span class={detailsStyles.backlinkOwners}>
+                                    <For each={group.owners}>
+                                        {(owner) => (
+                                            <button
+                                                type="button"
+                                                class={detailsStyles.backlinkOwner}
+                                                aria-label={`Show ${owner.name}, linked as ${group.label}`}
+                                                onClick={() => revealElement({ elementId: owner.id, branchId: owner.parentId })}
+                                            >
+                                                {owner.name}
+                                            </button>
+                                        )}
+                                    </For>
+                                </span>
+                            </li>
+                        )}
+                    </For>
+                </ul>
+            ),
+        },
         {
             id: 'tools',
             title: 'Node Tools',

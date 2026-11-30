@@ -71,6 +71,8 @@ export interface StorageAdapter {
   /** The soft-deleted children, newest tombstone first — what the restore list reads. */
   listDeletedChildElements(parentId: string): Promise<StorageResult<Element[]>>;
   listChildElementsByKind(parentId: string, kind: Kind): Promise<StorageResult<Element[]>>;
+  /** Every live `internal-link` Element whose target is `targetId` (backlinks). */
+  listLinksTo(targetId: string): Promise<StorageResult<Element[]>>;
   nextSiblingOrder(parentId: string | null, kind?: Kind): Promise<StorageResult<number>>;
   createElement(input: StorageElementCreate): Promise<StorageResult<Element>>;
   updateElement(id: string, updates: StorageElementUpdate): Promise<StorageResult<void>>;

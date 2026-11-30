@@ -266,6 +266,23 @@ export class IDBAdapter implements SyncableStorageAdapter {
     });
   }
 
+  /**
+   * Every live `internal-link` pointing at `targetId` — the reverse of an edge.
+   * A scan over the `kind` index (LATER → *Edges have no inverse*, first fork):
+   * the target sits inside opaque `value` JSON, which nothing indexes. This one
+   * method is the seam; if links ever become rows, only its body changes.
+   */
+  async listLinksTo(targetId: string): Promise<StorageResult<Element[]>> {
+    return this.run(async () => {
+      const links = await db.elements.where('kind').equals('internal-link').toArray();
+      const active = filterActive(links).filter(
+        (e) => (e.value as { targetId?: unknown } | null)?.targetId === targetId,
+      );
+      active.sort((a, b) => a.name.localeCompare(b.name) || a.updatedAt - b.updatedAt);
+      return createResult(active);
+    });
+  }
+
   async nextSiblingOrder(parentId: string | null, kind?: Kind): Promise<StorageResult<number>> {
     return this.run(async () => {
       const all = parentId === null
