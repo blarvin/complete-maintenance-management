@@ -28,7 +28,9 @@ This spec speaks in two registers, and keeping them distinct is the whole game. 
 | **Field**                                                | One fact on a Card — a `Label : Value` row, or a more comoprehensive display of data or facts directly associated with the Node, such as an image carousel or chart of values.                                                                                                                        |
 | **Field Details**                                        | A Field's metadata (context) and management actions.                                                                                                                                                                                                                                                  |
 | **Field History**                                        | A Field's append-only value audit.                                                                                                                                                                                                                                                                    |
-| *(future)* **Job, Logbook, Log Entry, Setting, Person…** | New surfaces, added as the product grows — each introduced as a new **kind** composing the six capabilities (see *One substrate, a spectrum of kinds*), never as a free-standing primitive beside them.                                                                                                         |
+| **Person**                                               | Someone who uses the app. Every edit is attributed to the current person, and the badge at the bottom of the screen says who that is and switches between people (see *My Maintenance App & People*). |
+| **My Maintenance App**                                   | The pinned area above the Library for the app itself: settings, the account, and the Organisation tree of people, teams and roles.                                                                                                                         |
+| *(future)* **Job, Logbook, Log Entry, Setting…**         | New surfaces, added as the product grows — each introduced as a new **kind** composing the six capabilities (see *One substrate, a spectrum of kinds*), never as a free-standing primitive beside them.                                                                                                         |
 
 
 **Storage & runtime** — what the system actually keeps and runs.
@@ -667,6 +669,40 @@ The pack is **bundled into the app build** (`src/data/packs/defaultPack.ts`) —
 - Default welcome message "Create a new asset to get started"
 - CreateNodeButton shown (isRoot state)
 
+## My Maintenance App & People
+
+***Intent:*** *the app stops being single-user, and the people who use it are recorded the same way as everything else: Elements within Elements.*
+
+### The area
+
+**My Maintenance App** is a chrome root pinned at `siblingOrder: -2`, above the Field Library (−1) and every business root. It is a bootstrap population (`app-chrome`), like the Library chrome, and its rows are `treeType: business`. Its children:
+
+| Row | Kind | What it is |
+| --- | --- | --- |
+| **App Settings** | `app-section` (chrome) | A placeholder for the app's own settings. It is the future home of the `config` tree, and holds nothing yet. |
+| **Account** | `account` (chrome) | Who you are signed in as, a link to your own person record, and a way to switch person. Sign-out and sign-in method are drawn but disabled: auth is design-only in this phase. |
+| **Organisation** | `org` | The organisation's own tree. Seeded once in `ensure` mode, then entirely the organisation's to fill and shape. |
+
+The three chrome rows (`app`, `app-section`, `account`) cannot be renamed or deleted, and grow no Data Card or provisioned lenses, by the same chrome entailment as the Library's.
+
+### People, teams and roles
+
+- **A person is a `person` Element**, the one new kind here. It is the identity anchor: what the switcher lists, whose id stamps `updatedBy`, and who owns a personal view. Identity keys on `kind`, so the app can always find people. Everything else about a person (email, roles, team) is ordinary fields and position.
+- **A team is a node.** It is wherever the organisation puts it, and needs nothing the tree doesn't already do.
+- **A role is a node.** Roles are the organisation's own content, like assets and Field Definitions: created by users, named by them, put wherever they belong (under Organisation, inside a job or project, or temporarily). The app never needs to know what a role means.
+- **Holding a role is a link.** A person carries one `Role` field (an `internal-link`) per role, pointing at the role's node wherever it lives. A person may hold any number.
+- **Approval is groundwork only.** The starter pack ships an `Approver` link Definition that a role (or anything else) can carry as an ordinary field. Who approves what is the organisation's arrangement, never hardcoded; nothing resolves or enforces it yet.
+
+### Who you are
+
+- The current person is chosen, not authenticated, and remembered per device. Until one is chosen the app writes as `localUser`.
+- A badge at the bottom of the screen always shows the current person, beside the EMULATOR badge. Tapping it lists every person; picking one switches immediately, with no reload.
+- Wherever an editor is shown (history, deleted-by, "updated by", "coined by") the app shows the person's **name**, never the raw id.
+
+### Personal views (first step)
+
+Device-local view state (which cards and fields are open) is kept **per person**, so switching person switches arrangement. It is not synced yet. This is the seam that hiding, pinning and personal order build on.
+
 ## Data Model
 
 ***Intent:*** *one shape underlies every thing in the app, so a new kind of thing is a new way of drawing it — never new plumbing.*
@@ -852,7 +888,7 @@ Chrome is always **derived**, **device-local view state**, or **the rendered exp
 | property  | enum          | Yes      | Which property changed.            | `"value"`                                        |
 | prevValue | JSON          | null     | Cond.                              | Prior value of the changed property              |
 | newValue  | JSON          | null     | Cond.                              | New value of the changed property                |
-| updatedBy | string        | Yes      | Editor identifier                  | Constant `"localUser"`; real user IDs [Phase 2+] |
+| updatedBy | string        | Yes      | Editor identifier                  | The current person's id (see *My Maintenance App & People*) |
 | updatedAt | timestamp     | Yes      | When the change occurred (epoch)   | Client-assigned; server-assigned [Phase 2+]      |
 | rev       | number        | Yes      | Per-client sequence per `elementId` | Starts at 0 for create; **not** unique across clients |
 
@@ -911,7 +947,7 @@ Every element carries a `siblingOrder`, assigned incrementally when it is minted
 - **Primary Storage**: Local browser storage for offline-first capability. All operations persist locally first.
 - **Cloud Sync**: Bidirectional sync with cloud storage when online. The system orchestrates push (local→remote) and pull (remote→local) operations. Conflict resolution uses Last-Write-Wins (LWW) based on `updatedAt` timestamps.
 - **Sync Triggers**: Automatic sync on startup (if online), periodic timer (every 10 minutes), and on network 'online' event. Manual sync available via dev tools.
-- **Single-user environment**: Uses constant `updatedBy` "localUser". Changes to `value` / `name` / `subtitle` / `parentId` / `siblingOrder` are logged to history; `kind` / `definitionId` changes are not. [Phase 2+]: real user identity.
+- **Attribution**: every write stamps `updatedBy` with the current person's id (see *My Maintenance App & People*); `"localUser"` is the fallback while no person is chosen, and `"appDeveloper"` marks app-written rows. Identity is chosen, not authenticated, in this phase. Changes to `value` / `name` / `subtitle` / `parentId` / `siblingOrder` are logged to history; `kind` / `definitionId` changes are not.
 
 ### Future Architecture (Phase 2+)
 
