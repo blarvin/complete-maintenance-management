@@ -301,3 +301,69 @@ textarea.datafieldTextarea {
    entries stay a compact one-line table on desktop. */
 .datafieldChevron { grid-row: 1; }
 .datafieldLabel { grid-row: 1; }
+
+/* internal-link search-to-pick (People slice): the query box with its results
+   under it, in the value cell. The list is inside the row so a tap on a result
+   is not an outside click. */
+.linkPicker {
+    grid-column: value / history-chevron;
+    grid-row: 1;
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
+    min-width: 0;
+}
+
+.linkPicker .datafieldValue {
+    grid-column: auto;
+    grid-row: auto;
+    width: 100%;
+}
+
+.linkResults {
+    margin: 0;
+    padding: var(--space-2) 0;
+    list-style: none;
+    border: var(--border-width-thin) solid var(--border-muted);
+    border-radius: var(--radius-md);
+    background: var(--bg-surface);
+    box-shadow: var(--shadow-dropdown);
+}
+
+.linkResult {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    width: 100%;
+    padding: var(--space-4) var(--space-6);
+    border: none;
+    background: none;
+    color: var(--text-primary);
+    font: inherit;
+    text-align: left;
+    cursor: pointer;
+}
+
+.linkResult:hover {
+    background: var(--bg-hover);
+}
+
+.linkResult:focus-visible {
+    outline: var(--focus-ring);
+    outline-offset: calc(var(--focus-offset) * -1);
+}
+
+.linkResultName {
+    font-size: var(--text-base);
+}
+
+.linkResultPath {
+    color: var(--text-muted);
+    font-size: var(--text-sm);
+}
+
+.linkResultEmpty {
+    padding: var(--space-4) var(--space-6);
+    color: var(--text-muted);
+    font-size: var(--text-sm);
+}

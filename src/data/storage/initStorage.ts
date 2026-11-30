@@ -208,7 +208,7 @@ async function seedNodeIndexFromDb(): Promise<void> {
     // library row of a re-root kind and must not enter the node index, but the
     // chrome rows are navigable (breadcrumbs/links inside the Library).
     .filter(el => isReRoot(el.kind) && el.deletedAt === null && (el.treeType === 'business' || isLibraryChrome(el.kind)))
-    .map(el => ({ id: el.id, parentId: el.parentId, name: el.name }));
+    .map(el => ({ id: el.id, parentId: el.parentId, name: el.name, kind: el.kind }));
   initializeNodeIndex(activeNodes);
 }
 

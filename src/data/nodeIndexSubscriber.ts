@@ -30,6 +30,7 @@ export function handleStorageEvent(event: StorageEvent): void {
           id: event.element.id,
           parentId: event.element.parentId,
           name: event.element.name,
+          kind: event.element.kind,
         });
       } else {
         removeNodeSummary(event.element.id);
