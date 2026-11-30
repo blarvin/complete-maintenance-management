@@ -74,6 +74,12 @@ open a terminal, or push.
 - **Show, don't tell.** The user can't see the app on a desktop. After a UI
   change, drive it with Playwright (pre-installed; see *Verifying in a browser*)
   and send screenshots.
+- **Installed-PWA check.** Most work is verified in a browser tab on the PR's
+  deploy preview. When a change touches the service worker, `manifest.json` or
+  icons, safe-area/standalone layout, launch/reload behaviour, or storage
+  persistence, say so in the PR description and remind the user to check it on
+  the installed app: installing the preview covers most of it; the update flow
+  itself only shows after merging to `master`.
 - bash is the shell: `&&` is fine.
 
 ### Windows desktop (PowerShell 5.1)
