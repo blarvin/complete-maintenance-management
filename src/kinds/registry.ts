@@ -21,6 +21,8 @@ import { enumKvManifest } from './enum-kv.manifest';
 import { numberKvManifest } from './number-kv.manifest';
 import { singleImageManifest } from './single-image.manifest';
 import { orgManifest } from './org.manifest';
+import { personManifest } from './person.manifest';
+import { appManifest, appSectionManifest, accountManifest } from './app.manifest';
 import { jobManifest } from './job.manifest';
 import { jobsManifest } from './jobs.manifest';
 import { logEntryManifest } from './log-entry.manifest';
@@ -42,6 +44,7 @@ export const KIND_REGISTRY = {
     'single-image': singleImageManifest,
     // Node-like kinds (#6b minimal set) — the seam's first re-root consumers.
     org: orgManifest,
+    person: personManifest,
     job: jobManifest,
     jobs: jobsManifest,
     // #6c — the lens's second target kind + its container
@@ -53,6 +56,10 @@ export const KIND_REGISTRY = {
     library: libraryManifest,
     definitions: definitionsManifest,
     kinds: kindsManifest,
+    // My Maintenance App chrome kinds — seeded, never user-picked.
+    app: appManifest,
+    'app-section': appSectionManifest,
+    account: accountManifest,
     // Config-only sub-field kinds (config-as-Elements). Registered for value
     // typing + persistence; excluded from the authoring picker (see FIELD_KINDS).
     flag: flagManifest,

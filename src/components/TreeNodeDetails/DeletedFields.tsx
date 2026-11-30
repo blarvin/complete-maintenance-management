@@ -29,6 +29,7 @@ import { getCommandBus } from '../../data/commands';
 import { commitWithUndo } from '../../data/services/commitWithUndo';
 import { formatTimestampShort } from '../../utils/time';
 import styles from './TreeNodeDetails.module.css';
+import { personName } from '../../data/people';
 
 export type DeletedFieldsProps = {
     nodeId: string;
@@ -97,7 +98,7 @@ export const DeletedFields = (props: DeletedFieldsProps) => {
                                         write stamped the row. Same pairing the
                                         history rows show. */}
                                     <span class={styles.deletedMeta}>
-                                        {formatTimestampShort(field.deletedAt ?? 0)} {field.updatedBy}
+                                        {formatTimestampShort(field.deletedAt ?? 0)} {personName(field.updatedBy)}
                                     </span>
                                 </div>
                             );

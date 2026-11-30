@@ -134,6 +134,30 @@ export const DEFAULT_PACK = {
             config: { entryLabel: 'Entry', staleness: 7 * 24 * 60 * 60 },
         },
 
+        // ── People and roles (People slice) ──
+        // Ordinary vocabulary, not machinery: a role is a plain node the
+        // organisation creates, a person holds one by carrying a `Role` link to it
+        // (one per role), and a role names who approves its holders' edits with an
+        // `Approver` link. Nothing resolves or enforces approval yet.
+        {
+            id: 'fd_role',
+            kind: 'internal-link',
+            label: 'Role',
+            config: {},
+        },
+        {
+            id: 'fd_approver',
+            kind: 'internal-link',
+            label: 'Approver',
+            config: {},
+        },
+        {
+            id: 'fd_email',
+            kind: 'text-kv',
+            label: 'Email',
+            config: {},
+        },
+
         // ── Maintenance and service ──
         {
             id: 'fd_hours_reading',

@@ -20,6 +20,7 @@ import { now } from '../../utils/time';
 import { devLog } from '../../utils/devMode';
 import { initializeNodeIndex } from '../nodeIndex';
 import { subscribeNodeIndex } from '../nodeIndexSubscriber';
+import { initializePeople, subscribePeople } from '../people';
 import { isReRoot } from '../../kinds/placement';
 import { isLibraryChrome } from '../libraryChrome';
 import { subscribeSyncTrigger } from '../syncSubscriber';
@@ -92,6 +93,9 @@ async function doInitializeStorage(): Promise<void> {
 
     await seedNodeIndexFromDb();
     subscribeNodeIndex();
+    // The people roster the switcher and every "by whom" label read.
+    initializePeople(await db.elements.where('kind').equals('person').toArray());
+    subscribePeople();
     subscribeSyncTrigger();
 
     // Create adapters and sync queue for sync manager

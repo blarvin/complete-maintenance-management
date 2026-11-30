@@ -32,6 +32,7 @@ export const KIND_PLACEMENT = {
     'single-image': 'inline',
     // Node-like kinds (#6b minimal set)
     org: 're-root',
+    person: 're-root',
     job: 're-root',
     jobs: 're-root',
     // Node-like kinds (#6c) — the lens's second target + its container
@@ -43,6 +44,10 @@ export const KIND_PLACEMENT = {
     library: 're-root',
     definitions: 're-root',
     kinds: 're-root',
+    // My Maintenance App chrome kinds
+    app: 're-root',
+    'app-section': 're-root',
+    account: 're-root',
     // Config-only sub-field kinds
     flag: 'inline',
     compound: 'inline',

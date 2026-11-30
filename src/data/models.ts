@@ -155,6 +155,7 @@ export type KindValueMap = {
   // re-root kinds: no own value
   node: never;
   org: never;
+  person: never;
   job: never;
   jobs: never;
   'log-entry': never;
@@ -162,6 +163,9 @@ export type KindValueMap = {
   library: never;
   definitions: never;
   kinds: never;
+  app: never;
+  'app-section': never;
+  account: never;
 };
 
 /**

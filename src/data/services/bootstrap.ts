@@ -128,7 +128,8 @@ export const BOOTSTRAP_POPULATIONS: readonly BootstrapPopulation[] = [
     },
     {
         id: 'library-definitions',
-        revision: 1,
+        // 2: the People slice's Role / Approver / Email.
+        revision: 2,
         mode: 'upsert',
         rows: definitionRows,
     },

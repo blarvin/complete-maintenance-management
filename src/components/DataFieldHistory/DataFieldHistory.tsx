@@ -22,6 +22,7 @@ import { getInlineManifest } from '../../kinds/registry';
 import { formatTimestampShort } from '../../utils/time';
 import type { Kind, ElementHistory, DataFieldValue, DefinitionConfig } from '../../data/models';
 import styles from './DataFieldHistory.module.css';
+import { personName } from '../../data/people';
 
 export type DataFieldHistoryProps = {
     fieldId: string;
@@ -106,7 +107,7 @@ export const DataFieldHistory = (props: DataFieldHistoryProps) => {
                                         {formatted || <em>Empty</em>}
                                     </span>
                                     <span class={styles.historyMeta}>
-                                        {formatTimestampShort(entry.updatedAt)} {entry.updatedBy}
+                                        {formatTimestampShort(entry.updatedAt)} {personName(entry.updatedBy)}
                                     </span>
                                 </div>
                             );

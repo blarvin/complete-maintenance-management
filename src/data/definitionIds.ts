@@ -33,6 +33,18 @@ export const LIBRARY_CHROME_IDS = {
 } as const;
 
 /**
+ * Constant ids of the My Maintenance App chrome (the `app-chrome` bootstrap
+ * population). `org` is the Organisation root: an ordinary `org` Element, seeded
+ * once in `ensure` mode and then the organisation's own.
+ */
+export const APP_CHROME_IDS = {
+  root: 'app_root',
+  settings: 'app_settings',
+  account: 'app_account',
+  org: 'app_org',
+} as const;
+
+/**
  * The Kinds lens's row id for one kind. **Not an Element id** — a kind is an
  * archetype with nothing in storage (KindsIndex → *a kind is an archetype, not
  * an object*), so this is a synthetic row identity: what `useFieldEdit` keys the

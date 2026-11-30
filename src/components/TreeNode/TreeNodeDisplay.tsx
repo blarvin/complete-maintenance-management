@@ -23,12 +23,13 @@ import { compareHistory } from '../../data/storage/historyHelpers';
 import { formatTimestampShort } from '../../utils/time';
 import { commitWithUndo } from '../../data/services/commitWithUndo';
 import { canHaveChildren } from '../../kinds/childrenPolicy';
-import { isLibraryChrome } from '../../data/libraryChrome';
+import { isChromeKind } from '../../data/appChrome';
 import { nodeRenderMode } from '../../kinds/renderMode';
 import type { DisplayNodeState } from './types';
 import type { Kind } from '../../data/models';
 import styles from './TreeNode.module.css';
 import detailsStyles from '../TreeNodeDetails/TreeNodeDetails.module.css';
+import { personName } from '../../data/people';
 
 export type TreeNodeDisplayProps = {
     id: string;
@@ -163,9 +164,9 @@ export const TreeNodeDisplay = (props: TreeNodeDisplayProps) => {
     };
     const isLens = () => renderMode().mode === 'lens';
     const ownsChildren = () => canHaveChildren(props.kind);
-    // Library chrome bears no DataCard (its children arrive by re-rooting, and
+    // Chrome (Library and My Maintenance App) bears no DataCard (its children arrive by re-rooting, and
     // the index lenses gather rather than own) and no Delete Asset row.
-    const isChrome = () => isLibraryChrome(props.kind);
+    const isChrome = () => isChromeKind(props.kind);
     const showDataCard = () => !isChrome() && (ownsChildren() || isLens());
 
     /**
@@ -183,7 +184,7 @@ export const TreeNodeDisplay = (props: TreeNodeDisplayProps) => {
         {
             id: 'tools',
             title: 'Node Tools',
-            // Library chrome owns no Fields and offers no delete, so the band
+            // Chrome owns no Fields and offers no delete, so the band
             // would be a heading over nothing.
             present: !isChrome(),
             collapsible: true,
@@ -241,7 +242,7 @@ export const TreeNodeDisplay = (props: TreeNodeDisplayProps) => {
                         <div>
                             {`Created ${stamp(meta()?.createdAt)} · Updated ${stamp(meta()?.latest?.updatedAt)}`}
                             <Show when={meta()?.latest?.updatedBy}>
-                                {(by) => ` by ${by()}`}
+                                {(by) => ` by ${personName(by())}`}
                             </Show>
                         </div>
                     </div>
