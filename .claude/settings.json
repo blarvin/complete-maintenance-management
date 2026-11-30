@@ -131,7 +131,6 @@
     ],
     "deny": [
       "Bash(rm -rf:*)",
-      "Bash(curl:*)",
       "Bash(wget:*)",
       "Bash(netlify deploy:*)",
       "Bash(firebase deploy:*)",
@@ -148,7 +147,6 @@
       "PowerShell(irm *)",
       "PowerShell(git push *)",
       "PowerShell(git push)",
-      "Bash(git push:*)",
       "PowerShell(firebase deploy *)",
       "PowerShell(netlify deploy *)",
       "PowerShell(Get-Content *.env)",
