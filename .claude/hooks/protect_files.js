@@ -15,7 +15,6 @@
 // Matched against the path with backslashes normalized to '/'.
 const PROTECTED = [
   /(^|\/)package-lock\.json$/i,
-  /(^|\/)SPECIFICATION\.md$/i,
   /(^|\/)\.env$/i,
   /(^|\/)\.env\.[^/]*$/i,
 ];
