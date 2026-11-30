@@ -28,7 +28,7 @@ Generate a comprehensive report on the Claude Code meta-layer for this project a
    - Read `.claude/usage.log` if it exists (tab-separated: timestamp, tool_name, path/command)
    - Compute per-tool invocation counts (e.g., Read: 342, Edit: 87, Grep: 56)
    - Compute per-file access counts (most-read files, most-edited files)
-   - Compute per-MCP usage counts (group `mcp__context7__*`, `mcp__claude-in-chrome__*`, etc.)
+   - Compute per-MCP usage counts (group by server, e.g. `mcp__claude-in-chrome__*`)
    - Identify skill invocations by looking for `Read` calls to `SKILL.md` files followed by the skill's allowed tools
    - Note the log's date range (earliest → latest entry) and total entry count
    - If the log doesn't exist or is empty, note "Usage logging enabled but no data yet"
