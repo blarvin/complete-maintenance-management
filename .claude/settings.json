@@ -1,68 +1,39 @@
 {
   "$schema": "https://json.schemastore.org/claude-code-settings.json",
-"hooks": {
-  "PreToolUse": [
-    {
-      "matcher": "PowerShell",
-      "hooks": [
-        {
-          "type": "command",
-          "command": "node .claude/hooks/smart_approve.js"
-        }
-      ]
-    },
-    {
-      "matcher": "Edit|Write|MultiEdit",
-      "hooks": [
-        {
-          "type": "command",
-          "command": "node .claude/hooks/protect_files.js"
-        }
-      ]
-    },
-    {
-      "matcher": "Grep|Glob",
-      "hooks": [
-        {
-          "type": "command",
-          "command": "uvx jcodemunch-mcp hook-pretooluse"
-        }
-      ]
-    }
-  ],
-  "PostToolUse": [
-    {
-      "matcher": "*",
-      "hooks": [
-        {
-          "type": "command",
-          "command": "node .claude/hooks/log_tool_use.js"
-        }
-      ]
-    },
-    {
-      "matcher": "Edit|Write|MultiEdit",
-      "hooks": [
-        {
-          "type": "command",
-          "command": "uvx jcodemunch-mcp hook-posttooluse"
-        }
-      ]
-    }
-  ],
-  "TaskCompleted": [
-    {
-      "hooks": [
-        {
-          "type": "command",
-          "command": "uvx jcodemunch-mcp hook-taskcomplete"
-        }
-      ]
-    }
-  ]
-},
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "PowerShell",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node .claude/hooks/smart_approve.js"
+          }
+        ]
+      },
+      {
+        "matcher": "Edit|Write|MultiEdit",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node .claude/hooks/protect_files.js"
+          }
+        ]
+      }
+    ],
+    "PostToolUse": [
+      {
+        "matcher": "*",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node .claude/hooks/log_tool_use.js"
+          }
+        ]
+      }
+    ]
+  },
   "plansDirectory": ".claude/plans",
-  "enabledMcpjsonServers": ["jcodemunch", "context7"],
   "permissions": {
     "allow": [
       "Bash(npm run typecheck)",
@@ -117,13 +88,6 @@
       "WebSearch",
       "WebFetch(domain:github.com)",
       "WebFetch(domain:claude.ai)",
-      "mcp__context7__resolve-library-id",
-      "mcp__context7__query-docs",
-      "mcp__jcodemunch__jcodemunch_guide",
-      "mcp__jcodemunch__menu",
-      "mcp__jcodemunch__route",
-      "mcp__jcodemunch__announce_model",
-      "mcp__jcodemunch__order",
       "Skill(update-config)",
       "PowerShell(npm test *)",
       "PowerShell(npx vitest *)",
@@ -167,7 +131,6 @@
     ],
     "deny": [
       "Bash(rm -rf:*)",
-      "Bash(curl:*)",
       "Bash(wget:*)",
       "Bash(netlify deploy:*)",
       "Bash(firebase deploy:*)",
@@ -184,7 +147,6 @@
       "PowerShell(irm *)",
       "PowerShell(git push *)",
       "PowerShell(git push)",
-      "Bash(git push:*)",
       "PowerShell(firebase deploy *)",
       "PowerShell(netlify deploy *)",
       "PowerShell(Get-Content *.env)",

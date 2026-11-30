@@ -10,11 +10,17 @@ CSS modules over a 3-layer token system. Phase 1 MVP.
 **Spec-driven.** `docs/SPECIFICATION.md` is the source of truth for product
 requirements, the data model, architecture, and UX. Consult it before
 implementing. It is not a summary of the code — it is what the code owes.
+`docs/PRD.md` is the product view (who, why, what next) — SPEC wins if the two
+disagree about *how*.
 
 **This is prototyping.** Do the simplest thing that works. Build only what the
 spec requires; prefer a hardcoded choice over a generalisation where the spec
 defers the richer feature. If something genuinely bigger surfaces, explain it
 and offer to defer it to `docs/LATER.md` rather than building it.
+
+**Nothing is in production.** No customers, no testers, and no data worth a
+migration. Wiping data (local, emulator, or the deployed Firestore) is always
+an acceptable answer to a schema change.
 
 ## Where things go
 
@@ -42,28 +48,51 @@ Issues live in `docs/ISSUES.md` — never GitHub. See `docs/agents/issue-tracker
 
 ## Never
 
-- **Never `git push`.** What reaches the remote is the user's call, always.
-  Committing is allowed only on `[auto]`-marked issues — see Working with me.
+- **Never push to `master`, and never merge into it.** `master` changes only
+  when the user merges a PR. What reaches it is always the user's call.
 - **Never `gh issue`** — this repo's tracker is `docs/ISSUES.md`.
-- **Never `&&` or `||`** in a command — see Shell below.
+- **Never write plan files outside `.claude/plans/`** — not home, not global.
+- **Never hardcode absolute paths** in committed config; this repo is developed
+  on two Windows machines and in Claude Code cloud sessions.
+- **No ADR or `CONTEXT.md` ceremony.** Reasoning lives in IMPLEMENTATION.md prose.
+
+## Where you are running
+
+Two setups use this repo. Check which one you're in (the platform line in your
+environment info) and follow that section.
+
+### Cloud session (Linux, bash) — the usual case now
+
+The user drives these from the Claude Android app, so they can't run commands,
+open a terminal, or push.
+
+- **Git:** each session gets its own `claude/...` branch. **Commit freely** on
+  it, and **push it** (`git push -u origin <branch>`) before the session goes
+  idle — the container is discarded, and unpushed work is lost. Open a PR into
+  `master` only when the user asks; they merge from the GitHub app.
+- **Start of session:** `node_modules` may be missing — run `npm ci` first.
+- **Show, don't tell.** The user can't see the app on a desktop. After a UI
+  change, drive it with Playwright (pre-installed; see *Verifying in a browser*)
+  and send screenshots.
+- bash is the shell: `&&` is fine.
+
+### Windows desktop (PowerShell 5.1)
+
+The Bash tool runs **`powershell.exe` (Windows PowerShell 5.1)** regardless of
+which shell Claude Code was launched from (the user launches from Git Bash).
+
+- **Never `git push`** from desktop — the user pushes by hand. Commit only on
+  `[auto]`-tagged issues (see *Working with me*); untagged work ends with a
+  suggested commit message and a stop.
+- `&&` and `||` are **parser errors**. Dependent: `A; if ($?) { B }`.
+  Independent: `A; B`. Prefer parallel tool calls over chaining.
 - **Never bulk-rewrite a file** via `Get-Content`/`Set-Content`; it mangles
   UTF-8 and adds a BOM. Use the Edit/Write tools.
 - **Never put double quotes inside a git commit message** — PS 5.1
   argument-splitting breaks it.
-- **Never write plan files outside `.claude/plans/`** — not home, not global.
-- **Never hardcode absolute paths** in committed config; this repo is developed
-  on two machines, and `CLAUDE_PROJECT_DIR` arrives empty.
-- **No ADR or `CONTEXT.md` ceremony.** Reasoning lives in IMPLEMENTATION.md prose.
-
-## Shell
-
-The Bash tool runs **`powershell.exe` (Windows PowerShell 5.1)** regardless of
-which shell Claude Code was launched from. So:
-
-- `&&` and `||` are **parser errors**. Dependent: `A; if ($?) { B }`.
-  Independent: `A; B`.
-- Prefer parallel tool calls over chaining when commands don't depend on each other.
 - Commands the *user* runs via `!` go to Git Bash — bash syntax is fine there.
+- Hooks: derive the project dir from `__dirname`, not `CLAUDE_PROJECT_DIR`,
+  which arrives empty here.
 
 ## Commands
 
@@ -87,6 +116,22 @@ run modes and which one the dev gate is open in, which reset to reach for
 (`__wipeLocal()` vs `wipe:emulator` vs the production wipes), and what each test
 layer owns. Read it before resetting anything.
 
+## Verifying in a browser
+
+In cloud sessions Chromium and Playwright are pre-installed —
+`require('playwright')` works from any directory; don't `npm install` or
+`playwright install` another copy. Start `npm run dev` in the background, then
+drive :5173 from a script in the scratchpad at the phone viewport the Cypress
+suite uses (375×667). Assert on DOM state; screenshots a person will see at
+`deviceScaleFactor: 2`. The dev server syncs against production Firestore,
+which is fine (see *Nothing is in production*); add `?emulator=true` only when
+the emulator is actually running.
+
+The whole stack runs in the cloud container (confirmed 2026-11-30): `npm run
+emulator` and `npm run dev` in the background, then `npx cypress run` headless
+(all specs passed). Emulator mode also opens the dev gate, so a Playwright
+script can call `window.__mintDemoTree()` for something to look at.
+
 ## Code style
 
 - **TypeScript**: strict; discriminated unions + type guards; no prop spreading.
@@ -98,25 +143,9 @@ layer owns. Read it before resetting anything.
 - **CSS**: module CSS with design tokens; minimal inline styles.
 - **Tests**: domain logic in service/adapter layers, not components.
 
-## Tooling
-
-**jCodeMunch MCP** — use it for all code navigation; don't Read/Grep/Glob to
-explore. Call `jcodemunch_guide` once at session start and follow it exactly.
-Keep this pointer short on purpose: the guide is version-current, whereas a
-pasted snippet drifts (the previous one named five tools that no longer exist).
-This repo is indexed as **`blarvin/complete-maintenance-management`** — pass that
-as `repo` rather than spending a `resolve_repo` call. A PostToolUse hook
-reindexes edited files automatically; don't call `register_edit` by hand.
-
-Two limits, both observed: **`docs/*.md` isn't indexed at all** — Read/Grep the
-docs directly, jcm will report a confident zero for prose that's plainly there.
-And **`citable: false` on a zero-result answer means "absence not proven"**, not
-boilerplate — the index was stale or a channel was down, so go look yourself
-before reporting a gap. `citable: true` is real evidence of absence.
-
-**context7 MCP** — use liberally. Any time you touch a solid-js, Dexie,
-Firebase, Vite or Vitest API, fetch the docs rather than trusting recall, *even
-when you think you know it*. Much cheaper than a wrong reactive primitive.
+**Library APIs:** for solid-js, Dexie, Firebase, Vite or Vitest, check the
+installed version's types in `node_modules` (or its docs) rather than trusting
+recall — a wrong reactive primitive costs more than the lookup.
 
 ## Working with me
 
@@ -131,23 +160,19 @@ is the user's call, not yours.
 end-to-end without checking in: implement, verify with typecheck/lint/test, then
 **one commit per issue** and delete the item from ISSUES.md in that same commit
 (house rule: completion lives in git history). Everything else still comes back
-for a decision first. Untagged work never gets committed. `git push` is never
-the agent's, tagged or not — the user reviews the local commits and pushes.
+for a decision first — "we could do X" is discussion, not a go-ahead.
 
 **Settings hygiene.** `.claude/settings.json` is committed and must work on both
-machines. `.claude/settings.local.json` is gitignored scratch that Claude Code
-appends to on every approval. When local has visibly accumulated, sweep it: drop
-entries already covered by a committed pattern and one-off junk, then **ask
-before** promoting anything into `settings.json` — widening the committed
-allowlist changes the security posture on both machines.
+Windows machines *and* in the cloud. `.claude/settings.local.json` is gitignored
+scratch that Claude Code appends to on every approval. When local has visibly
+accumulated, sweep it: drop entries already covered by a committed pattern and
+one-off junk, then **ask before** promoting anything into `settings.json` —
+widening the committed allowlist changes the security posture everywhere.
 
-**Memory is repo content.** The auto-memory store is committed at
-`.claude/memory/` — that is the **real directory**; the canonical store
-(`~/.claude/projects/<slug>/memory`) is a junction pointing *into* it. Treat a
-new or edited file there as an ordinary working-tree change and mention it when
-summarising. New clone: run `scripts/link-memory.ps1` once.
-
-**Write memories via the repo path** (`<repo>/.claude/memory/…`), not the
-`~/.claude/projects/<slug>/…` path the auto-memory prompt names. Same files
-either way, but only the repo path is machine-independent, so it's the one the
-`Read`/`Edit(.claude/memory/**)` allowlist entries can match on both machines.
+**Memory is repo content.** Agent memory lives at `.claude/memory/` and is
+committed; read `.claude/memory/MEMORY.md` (the index) at session start. Write
+memories via the repo path (`<repo>/.claude/memory/…`), and mention a new or
+edited file there when summarising. On Windows the auto-memory store
+(`~/.claude/projects/<slug>/memory`) is a junction into this directory — new
+clone: run `scripts/link-memory.ps1` once. In the cloud there is no junction;
+the repo path is the only copy.
