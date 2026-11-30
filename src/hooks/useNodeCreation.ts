@@ -14,11 +14,11 @@
 import type { Accessor } from 'solid-js';
 import { useAppState, useAppTransitions } from '../state/appState';
 import { getCommandBus } from '../data/commands';
-import { commitPendingDraft, discardPendingDraft, seedPendingDraft } from '../data/services/pendingDraft';
-import { constructionDefaults } from '../data/packs/activePack';
+import { commitPendingDraft, discardPendingDraft, savePendingForms, seedPendingDraft } from '../data/services/pendingDraft';
+import { classifierDefinition, constructionDefaults } from '../data/packs/activePack';
 import { getSnackbarService } from '../services/snackbar';
 import { generateId } from '../utils/id';
-import type { Kind } from '../data/models';
+import type { CreateChoice } from '../components/CreateNodeButton/types';
 import type { UnderConstructionData } from '../state/appState.types';
 
 /**
@@ -37,7 +37,7 @@ export type CreateNodePayload = {
 export type UseNodeCreationResult = {
     /** The under-construction node data, or null if not creating. */
     ucNode: Accessor<UnderConstructionData>;
-    start: (kind?: Kind) => void;
+    start: (choice?: CreateChoice) => Promise<void>;
     cancel: () => void;
     complete: (payload: CreateNodePayload) => Promise<void>;
 };
@@ -63,8 +63,23 @@ export function useNodeCreation(parentId: Accessor<string | null>): UseNodeCreat
      * Node creation is deferred until user clicks "Create".
      * This eliminates orphan nodes if user cancels.
      */
-    const start = (kind: Kind = 'node') => {
+    const start = async ({ kind, typeOf }: CreateChoice = { kind: 'node' }) => {
         const id = generateId();
+
+        // A type was chosen ("+ Add Team"): seed the draft now and fill the
+        // classifier row, so the construction card opens with Type Of = Team.
+        // The surface is stored-draft-wins, so it shows this rather than reseeding.
+        const classifier = classifierDefinition();
+        if (typeOf && classifier) {
+            try {
+                const { forms } = await seedPendingDraft(id, constructionDefaults());
+                if (forms.some((f) => f.definitionId === classifier)) {
+                    savePendingForms(id, forms.map((f) => (f.definitionId === classifier ? { ...f, value: typeOf } : f)));
+                }
+            } catch {
+                // Library not ready: the card opens with an empty Type Of, as before.
+            }
+        }
 
         // DON'T create node in DB - defer until CREATE
         // Open UC UI (node won't appear in list until complete()).

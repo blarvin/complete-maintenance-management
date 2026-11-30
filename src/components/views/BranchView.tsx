@@ -9,6 +9,7 @@ import { CreateNodeButton } from '../CreateNodeButton/CreateNodeButton';
 import { LensCreate } from '../LensCreate/LensCreate';
 import { useAppState, useAppTransitions } from '../../state/appState';
 import { useNodeCreation } from '../../hooks/useNodeCreation';
+import { useChildTypes } from '../../hooks/useChildTypes';
 import { useElementChildren, useElementById } from '../../hooks/useElementChildren';
 import { useLensGather } from '../../hooks/useLensGather';
 import { useLensPolicy } from '../../hooks/useLensPolicy';
@@ -77,6 +78,8 @@ export const BranchView = (props: BranchViewProps) => {
     }));
 
     const { ucNode, start, cancel, complete } = useNodeCreation(() => props.parentId);
+    // What this place's children already are — "+ Add Team" beside the kinds.
+    const childTypes = useChildTypes(() => props.parentId);
 
     // Library index lenses route to their gather views (plain kind check — the
     // gathers aren't expressible as a DerivationSpec). The `library` root itself
@@ -168,6 +171,7 @@ export const BranchView = (props: BranchViewProps) => {
                                 <CreateNodeButton
                                     variant="child"
                                     availableKinds={reRootCreateKindsFor(parentNode()!.kind).filter((k) => !isLensSurfaced(k))}
+                                    types={childTypes()}
                                     onClick={start}
                                 />
                             </>

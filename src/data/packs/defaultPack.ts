@@ -278,6 +278,9 @@ export const DEFAULT_PACK = {
         },
     ],
 
+    /** What a thing *is* — read by the create picker (SPEC → *CreateNodeButton Contextual Variants*). */
+    classifier: DEFINITION_IDS.typeOf,
+
     /** The Definitions every new node is born with (SPEC → *Default DataFields at Node Creation*). */
     constructionDefaults: [DEFINITION_IDS.typeOf, DEFINITION_IDS.description, DEFINITION_IDS.tags],
 

@@ -20,7 +20,7 @@
 
 import { getCommandBus } from '../commands';
 import { db } from '../storage/db';
-import { APP_CHROME_IDS } from '../definitionIds';
+import { APP_CHROME_IDS, DEFINITION_IDS } from '../definitionIds';
 import type { DataFieldValue, Kind } from '../models';
 
 type DemoField = { definitionId: string; value: DataFieldValue };
@@ -33,12 +33,14 @@ const EMAIL = 'fd_email';
 const role = (id: string): DemoField => ({ definitionId: ROLE, value: { targetId: id } });
 const approver = (id: string): DemoField => ({ definitionId: APPROVER, value: { targetId: id } });
 const email = (address: string): DemoField => ({ definitionId: EMAIL, value: address });
+/** `Type Of` — what the create picker reads to offer "+ Add Crew" and friends. */
+const typeOf = (value: string): DemoField => ({ definitionId: DEFINITION_IDS.typeOf, value });
 
 const person = (id: string, name: string, address: string, ...roles: string[]): DemoNode => ({
     id,
     name,
     kind: 'person',
-    fields: [email(address), ...roles.map(role)],
+    fields: [typeOf('Staff'), email(address), ...roles.map(role)],
 });
 
 const DEMO_ORG: DemoNode[] = [
@@ -46,20 +48,22 @@ const DEMO_ORG: DemoNode[] = [
         id: 'demo_roles',
         name: 'Roles',
         children: [
-            { id: 'demo_role_technician', name: 'Technician', fields: [approver('demo_role_supervisor')] },
-            { id: 'demo_role_supervisor', name: 'Supervisor', fields: [approver('demo_role_manager')] },
-            { id: 'demo_role_manager', name: 'Maintenance Manager', fields: [approver('demo_role_manager')] },
-            { id: 'demo_role_app_admin', name: 'App Admin' },
+            { id: 'demo_role_technician', name: 'Technician', fields: [typeOf('Role'), approver('demo_role_supervisor')] },
+            { id: 'demo_role_supervisor', name: 'Supervisor', fields: [typeOf('Role'), approver('demo_role_manager')] },
+            { id: 'demo_role_manager', name: 'Maintenance Manager', fields: [typeOf('Role'), approver('demo_role_manager')] },
+            { id: 'demo_role_app_admin', name: 'App Admin', fields: [typeOf('Role')] },
         ],
     },
     {
         id: 'demo_team_maintenance',
         name: 'Maintenance',
+        fields: [typeOf('Department')],
         children: [
             person('demo_person_morgan', 'Morgan Reyes', 'morgan@example.com', 'demo_role_manager'),
             {
                 id: 'demo_team_mechanical',
                 name: 'Mechanical crew',
+                fields: [typeOf('Crew')],
                 children: [
                     person('demo_person_dana', 'Dana Okafor', 'dana@example.com', 'demo_role_supervisor', 'demo_role_app_admin'),
                     person('demo_person_sam', 'Sam Lindqvist', 'sam@example.com', 'demo_role_technician'),
@@ -69,6 +73,7 @@ const DEMO_ORG: DemoNode[] = [
             {
                 id: 'demo_team_electrical',
                 name: 'Electrical crew',
+                fields: [typeOf('Crew')],
                 children: [
                     person('demo_person_alex', 'Alex Moreau', 'alex@example.com', 'demo_role_supervisor'),
                     person('demo_person_jo', 'Jo Tanaka', 'jo@example.com', 'demo_role_technician'),
@@ -125,13 +130,14 @@ export async function mintDemoPeople(): Promise<string> {
     let jobRole = 'skipped (run __mintDemoTree() first for the job-scoped role)';
     if (await db.elements.get(DEMO_JOB_ID)) {
         minted += await mintNode(
-            { id: JOB_ROLE_ID, name: 'Authorised person', fields: [approver('demo_role_supervisor')] },
+            { id: JOB_ROLE_ID, name: 'Authorised person', fields: [typeOf('Role'), approver('demo_role_supervisor')] },
             DEMO_JOB_ID,
         );
         await getCommandBus().execute({
             type: 'CREATE_ELEMENT_FROM_DEFINITION',
             payload: {
                 id: `demo_person_sam::f::${ROLE}::job`,
+                siblingOrder: 9,
                 parentId: 'demo_person_sam',
                 definitionId: ROLE,
                 initialValue: { targetId: JOB_ROLE_ID },
