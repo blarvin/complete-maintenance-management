@@ -22,7 +22,7 @@ number present, and stops being that the moment the top item is resolved. So
 
 ## Bugs
 
-53.) **Refreshing page whilst down-tree returns view to ROOT** - Stable refresh required.
+53.) **Refreshing the page while down-tree returns the view to ROOT** — a reload should land back on the node you were viewing. `createInitialState()` (`src/state/appState.types.ts`) always starts at `view: { state: 'ROOT' }` with empty `history`; only the `ui` expansion prefs round-trip through `uiPrefs` (localStorage), so the FSM's position is lost on every reload. Persisting `view` (and enough `history` for Back) the same way would fix it, with a fallback to ROOT when the saved node no longer resolves. Observed by hand; cause read from the code 2026-11-30.
 
 ## UI, styling, layout
 
@@ -88,4 +88,4 @@ The registry/manifest model is decided (SPECIFICATION.md → Data Model; per-kin
 
 38.) **Config nesting depth, at phone width** — a `number-kv` goes band → group → compound → member, each indent one `--chevron-col-width`, inside a Data Card already indented under a node. Re-checked 2026-08-15 after the rework, at a 638px card (≈ `--container-max`): it reads comfortably, and the retired picker's `border-left` plus its `space-4 + space-2` indent are gone, so a level came off. **Actual phone width is still unverified** — Chrome would not shrink below ~674px inner width, so this stayed a hand-test on a real device. Cheapest fixes if it ever bites: drop the indent for the innermost level, or let a group row's children align with the group label rather than past it.
 
-56.)  **restoration of a deleted Field can reinstate a stale siblingOrder, out of order**
+56.) **Restoring a deleted Field reinstates its stale** `siblingOrder`**, so it can land out of order or tie with a newer Field** — `nextSiblingOrder` (`IDBAdapter.ts`) deliberately counts only live siblings, so a soft delete releases the slot and the next Field added takes the same number; `restoreElement` then only clears `deletedAt`, leaving the old `siblingOrder` in place. The restored Field ties with whatever took its slot, and its position against later additions is whatever the stale number says. Restore should either re-mint at the end (`nextSiblingOrder`) or renumber the run. Filed in the 2026-08-24 Issues pruning; cause read from the code 2026-11-30.
