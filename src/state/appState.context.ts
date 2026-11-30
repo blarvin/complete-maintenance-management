@@ -33,6 +33,7 @@ export type AppActions = {
     toggleBandOpen: (bandKey: string) => void;
     startFieldEdit: (fieldId: string) => void;
     stopFieldEdit: () => void;
+    loadPersonView: () => void;
 };
 
 export type AppStateContextValue = {
@@ -72,6 +73,8 @@ export function createAppState(): AppStateContextValue {
             setState(produce((s) => transitions.startFieldEdit(s, fieldId))),
         stopFieldEdit: () =>
             setState(produce((s) => transitions.stopFieldEdit(s))),
+        loadPersonView: () =>
+            setState(produce((s) => transitions.loadPersonView(s))),
     };
 
     return { state, actions };

@@ -6,6 +6,7 @@ import { initializePeople, handlePeopleEvent, people, personName, isPerson } fro
 import { getCurrentUserId, setCurrentPerson, currentPersonId } from '../context/userContext';
 import { AUTHOR_ID_APP_DEVELOPER, USER_ID } from '../constants';
 import type { Element } from '../data/models';
+import { userCreatableChildKinds, allowedChildKinds } from '../kinds/childrenPolicy';
 
 type Row = Pick<Element, 'id' | 'kind' | 'name' | 'deletedAt'>;
 const person = (id: string, name: string, deletedAt: number | null = null): Row => ({ id, kind: 'person', name, deletedAt });
@@ -51,5 +52,19 @@ describe('people roster', () => {
         handlePeopleEvent(written(person('p2', 'Zed', 9)));
         expect(isPerson('p2')).toBe(false);
         expect(getCurrentUserId()).toBe(USER_ID);
+    });
+});
+
+
+describe('chrome rosters', () => {
+    it('a template roster admits its seeded kinds without offering them for creation', () => {
+        expect(allowedChildKinds('app')).toContain('org');
+        expect(userCreatableChildKinds('app')).toEqual([]);
+        expect(userCreatableChildKinds('library')).toEqual([]);
+    });
+
+    it('an open container offers person, so people can be added anywhere in the org tree', () => {
+        expect(userCreatableChildKinds('org')).toContain('person');
+        expect(userCreatableChildKinds('node')).toContain('person');
     });
 });

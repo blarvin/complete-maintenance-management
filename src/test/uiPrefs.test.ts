@@ -8,6 +8,7 @@
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import {
     STORAGE_KEY,
+    uiPrefsKey,
     loadUIPrefs,
     saveUIPrefs,
     clearUIPrefs,
@@ -38,6 +39,22 @@ describe('uiPrefs store', () => {
     describe('STORAGE_KEY', () => {
         it('has expected key format', () => {
             expect(STORAGE_KEY).toBe('treeview:ui:prefs:v2');
+        });
+    });
+
+    describe('per-person keying', () => {
+        it('keeps Local user on the unsuffixed key and each person on their own', () => {
+            expect(uiPrefsKey('localUser')).toBe(STORAGE_KEY);
+            expect(uiPrefsKey('p1')).toBe(`${STORAGE_KEY}:p1`);
+        });
+
+        it("one person's arrangement never leaks into another's", () => {
+            const prefs = loadUIPrefs('p1');
+            prefs.expandedCards.add('node-a');
+            saveUIPrefs(prefs, 'p1');
+            expect(loadUIPrefs('p1').expandedCards.has('node-a')).toBe(true);
+            expect(loadUIPrefs('p2').expandedCards.size).toBe(0);
+            expect(loadUIPrefs('localUser').expandedCards.size).toBe(0);
         });
     });
 

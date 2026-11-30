@@ -6,18 +6,25 @@
  * RootView/BranchView off the FSM view state.
  */
 
-import { onMount, Show } from 'solid-js';
+import { createEffect, on, onMount, Show } from 'solid-js';
 import { createAppState, AppStateContext, selectors } from './state/appState';
 import { initializeStorage, getBootState } from './data/storage/initStorage';
 import { getSnackbarService, PERSISTENT_DURATION } from './services/snackbar';
 import { SnackbarHost } from './components/Snackbar/SnackbarHost';
 import { SyncTargetBadge } from './components/SyncTargetBadge/SyncTargetBadge';
+import { CurrentPersonBadge } from './components/CurrentPersonBadge/CurrentPersonBadge';
+import { currentPersonId } from './context/userContext';
 import { RootView } from './components/views/RootView';
 import { BranchView } from './components/views/BranchView';
 import { devLog } from './utils/devMode';
 
 export const App = () => {
     const appState = createAppState();
+
+    // Per-person view state: whenever the acting person changes — a switch, or
+    // the roster arriving at boot and confirming the remembered person — load
+    // that person's arrangement. Deferred: the initial state already loaded it.
+    createEffect(on(currentPersonId, () => appState.actions.loadPersonView(), { defer: true }));
 
     onMount(async () => {
         // Initialize storage
@@ -68,6 +75,7 @@ export const App = () => {
             {/* Before SnackbarHost on purpose — equal z-index, so the later
                 element paints on top and a toast is never hidden. */}
             <SyncTargetBadge />
+            <CurrentPersonBadge />
             <SnackbarHost />
         </AppStateContext.Provider>
     );

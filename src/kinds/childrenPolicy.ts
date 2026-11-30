@@ -24,6 +24,15 @@ const capsOf = (kind: Kind): CapabilitySet => KIND_CAPABILITIES[kind];
 export const allowedChildKinds = (parentKind: Kind): Kind[] =>
     capsOf(parentKind).children?.spec.allowedKinds ?? [];
 
+/**
+ * The child kinds a user may create under a parent. A `template` roster is fixed
+ * by whoever seeds it (the Library and My Maintenance App chrome), so it admits
+ * kinds without offering them: `app` lists `org` because Organisation is seeded
+ * there, not because a second one may be made.
+ */
+export const userCreatableChildKinds = (parentKind: Kind): Kind[] =>
+    capsOf(parentKind).children?.spec.mode === 'template' ? [] : allowedChildKinds(parentKind);
+
 /** Whether a kind can hold children at all (has a `children` capability). */
 export const canHaveChildren = (parentKind: Kind): boolean =>
     !!capsOf(parentKind).children;

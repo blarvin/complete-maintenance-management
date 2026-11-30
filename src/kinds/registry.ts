@@ -12,7 +12,7 @@
 import type { Component } from 'solid-js';
 import type { Kind, DefinitionConfig } from '../data/models';
 import type { ConfigFormProps, ConfigSubField, InlineManifest, KindManifest } from './types';
-import { allowedChildKinds } from './childrenPolicy';
+import { userCreatableChildKinds } from './childrenPolicy';
 import { KIND_PLACEMENT } from './placement';
 import { KIND_MINT_VIA } from './mintVia';
 import { nodeManifest } from './node.manifest';
@@ -186,7 +186,7 @@ export const RE_ROOT_CREATE_KINDS: Kind[] = Object.values(KIND_REGISTRY)
  * the allowlist read is delegated to the component-free `childrenPolicy`.
  */
 export const reRootCreateKindsFor = (parentKind: Kind): Kind[] => {
-    const allowed = allowedChildKinds(parentKind);
+    const allowed = userCreatableChildKinds(parentKind);
     return RE_ROOT_CREATE_KINDS.filter((k) => allowed.includes(k));
 };
 

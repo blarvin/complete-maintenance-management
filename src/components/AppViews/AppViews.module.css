@@ -1,0 +1,79 @@
+/* AppViews — the My Maintenance App chrome bodies (Account, App Settings).
+   Drawn in the children slot of a re-rooted chrome node, so they sit at the
+   same indent a child card would. */
+
+.panel {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-6);
+    padding: var(--space-6) var(--space-8);
+    border: var(--border-width-thin) solid var(--border-muted);
+    border-radius: var(--radius-md);
+    background: var(--bg-surface);
+    font-family: var(--font-family);
+}
+
+.row {
+    display: grid;
+    grid-template-columns: var(--label-width) 1fr;
+    gap: var(--space-4);
+    align-items: baseline;
+}
+
+.label {
+    color: var(--text-muted);
+    font-size: var(--text-sm);
+}
+
+.value {
+    color: var(--text-primary);
+    font-size: var(--text-lg);
+    font-weight: 600;
+}
+
+.valueMuted {
+    color: var(--text-muted);
+    font-size: var(--text-base);
+}
+
+.actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-4);
+}
+
+.button {
+    padding: var(--space-4) var(--space-6);
+    border: var(--border-width-thin) solid var(--border-default);
+    border-radius: var(--radius-md);
+    background: var(--bg-surface);
+    color: var(--text-primary);
+    font: inherit;
+    font-size: var(--text-base);
+    cursor: pointer;
+}
+
+.button:hover:not(:disabled) {
+    background: var(--bg-hover);
+}
+
+.button:focus-visible {
+    outline: var(--focus-ring);
+    outline-offset: var(--focus-offset);
+}
+
+.button:disabled {
+    border-color: var(--border-muted);
+    color: var(--text-disabled);
+    cursor: not-allowed;
+}
+
+.divider {
+    border-top: var(--border-width-thin) solid var(--border-subtle);
+}
+
+.note {
+    margin: 0;
+    color: var(--text-muted);
+    font-size: var(--text-sm);
+}

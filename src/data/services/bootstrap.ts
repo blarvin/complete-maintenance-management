@@ -3,9 +3,10 @@
  * **population** at a time.
  *
  * A population is a batch of app-owned Elements with its own revision number and
- * its own write mode. There are two today: the Library chrome trio (app
- * structure, authored in code) and the active pack's Definitions (pack data,
- * read through `packDefinitions()`). They used to share one `SEED_VERSION` key,
+ * its own write mode: the Library chrome trio (app structure, authored in
+ * code), the My Maintenance App chrome and its Organisation root (the first
+ * `ensure` population — the organisation edits it), and the active pack's
+ * Definitions (pack data, read through `packDefinitions()`). Two of them used to share one `SEED_VERSION` key,
  * which meant re-authoring the pack also re-wrote the chrome, and a third
  * population could not join without dragging the other two along.
  *
@@ -15,13 +16,11 @@
  * with no gain. A population whose rows are *not* identical per client (a user
  * import) is authoring and must go through the command bus instead.
  *
- * **`mode`** is the half of this that is not yet exercised:
- * - `upsert` — a re-run overwrites the row. Right for rows nobody edits, which
- *   is every population today.
+ * **`mode`**:
+ * - `upsert` — a re-run overwrites the row. Right for rows nobody edits.
  * - `ensure` — put-if-absent; a re-run only fills gaps. Required the day a
- *   seeded tree is user-editable (the config trees the Users branch will bring),
- *   because overwriting one would contradict forked-never-mutated (SPEC §611).
- *   Built now so that branch does not have to reopen the runner.
+ *   seeded row is user-editable — first exercised by `app-org`, the
+ *   Organisation root the organisation renames and fills.
  *
  * `retiredIds` is the other half of owning a population: an id the population
  * used to ship is deleted on the pass that retires it. Without it an upsert-only
@@ -34,7 +33,7 @@ import type { Element } from '../models';
 import { AUTHOR_ID_APP_DEVELOPER } from '../../constants';
 import { now } from '../../utils/time';
 import { serializeConfig } from '../../kinds/configElements';
-import { LIBRARY_CHROME_IDS } from '../definitionIds';
+import { APP_CHROME_IDS, LIBRARY_CHROME_IDS } from '../definitionIds';
 import { packDefinitions } from '../packs/activePack';
 import { devLog } from '../../utils/devMode';
 
@@ -92,6 +91,36 @@ const chromeRows = (): BootstrapRow[] =>
     }));
 
 /**
+ * The My Maintenance App chrome (People slice): the pinned `app` root at
+ * siblingOrder −2 — above the Library's −1 — and its two chrome sections.
+ * Business-tree rows, so ROOT's `business` gather admits the root unchanged;
+ * chrome entailment (`isChromeKind`) keeps them free of Data Cards and lenses.
+ */
+const APP_CHROME_SEEDS: Array<Pick<Element, 'id' | 'kind' | 'name' | 'parentId' | 'siblingOrder'>> = [
+    { id: APP_CHROME_IDS.root, kind: 'app', name: 'My Maintenance App', parentId: null, siblingOrder: -2 },
+    { id: APP_CHROME_IDS.settings, kind: 'app-section', name: 'App Settings', parentId: APP_CHROME_IDS.root, siblingOrder: 0 },
+    { id: APP_CHROME_IDS.account, kind: 'account', name: 'Account', parentId: APP_CHROME_IDS.root, siblingOrder: 1 },
+];
+
+/**
+ * The Organisation root: an ordinary `org` Element under the app root, seeded
+ * once and then the organisation's own — renamed, filled with teams, roles and
+ * people. Its own population because it needs `ensure`: an upsert re-run would
+ * overwrite the organisation's edits.
+ */
+const ORG_SEED: Pick<Element, 'id' | 'kind' | 'name' | 'parentId' | 'siblingOrder'> =
+    { id: APP_CHROME_IDS.org, kind: 'org', name: 'Organisation', parentId: APP_CHROME_IDS.root, siblingOrder: 2 };
+
+const businessRows = (seeds: Array<Pick<Element, 'id' | 'kind' | 'name' | 'parentId' | 'siblingOrder'>>): BootstrapRow[] =>
+    seeds.map((seed) => ({
+        ...seed,
+        subtitle: null,
+        value: null,
+        definitionId: null,
+        treeType: 'business' as const,
+    }));
+
+/**
  * Each pack Definition as a `library`-tree Element plus its config sub-field
  * children (deterministic `::cfg::` ids via `serializeConfig`). Parentage is
  * hardcoded — a Definition is a library root row by definition (`isDefinitionRow`).
@@ -125,6 +154,18 @@ export const BOOTSTRAP_POPULATIONS: readonly BootstrapPopulation[] = [
         // The pre-`lib_root` chrome row. It still passes `isDefinitionRow`, so on
         // a profile that predates the rename it lists as a 31st Definition.
         retiredIds: ['library_root'],
+    },
+    {
+        id: 'app-chrome',
+        revision: 1,
+        mode: 'upsert',
+        rows: () => businessRows(APP_CHROME_SEEDS),
+    },
+    {
+        id: 'app-org',
+        revision: 1,
+        mode: 'ensure',
+        rows: () => businessRows([ORG_SEED]),
     },
     {
         id: 'library-definitions',

@@ -20,3 +20,7 @@ export const isAppChrome = (kind: Kind): boolean => APP_CHROME_KINDS.has(kind);
 
 /** Whether a kind is chrome of either family. */
 export const isChromeKind = (kind: Kind): boolean => isLibraryChrome(kind) || isAppChrome(kind);
+
+/** Which My Maintenance App body a chrome kind routes to (BranchView), if any. */
+export const appChromeView = (kind: Kind): 'account' | 'settings' | null =>
+    kind === 'account' ? 'account' : kind === 'app-section' ? 'settings' : null;

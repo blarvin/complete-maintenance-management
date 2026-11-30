@@ -7,6 +7,7 @@
  * - `await window.__wipeDefinitions()`  — drop the Library and reload; the pack re-seeds
  * - `await window.__wipeLocal()`        — delete the whole local DB and reload
  * - `await window.__mintDemoTree()`     — mint the dev example asset tree
+ * - `await window.__mintDemoPeople()`   — mint the dev example organisation (roles, teams, people)
  *
  * Gated on `DEV_TOOLS_ENABLED` (utils/devMode), so an ordinary visit to the
  * deployed app gets no globals — but `preview:pwa` and emulator-mode sessions,
@@ -21,6 +22,7 @@ import { clearStorage } from '../storage/initStorage';
 import { BOOTSTRAP_POPULATIONS, bootstrapKey } from '../services/bootstrap';
 import { isDefinitionRow } from '../libraryChrome';
 import { mintDemoTree } from '../fixtures/demoTree';
+import { mintDemoPeople } from '../fixtures/demoPeople';
 import { DEV_TOOLS_ENABLED } from '../../utils/devMode';
 
 /** Register the console helpers on `window`. No-op unless the dev gate is open. */
@@ -139,7 +141,23 @@ export function initializeDevTools(): void {
     }
   };
 
+  /**
+   * Mint the dev example organisation (src/data/fixtures/demoPeople.ts) — roles,
+   * teams and people under My Maintenance App → Organisation, through the command
+   * bus. Run `__mintDemoTree()` first to include the job-scoped role. Idempotent.
+   */
+  w.__mintDemoPeople = async () => {
+    try {
+      const result = await mintDemoPeople();
+      console.log('[DevTools]', result);
+      return result;
+    } catch (err) {
+      console.error('[DevTools] Mint demo people failed:', err);
+      throw err;
+    }
+  };
+
   console.log(
-    '[DevTools] Console helpers: window.__sync(), __syncStatus(), __wipeDefinitions(), __wipeLocal(), __mintDemoTree()'
+    '[DevTools] Console helpers: window.__sync(), __syncStatus(), __wipeDefinitions(), __wipeLocal(), __mintDemoTree(), __mintDemoPeople()'
   );
 }

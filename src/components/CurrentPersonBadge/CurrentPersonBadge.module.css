@@ -1,0 +1,136 @@
+/* CurrentPersonBadge — floating bottom-left "who am I" chip and its switcher.
+ *
+ * Mirrors SyncTargetBadge's placement contract (fixed, safe-area aware, shares
+ * --z-dropdown and is mounted before SnackbarHost so a toast paints on top),
+ * but it is a control: it takes taps, where the emulator marker never does. */
+
+.badge {
+    position: fixed;
+    left: calc(var(--space-4) + env(safe-area-inset-left));
+    bottom: calc(var(--space-4) + env(safe-area-inset-bottom));
+    z-index: var(--z-dropdown);
+
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-3);
+    max-width: 60vw;
+    padding: var(--space-3) var(--space-6);
+    border: var(--border-width-thin) solid var(--border-default);
+    border-radius: 999px;
+    background: var(--bg-surface);
+    color: var(--text-primary);
+
+    font-family: var(--font-family);
+    font-size: var(--text-sm);
+    font-weight: 600;
+    line-height: 1;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+
+    box-shadow: var(--shadow-dropdown);
+    cursor: pointer;
+}
+
+.badge:focus-visible {
+    outline: var(--focus-ring);
+    outline-offset: var(--focus-offset);
+}
+
+.dot {
+    flex: none;
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--accent);
+}
+
+/* Nobody chosen: writes are stamped "Local user". Muted, so it reads as a gap. */
+.badgeNobody {
+    color: var(--text-muted);
+}
+
+.badgeNobody .dot {
+    background: var(--text-disabled);
+}
+
+.backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: var(--z-dropdown);
+    border: none;
+    padding: 0;
+    background: rgba(0, 0, 0, 0.15);
+    cursor: default;
+}
+
+.panel {
+    position: fixed;
+    left: calc(var(--space-4) + env(safe-area-inset-left));
+    bottom: calc(var(--space-8) * 3 + env(safe-area-inset-bottom));
+    z-index: var(--z-dropdown);
+
+    width: min(280px, calc(100vw - var(--space-8) * 2));
+    max-height: 60vh;
+    overflow-y: auto;
+    padding: var(--space-4);
+    border: var(--border-width-thin) solid var(--border-default);
+    border-radius: var(--radius-md);
+    background: var(--bg-surface);
+    box-shadow: var(--shadow-dropdown);
+    font-family: var(--font-family);
+}
+
+.panelTitle {
+    padding: var(--space-2) var(--space-4) var(--space-4);
+    color: var(--text-muted);
+    font-size: var(--text-xs);
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+}
+
+.list {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.option {
+    display: block;
+    width: 100%;
+    padding: var(--space-6) var(--space-4);
+    border: none;
+    border-radius: var(--radius-sm);
+    background: none;
+    color: var(--text-primary);
+    font: inherit;
+    font-size: var(--text-base);
+    text-align: left;
+    cursor: pointer;
+}
+
+.option:hover {
+    background: var(--bg-hover);
+}
+
+.option:focus-visible {
+    outline: var(--focus-ring);
+    outline-offset: calc(var(--focus-offset) * -1);
+}
+
+.optionCurrent {
+    background: var(--bg-selected);
+    font-weight: 600;
+}
+
+.optionCurrent:hover {
+    background: var(--bg-selected-hover);
+}
+
+.empty {
+    margin: 0;
+    padding: var(--space-4);
+    color: var(--text-muted);
+    font-size: var(--text-sm);
+}
