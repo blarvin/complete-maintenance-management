@@ -5,6 +5,7 @@
  */
 
 import { loadUIPrefs } from './uiPrefs';
+import { loadViewSession } from './viewSession';
 import type { Kind } from '../data/models';
 
 // Re-export TreeNode state types from the canonical source
@@ -113,9 +114,10 @@ export type AppState = {
  */
 export function createInitialState(): AppState {
     const prefs = loadUIPrefs();
+    const saved = loadViewSession();
     return {
-        view: { state: 'ROOT' },
-        history: [],
+        view: saved.view,
+        history: saved.history,
         underConstruction: null,
         ui: {
             expandedCards: prefs.expandedCards,

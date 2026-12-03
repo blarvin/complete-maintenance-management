@@ -34,7 +34,9 @@ describe('people: per-person view state', () => {
 
         cy.reload();
         cy.window({ timeout: 30000 }).should('have.property', '__syncStatus');
-        openPath(['Workshop & Utilities']);
+        // The reload lands back on the branch (ISSUES #53), no navigating.
+        cy.contains('article h2', /^Workshop & Utilities$/).should('be.visible');
+        cy.get('[aria-label="Open My Maintenance App"]').should('not.exist');
         expanded('Air Compressor').should('have.attr', 'aria-expanded', 'true');
         expanded('Backup Generator').should('have.attr', 'aria-expanded', 'true');
     });
@@ -56,5 +58,24 @@ describe('people: per-person view state', () => {
         actAs('Dana Okafor');
         cy.expandCard('Air Compressor');
         fieldValue('Filter Part Number').should('have.text', 'AF-2251');
+    });
+
+    it('a reload lands where you were, and Back still works (ISSUES #53)', () => {
+        openPath(['Workshop & Utilities', 'Air Compressor']);
+        cy.reload();
+        cy.window({ timeout: 30000 }).should('have.property', '__syncStatus');
+        cy.contains('article h2', /^Air Compressor$/).should('be.visible');
+        cy.get('[aria-label="Go to parent"]').first().click();
+        cy.contains('article h2', /^Workshop & Utilities$/).should('be.visible');
+    });
+
+    it('a reload onto a node that no longer resolves lands on ROOT', () => {
+        openPath(['Workshop & Utilities']);
+        cy.window().then((win) => {
+            win.sessionStorage.setItem('cmm:view', JSON.stringify({ view: { state: 'BRANCH', elementId: 'gone' }, history: [] }));
+        });
+        cy.reload();
+        cy.window({ timeout: 30000 }).should('have.property', '__syncStatus');
+        cy.get('[aria-label="Open My Maintenance App"]').should('be.visible');
     });
 });

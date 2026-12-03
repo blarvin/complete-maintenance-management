@@ -17,6 +17,8 @@ import { currentPersonId } from './context/userContext';
 import { RootView } from './components/views/RootView';
 import { BranchView } from './components/views/BranchView';
 import { devLog } from './utils/devMode';
+import { saveViewSession } from './state/viewSession';
+import { getElementQueries } from './data/queries';
 
 export const App = () => {
     const appState = createAppState();
@@ -26,9 +28,20 @@ export const App = () => {
     // that person's arrangement. Deferred: the initial state already loaded it.
     createEffect(on(currentPersonId, () => appState.actions.loadPersonView(), { defer: true }));
 
+    // Where you are survives a reload (ISSUES #53; viewSession.ts).
+    createEffect(() => saveViewSession(appState.state.view, appState.state.history));
+
     onMount(async () => {
         // Initialize storage
         await initializeStorage();
+
+        // A reload restored a branch: if its node is gone (deleted, or wiped
+        // since), land on ROOT rather than on an empty view.
+        const view = appState.state.view;
+        if (view.state === 'BRANCH' && getBootState() === 'ok') {
+            const node = await getElementQueries().getElementById(view.elementId).catch(() => null);
+            if (!node || node.deletedAt !== null) appState.actions.navigateToRoot();
+        }
 
         // A degraded boot renders an app with no Library and no command bus:
         // every write throws and every new node is born field-less. It used to

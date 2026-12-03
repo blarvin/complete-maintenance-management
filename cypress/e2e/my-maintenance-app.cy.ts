@@ -52,7 +52,9 @@ describe('people: My Maintenance App', () => {
         rename('Organisation', 'Acme Industrial');
         cy.reload();
         cy.window({ timeout: 30000 }).should('have.property', '__syncStatus');
-        cy.get('[aria-label="Open My Maintenance App"]').click();
+        // The reload keeps the branch (ISSUES #53): Organisation's own view.
+        cy.contains('article h2', /^Acme Industrial$/).should('be.visible');
+        cy.get('[aria-label="Go to parent"]').first().click();
         card('Acme Industrial').should('contain', 'descendants');
         openDetails('Acme Industrial').contains('button', /^Node Tools$/i).click();
         card('Acme Industrial').parent().contains('button', /^Delete/).should('exist');
