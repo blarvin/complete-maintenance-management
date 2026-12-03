@@ -3,11 +3,11 @@
  *
  * The chrome cannot be renamed or deleted and offers no create row; Account
  * shows who you act as and switches; Organisation is an ordinary node.
- * C7 #12 (deleting Organisation) is deliberately not here — see
- * TEST-RESULTS-people-slice.
+ * C7 #12: deleting Organisation hides everyone under it from ACT AS
+ * (ISSUES #58). That Organisation does not come back on its own is the known gap.
  */
 
-import { ORG, visitWithPeople, openPath, card, openDetails, closeDetails, rename, switcher } from '../support/people';
+import { ORG, visitWithPeople, openPath, card, openDetails, closeDetails, rename, switcher, badge, actAs, snackbarGone } from '../support/people';
 
 const titles = () => cy.get('article h2').then(($h) => [...$h].map((h) => h.textContent));
 
@@ -56,5 +56,29 @@ describe('people: My Maintenance App', () => {
         card('Acme Industrial').should('contain', 'descendants');
         openDetails('Acme Industrial').contains('button', /^Node Tools$/i).click();
         card('Acme Industrial').parent().contains('button', /^Delete/).should('exist');
+    });
+
+    it('deleting Organisation drops everyone under it from ACT AS, across a reload (C7 #12)', () => {
+        actAs('Dana Okafor');
+        openPath(['My Maintenance App']);
+        openDetails('Organisation').contains('button', /^Node Tools$/i).click();
+        card('Organisation').parent().contains('button', /^Delete/).click();
+        badge().should('have.text', 'Local user');
+
+        snackbarGone();
+        cy.reload();
+        cy.window({ timeout: 30000 }).should('have.property', '__syncStatus');
+        badge().should('have.text', 'Local user').click();
+        switcher().should('contain', 'No people yet').find('button').should('not.exist');
+    });
+
+    it('Undo of the Organisation delete brings its people back', () => {
+        actAs('Dana Okafor');
+        openPath(['My Maintenance App']);
+        openDetails('Organisation').contains('button', /^Node Tools$/i).click();
+        card('Organisation').parent().contains('button', /^Delete/).click();
+        badge().should('have.text', 'Local user');
+        cy.get('[role="status"]').contains('button', 'Undo').click();
+        badge().should('have.text', 'Dana Okafor');
     });
 });

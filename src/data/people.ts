@@ -16,6 +16,7 @@ import type { Element } from './models';
 import type { StorageEvent } from './storageEventBus';
 import { storageEventBus } from './storageEventBus';
 import { AUTHOR_ID_APP_DEVELOPER, USER_ID } from '../constants';
+import { isReRoot } from '../kinds/placement';
 
 export type PersonSummary = { id: string; name: string };
 
@@ -27,24 +28,59 @@ const [people, setPeople] = createSignal<readonly PersonSummary[]>([]);
 /** Every live person, sorted by name. Reactive. */
 export { people };
 
-/** Rebuild the roster from a full element list (boot). */
-export function initializePeople(elements: Pick<Element, 'id' | 'kind' | 'name' | 'deletedAt'>[]): void {
-    setPeople(
-        elements
-            .filter((el) => el.kind === 'person' && el.deletedAt === null)
-            .map((el) => ({ id: el.id, name: el.name }))
-            .sort(byName),
-    );
+/**
+ * The navigable rows the roster needs to judge liveness: people, and every
+ * node that could be one's ancestor. Deleting a node tombstones that node only
+ * — its subtree is hidden, not tombstoned (SPEC → *Soft delete*) — so a person
+ * under a deleted Organisation still carries `deletedAt: null` and is found
+ * dead only by walking up (ISSUES #58).
+ */
+type RosterRow = Pick<Element, 'id' | 'kind' | 'name' | 'deletedAt'> & { parentId?: string | null };
+const rows = new Map<string, RosterRow>();
+
+/**
+ * Whether a row or any known ancestor is tombstoned. An ancestor not (yet)
+ * known — a sync pull can land a child before its parent — counts as live:
+ * hiding someone on missing data would drop the acting person mid-sync.
+ */
+function isHidden(row: RosterRow): boolean {
+    const seen = new Set<string>();
+    let current: RosterRow | undefined = row;
+    while (current && !seen.has(current.id)) {
+        if (current.deletedAt !== null) return true;
+        seen.add(current.id);
+        current = current.parentId ? rows.get(current.parentId) : undefined;
+    }
+    return false;
+}
+
+function rebuild(): void {
+    const next = [...rows.values()]
+        .filter((r) => r.kind === 'person' && !isHidden(r))
+        .map((r) => ({ id: r.id, name: r.name }))
+        .sort(byName);
+    const prev = people();
+    const same = next.length === prev.length && next.every((p, i) => p.id === prev[i].id && p.name === prev[i].name);
+    if (!same) setPeople(next);
+}
+
+/** Rebuild the roster from the navigable rows (boot). Other rows are ignored. */
+export function initializePeople(elements: RosterRow[]): void {
+    rows.clear();
+    for (const el of elements) {
+        if (isReRoot(el.kind)) rows.set(el.id, { id: el.id, kind: el.kind, name: el.name, parentId: el.parentId, deletedAt: el.deletedAt });
+    }
+    rebuild();
 }
 
 /** Apply one storage event to the roster. Exported for tests. */
 export function handlePeopleEvent(event: StorageEvent): void {
-    if (event.type !== 'ELEMENT_WRITTEN' || event.element.kind !== 'person') return;
-    const { id, name, deletedAt } = event.element;
-    setPeople((prev) => {
-        const rest = prev.filter((p) => p.id !== id);
-        return deletedAt === null ? [...rest, { id, name }].sort(byName) : rest;
-    });
+    if (event.type !== 'ELEMENT_WRITTEN' || !isReRoot(event.element.kind)) return;
+    const { id, kind, name, parentId, deletedAt } = event.element;
+    const prev = rows.get(id);
+    rows.set(id, { id, kind, name, parentId, deletedAt });
+    // Only a person, or a node whose place or life changed, can move the roster.
+    if (kind === 'person' || (prev && (prev.deletedAt !== deletedAt || prev.parentId !== parentId))) rebuild();
 }
 
 /** Subscribe the roster to the singleton event bus. Returns unsubscribe. */

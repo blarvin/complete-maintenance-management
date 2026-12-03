@@ -94,7 +94,8 @@ async function doInitializeStorage(): Promise<void> {
     await seedNodeIndexFromDb();
     subscribeNodeIndex();
     // The people roster the switcher and every "by whom" label read.
-    initializePeople(await db.elements.where('kind').equals('person').toArray());
+    // Every navigable row, not just people: liveness walks up the tree (#58).
+    initializePeople(await db.elements.filter((el) => isReRoot(el.kind)).toArray());
     subscribePeople();
     subscribeSyncTrigger();
 

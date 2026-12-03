@@ -11,10 +11,10 @@ import { userCreatableChildKinds, allowedChildKinds } from '../kinds/childrenPol
 type Row = Pick<Element, 'id' | 'kind' | 'name' | 'deletedAt'>;
 const person = (id: string, name: string, deletedAt: number | null = null): Row => ({ id, kind: 'person', name, deletedAt });
 
-const written = (row: Row) => ({
+const written = (row: Row & { parentId?: string | null }) => ({
     type: 'ELEMENT_WRITTEN' as const,
     origin: 'local' as const,
-    element: { ...row, parentId: 'app_org', value: null, treeType: 'business' as const },
+    element: { parentId: 'app_org', ...row, value: null, treeType: 'business' as const },
 });
 
 describe('people roster', () => {
@@ -33,6 +33,24 @@ describe('people roster', () => {
         handlePeopleEvent(written(person('p1', 'Ann', 5)));
         handlePeopleEvent(written({ id: 'n2', kind: 'node', name: 'Valve', deletedAt: null }));
         expect(people()).toEqual([{ id: 'p2', name: 'Abe' }, { id: 'p3', name: 'Bea' }]);
+    });
+
+    it('drops people under a deleted ancestor, and restores them with it (#58)', () => {
+        const org = { id: 'org', kind: 'node' as const, name: 'Org', deletedAt: null, parentId: null };
+        const team = { id: 'team', kind: 'node' as const, name: 'Team', deletedAt: null, parentId: 'org' };
+        const dana = { ...person('dana', 'Dana'), parentId: 'team' };
+        const loose = { ...person('loose', 'Loose'), parentId: 'not-yet-synced' };
+        initializePeople([org, team, dana, loose]);
+        expect(people().map((p) => p.id)).toEqual(['dana', 'loose']);
+
+        handlePeopleEvent(written({ ...org, deletedAt: 7 }));
+        expect(people().map((p) => p.id)).toEqual(['loose']);
+        handlePeopleEvent(written({ ...org, deletedAt: null }));
+        expect(people().map((p) => p.id)).toEqual(['dana', 'loose']);
+
+        // Boot from rows already tombstoned above the person.
+        initializePeople([{ ...org, deletedAt: 7 }, team, dana]);
+        expect(people()).toEqual([]);
     });
 
     it('names authors, mapping the reserved ids to words', () => {
