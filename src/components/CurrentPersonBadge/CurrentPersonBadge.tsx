@@ -88,7 +88,9 @@ export const CurrentPersonBadge = () => {
                 onClick={() => setSwitcherOpen(!switcherOpen())}
             >
                 <span class={styles.dot} aria-hidden="true" />
-                {label()}
+                {/* Its own box: an ellipsis needs a block holding the text, and
+                    a bare text node in a flex button gets none (ISSUES #61). */}
+                <span class={styles.name}>{label()}</span>
             </button>
         </>
     );

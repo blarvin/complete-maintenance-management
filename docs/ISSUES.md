@@ -30,8 +30,6 @@ number present, and stops being that the moment the top item is resolved. So
 
 4.) **Left or Right chevrons??** - A/B testing is the only real way to know. Earlier iterations attempted to follow the informational tiers... but who knows?
 
-61.) **The person badge clips a long name with no ellipsis** — a 45-character name is cut mid-letter at the pill's edge. `text-overflow: ellipsis` sits on the `inline-flex` button, but the name is a bare text node beside the dot, so no ellipsis renders. People-slice test run, C8 #8 (Playwright, 2026-12-01).
-
 ## Features
 
 10.) **Copy-As-Template** — node-details affordance cloning skeleton-only (no history/readings/memberships), org-scoped, persisted on demonstrated reuse.
