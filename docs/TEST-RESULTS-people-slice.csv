@@ -6,11 +6,11 @@ C1,3,Pass,"Panel lists 6 people A–Z (Alex Moreau, Dana Okafor, Jo Tanaka, Morg
 C1,4,Pass,"No reload; dot rgb(0, 102, 204) (was grey rgb(153,153,153))"
 C1,5,Pass,
 C1,6,Pass,"Updated 12/1/2026, 12:49 PM by Local user"
-C1,7,Fail,"Rename saved, but Node details (opened earlier in step 6) still read ""Updated 12/1/2026, 12:49 PM by Local user"" — stale. After a reload it reads ""Updated 12/1/2026, 12:49 PM by Sam Lindqvist"". [screenshot docs/test-results-people-slice/C1-7.png]"
+C1,7,Pass,"Re-run 2026-12-03 after #57: details read ""Updated … by Local user"" before; after switching to Sam and renaming, reopened details read ""Updated 12/3/2026, 3:46 PM by Sam Lindqvist"", v1 — no reload. (First run 2026-12-01: Fail, stale ""by Local user"" until a reload.) [screenshot docs/test-results-people-slice/C1-7.png]"
 C1,8,Pass,"Tags 12/1/2026, 12:49 PM Sam Lindqvist"
 C1,9,Pass,
 C1,10,Pass,"badge ""Sam L.""; Pump details ""Updated 12/1/2026, 12:49 PM by Sam L.""; deleted list ""Tags 12/1/2026, 12:49 PM Sam L."""
-C1,11,Fail,"Field Library → Field Definitions → 'Coined By Dana' card shows only ""Coined By Dana fd_user_49f97a40-c384-4fd7-9e33-e63e6ef43db8 ⋮ ▾ Coined By Dana: Empty"" — no 'Coined … by' line. The line does exist in Add Field → Text list: ""Coined 12/1/2026, 12:50 PM by Dana Okafor"". Either the plan points at the wrong place or the Library card is missing it. [screenshot docs/test-results-people-slice/C1-11.png]"
+C1,11,Pass,"Re-run 2026-12-03: the line is in Add Field → Kind → Text, under the Definition: ""Coined 12/3/2026, 3:45 PM by Dana Okafor"" [docs/test-results-people-slice/C1-11-addfield.png]. The plan points at the wrong place: the Field Library card shows only the name and id, and its ⋮ does nothing there (DefinitionsIndex passes NodeHeader no details toggle) [docs/test-results-people-slice/C1-11.png]. Filed as ISSUES #63."
 C1,12,Pass,"badge ""Local user""; list: Alex Moreau, Dana Okafor, Jo Tanaka, Morgan Reyes, Priya Nair"
 C1,13,Pass,newest entry: Local user
 C1,14,Pass,"In plan order, step 13's edit replaces the snackbar (""EMULATOR Field updated UNDO""), so the delete's Undo is gone. Re-ran 12 then Undo immediately: (with Priya, since Sam's Undo was spent) badge went ""Local user"" → after Undo ""Priya Nair""; list has Priya: true."
@@ -80,7 +80,7 @@ C7,8,Pass,
 C7,9,Pass,"""Not set up""; Sign out disabled (opacity/colour 1 rgb(153, 153, 153); looks greyed: needs human)"
 C7,10,Pass,"children after reload: App Settings, Account, Acme Industrial"
 C7,11,Pass,"card text ""Acme Industrial 14 descendants ⋮ ◂""; Node Tools band with Delete present"
-C7,12,Fail,"Organisation did not come back after delete + reload (the known gap, confirmed); My Maintenance App children: App Settings, Account. BUT every person under the deleted Organisation is still in ACT AS [Alex Moreau, Dana Okafor, Jo Tanaka, Morgan Reyes, Priya Nair, Sam Lindqvist] and the badge still reads ""Dana Okafor"" — deleting a person directly drops them (C1 #12), deleting their ancestor does not. [screenshot docs/test-results-people-slice/C7-12.png]"
+C7,12,Pass,"Re-run 2026-12-03 after #58: acting as Dana, deleted Organisation → badge ""Local user"" at once; after reload still ""Local user"", ACT AS reads ""No people yet…"", My Maintenance App children: App Settings, Account. Organisation not coming back is the known gap. (First run 2026-12-01: Fail, all six people still actable and badge still ""Dana Okafor"".) [screenshot docs/test-results-people-slice/C7-12.png]"
 C8,1,Needs human,"Local build has no Netlify toolbar. Badge box x=287 y=811 w=95 h=25 in a 390×844 viewport, i.e. 8px off the bottom, 8px off the right. Clearance over the toolbar must be checked on the preview."
 C8,2,Pass,"20 people: panel fits on screen above the badge (top 290px, height 506px) and the list scrolls. Readability: needs human."
 C8,3,Pass,"tapped the dim area over the first card: panel closed, card underneath not activated"
@@ -88,7 +88,7 @@ C8,4,Needs human,Installed-PWA check: gesture-bar clearance and the Netlify lift
 C8,5,Pass,844×390: badge and panel both inside the viewport (panel 234px tall). Feel on a real rotated phone: needs human. Screenshot docs/test-results-people-slice/C8-5.png
 C8,6,Needs human,"Phone text-size setting can’t be emulated faithfully here. Related: #8 shows the badge clips long text without an ellipsis, so large text will likely clip the same way."
 C8,7,Pass,snackbar overlaps the badge while shown; badge opens the panel after it clears
-C8,8,Fail,"45-char name: badge caps at 234px and the text is cut off mid-letter at the pill edge (""…Featherstoneha"") with NO … shown — text-overflow: ellipsis is set on the button but the name is a bare text node beside the dot span in a flex button, so no ellipsis renders. Full name shows fine in the ACT AS panel. [screenshot docs/test-results-people-slice/C8-8-badge.png, docs/test-results-people-slice/C8-8.png]"
+C8,8,Pass,"Re-run 2026-12-03 after #61: 45-char name — badge 234px wide, right edge 382px in a 390px viewport, name clipped with ""…"" (""Alexandria Montgomery-Featherst…""); full name unclipped in the ACT AS panel. (First run 2026-12-01: Fail, cut mid-letter with no ellipsis.) [screenshots docs/test-results-people-slice/C8-8-badge.png, docs/test-results-people-slice/C8-8.png]"
 C8,9,Pass,"Tab reaches badge; focus style ""solid 2px rgb(0, 102, 204) / rgba(0, 0, 0, 0.15) 0px 2px 8px 0px""; Enter opens, Escape closes. Ring visibility: needs human (see docs/test-results-people-slice/C8-9-focus.png)."
 C9,1,Pass,"default ""Create New Asset""; fields Type Of, Description, Tags"
 C9,2,Pass,

@@ -28,6 +28,8 @@ number present, and stops being that the moment the top item is resolved. So
 
 4.) **Left or Right chevrons??** - A/B testing is the only real way to know. Earlier iterations attempted to follow the informational tiers... but who knows?
 
+63.) **A Field Library Definition card's ⋮ does nothing** — the card shows the ⋮, but `DefinitionsIndex.tsx` passes `NodeHeader` no `onDetailsToggle`, so neither a double-tap nor Enter opens anything. A Definition's provenance ("Coined … by") is only reachable in Add Field → Kind → its kind's list. Either give the card a details panel (where "Coined … by" would naturally live) or drop the ⋮. People-slice re-run, C1 #11 (Playwright, 2026-12-03).
+
 ## Features
 
 10.) **Copy-As-Template** — node-details affordance cloning skeleton-only (no history/readings/memberships), org-scoped, persisted on demonstrated reuse.
