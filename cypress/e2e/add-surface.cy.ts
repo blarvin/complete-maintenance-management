@@ -120,8 +120,9 @@ describe('the Add Surface', () => {
         // The marker is the proof the document was actually replaced, so a
         // no-op visit cannot pass this test by leaving the page as it was.
         cy.window({ timeout: 30000 }).should('not.have.property', '__reloadMarker');
-        cy.contains('button', 'Create New Asset', { timeout: 30000 }).should('be.visible');
-        cy.get(`[aria-label="Open ${name}"]`).click();
+        // The reload keeps the branch (ISSUES #53): no navigating back to it.
+        cy.contains('article h2', name, { timeout: 30000 }).should('be.visible');
+        cy.contains('button', 'Create New Asset').should('not.exist');
         cy.expandCard(name);
 
         // The collapsed row already shows the name, exactly as after a collapse.

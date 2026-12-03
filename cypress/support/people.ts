@@ -25,6 +25,9 @@ export const visitWithPeople = (opts: { tree?: boolean } = {}) => {
 
 /** Climb to ROOT: "Go to root" where offered, else one "Go to parent" at a time. */
 export const goRoot = (): void => {
+    // Wait for a view to render first: after a reload the app restores the
+    // branch it was on (ISSUES #53), and an empty body would read as ROOT.
+    cy.get('article h2', { timeout: 30000 }).should('exist');
     cy.get('body').then(($b) => {
         if ($b.find('[aria-label="Go to root"]').length) {
             cy.get('[aria-label="Go to root"]').first().click();
