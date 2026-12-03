@@ -4,7 +4,7 @@
 import { describe, it, expect, beforeEach } from 'vitest';
 import { db } from '../data/storage/db';
 import { IDBAdapter } from '../data/storage/IDBAdapter';
-import { groupBacklinks } from '../data/services/backlinks';
+import { byOwnerName, groupBacklinks } from '../data/services/backlinks';
 
 describe('listLinksTo', () => {
     let adapter: IDBAdapter;
@@ -61,5 +61,12 @@ describe('groupBacklinks', () => {
             { label: 'Link', ownerIds: ['x'] },
             { label: 'Role', ownerIds: ['dana', 'alex'] },
         ]);
+    });
+});
+
+describe('byOwnerName', () => {
+    it('orders owners A–Z, id breaking a tie', () => {
+        const owners = [{ id: 'b', name: 'Dana' }, { id: 'c', name: 'alex' }, { id: 'a', name: 'Dana' }];
+        expect(owners.sort(byOwnerName).map((o) => o.id)).toEqual(['c', 'a', 'b']);
     });
 });

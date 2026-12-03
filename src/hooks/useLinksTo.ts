@@ -1,6 +1,6 @@
 /**
  * useLinksTo — the live backlinks of one Element, grouped by link label, with
- * each owner resolved (name + parent, for the reveal).
+ * each owner resolved (name + parent, for the reveal) and listed A–Z.
  *
  * Reloads on any write to an `internal-link` (a link was added, repointed or
  * deleted anywhere) or to one of the owners it shows (a rename). Debounced like
@@ -11,7 +11,7 @@ import { createEffect, createSignal, onCleanup, type Accessor } from 'solid-js';
 import { getElementQueries } from '../data/queries';
 import { initializeStorage } from '../data/storage/initStorage';
 import { storageEventBus } from '../data/storageEventBus';
-import { groupBacklinks } from '../data/services/backlinks';
+import { byOwnerName, groupBacklinks } from '../data/services/backlinks';
 import type { Element } from '../data/models';
 
 export type BacklinkOwner = Pick<Element, 'id' | 'name' | 'parentId'>;
@@ -46,7 +46,7 @@ export function useLinksTo(targetId: Accessor<string | null>): Accessor<Resolved
                         owners.push({ id: owner.id, name: owner.name, parentId: owner.parentId });
                     }
                 }
-                if (owners.length > 0) resolved.push({ label: g.label, owners });
+                if (owners.length > 0) resolved.push({ label: g.label, owners: owners.sort(byOwnerName) });
             }
             if (disposed) return;
             ownerIds = new Set(resolved.flatMap((g) => g.owners.map((o) => o.id)));

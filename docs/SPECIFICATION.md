@@ -100,7 +100,7 @@ So `Element.kind` is `node` or any other kind; "Field-like" is the inline region
 - **UpButton**: On the left end of isParent nodes (node at top of BRANCH view). Navigates up the tree using parentId to find the parent node. If parentId is null, navigates to ROOT view.
 - **CreateNodeButton**: Create new TreeNodes. One component with contextual variants for ROOT and BRANCH views.
 - **TreeNodeDetails**: Expandable section (simple chevron and label "Tree Node Details") containing details, actions, and settings pertaining to the whole TreeNode. DELETE button only for now; Rename and Move [Phase 2+].
-- **Linked from** (a band in TreeNodeDetails, shown only when something links here): every live `internal-link` whose target is this node, grouped by the link's label, one line per label: **Role** ← Dana Okafor, Alex Moreau. Each owner is a button that reveals it, the same travel a link's `→` makes. It is how "who holds this role" is answered without the app knowing what a role is. Backlinks are found by one query, `linksTo(id)`, a scan for now (LATER → *Edges have no inverse*).
+- **Linked from** (a band in TreeNodeDetails, shown only when something links here): every live `internal-link` whose target is this node, grouped by the link's label, one line per label, labels and owners each A–Z: **Role** ← Alex Moreau, Dana Okafor. Each owner is a button that reveals it, the same travel a link's `→` makes. It is how "who holds this role" is answered without the app knowing what a role is. Backlinks are found by one query, `linksTo(id)`, a scan for now (LATER → *Edges have no inverse*).
 - **Snackbar**: Global transient notification toast. See Snackbar & Undo section below for full spec.
 
 ## TreeNode States

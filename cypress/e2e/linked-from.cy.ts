@@ -2,7 +2,7 @@
  * People slice — the Linked from band (TEST-PLAN-people-slice C5).
  *
  * Node details list what links here, grouped by the link's label, with the
- * linking owners as buttons; the band is absent when nothing links in.
+ * linking owners as buttons, A–Z; the band is absent when nothing links in.
  */
 
 import { ROLES, MECH, ELEC, visitWithPeople, openPath, card, openDetails, closeDetails, rename, fieldValue } from '../support/people';
@@ -26,7 +26,7 @@ describe('people: Linked from', () => {
             expect(heads).to.deep.equal(['Linked from', 'Node Tools']);
         });
         closeDetails('Supervisor');
-        bandRows('Supervisor').should('deep.equal', ['Approver ← Technician, Authorised person', 'Role ← Dana Okafor, Alex Moreau']);
+        bandRows('Supervisor').should('deep.equal', ['Approver ← Authorised person, Technician', 'Role ← Alex Moreau, Dana Okafor']);
         cy.get('[aria-label="Show Dana Okafor, linked as Role"]').click();
         cy.contains('article h2', /^Mechanical crew$/).should('be.visible');
         cy.contains('article h2', /^Dana Okafor$/).should('be.visible');
@@ -44,9 +44,9 @@ describe('people: Linked from', () => {
         cy.get('input[type="search"]:visible').type('Technician{enter}');
         fieldValue('Role').should('have.text', 'Roles / Technician');
         openPath(ROLES);
-        bandRows('Supervisor').should('deep.equal', ['Approver ← Technician, Authorised person', 'Role ← Dana Okafor']);
+        bandRows('Supervisor').should('deep.equal', ['Approver ← Authorised person, Technician', 'Role ← Dana Okafor']);
         closeDetails('Supervisor');
-        bandRows('Technician').then((rows) => expect(rows.join()).to.match(/Role ← .*Alex Moreau/));
+        bandRows('Technician').should('deep.equal', ['Role ← Alex Moreau, Jo Tanaka, Priya Nair, Sam Lindqvist']);
         closeDetails('Technician');
 
         openPath([...MECH, 'Dana Okafor']);
@@ -56,16 +56,16 @@ describe('people: Linked from', () => {
         cy.get('@danaRole').contains('button', 'Tools').click();
         cy.get('[aria-label="Delete this field"]').click();
         openPath(ROLES);
-        bandRows('Supervisor').should('deep.equal', ['Approver ← Technician, Authorised person']);
+        bandRows('Supervisor').should('deep.equal', ['Approver ← Authorised person, Technician']);
         cy.get('[role="status"]').contains('button', 'Undo').click();
         closeDetails('Supervisor');
-        bandRows('Supervisor').should('deep.equal', ['Approver ← Technician, Authorised person', 'Role ← Dana Okafor']);
+        bandRows('Supervisor').should('deep.equal', ['Approver ← Authorised person, Technician', 'Role ← Dana Okafor']);
         closeDetails('Supervisor');
 
         openPath([...MECH, 'Dana Okafor']);
         rename('Dana Okafor', 'Dana O.');
         openPath(ROLES);
-        bandRows('Supervisor').should('deep.equal', ['Approver ← Technician, Authorised person', 'Role ← Dana O.']);
+        bandRows('Supervisor').should('deep.equal', ['Approver ← Authorised person, Technician', 'Role ← Dana O.']);
         card('Supervisor').should('exist');
     });
 });
