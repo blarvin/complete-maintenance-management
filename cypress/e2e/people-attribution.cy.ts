@@ -3,8 +3,7 @@
  *
  * Every write is stamped with the acting person, shown by name, and the choice
  * of person is per device. Not covered here (see TEST-RESULTS-people-slice):
- * C1 #7's stale "Updated … by" in an already-opened details panel, and #11's
- * "Coined … by" location.
+ * #11's "Coined … by" location.
  */
 
 import { ORG, MECH, visitWithPeople, openPath, badge, switcher, actAs, snackbarGone, card, openDetails, closeDetails, rename, editText, fieldDetailsText } from '../support/people';
@@ -47,8 +46,6 @@ describe('people: attribution', () => {
         openDetails('Pump').should('contain', 'by Local user');
         closeDetails('Pump');
 
-        // The rename's "Updated … by" is not asserted here: an already-opened
-        // panel shows it stale (ISSUES #57).
         actAs('Sam Lindqvist');
         rename('Pump', 'Pump Renamed');
 
@@ -58,6 +55,17 @@ describe('people: attribution', () => {
         cy.get('[aria-label="Delete this field"]').click();
         openDetails('Pump Renamed').contains('button', 'Node Tools').click();
         cy.get('[aria-label="Deleted fields"]').should('contain', 'Tags').and('contain', 'Sam Lindqvist');
+    });
+
+    it('refreshes an open details panel after a rename (C1 #7)', () => {
+        openDetails('Pump').should('contain', 'by Local user').and('contain', 'v0');
+        // Renamed while the panel is open: it follows without a reopen.
+        rename('Pump', 'Pump A');
+        card('Pump A').parent().should('contain', 'v1');
+        actAs('Sam Lindqvist');
+        rename('Pump A', 'Pump B');
+        // Sam has his own view state, so the panel reopens rather than stays open.
+        openDetails('Pump B').should('contain', 'by Sam Lindqvist').and('contain', 'v2');
     });
 
     it('remembers the person across a reload and follows a rename', () => {

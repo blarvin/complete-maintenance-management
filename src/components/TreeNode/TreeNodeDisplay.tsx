@@ -5,7 +5,7 @@
  * Field logic is delegated to FieldList component.
  */
 
-import { For, Show, createResource, createSignal } from 'solid-js';
+import { For, Show, createEffect, createResource, createSignal, onCleanup } from 'solid-js';
 import { NodeHeader } from '../NodeHeader/NodeHeader';
 import { DataCard } from '../DataCard/DataCard';
 import { FieldList } from '../FieldList/FieldList';
@@ -18,6 +18,7 @@ import { TreeBreadcrumbs } from '../Breadcrumbs/TreeBreadcrumbs';
 import { useAppState, useAppTransitions, selectors } from '../../state/appState';
 import { useRevealOnArrival } from '../../hooks/useRevealOnArrival';
 import { getCommandBus } from '../../data/commands';
+import { storageEventBus } from '../../data/storageEventBus';
 import { getElementQueries } from '../../data/queries';
 import { compareHistory } from '../../data/storage/historyHelpers';
 import { formatTimestampShort } from '../../utils/time';
@@ -72,8 +73,11 @@ export const TreeNodeDisplay = (props: TreeNodeDisplayProps) => {
      * fetch would be one history read per visible node per paint of the tree.
      * Error-catching fetcher, the idiom the field renderers use: a failed read
      * degrades to "—", never to an unhandled rejection.
+     *
+     * Refetched on any write to this node (a rename, a delete-and-restore), so
+     * an already-open panel never shows the previous editor (ISSUES #57).
      */
-    const [meta] = createResource(
+    const [meta, { refetch: refetchMeta }] = createResource(
         () => (isDetailsExpanded() ? props.id : null),
         async (id) => {
             try {
@@ -87,6 +91,16 @@ export const TreeNodeDisplay = (props: TreeNodeDisplayProps) => {
             }
         },
     );
+
+    // Subscribed only while the panel is open, for the node it shows.
+    createEffect(() => {
+        if (!isDetailsExpanded()) return;
+        const id = props.id;
+        const unsubscribe = storageEventBus.subscribe((event) => {
+            if (event.type === 'ELEMENT_WRITTEN' && event.element.id === id) void refetchMeta();
+        });
+        onCleanup(unsubscribe);
+    });
 
     const stamp = (at: number | null | undefined) => (at ? formatTimestampShort(at) : '—');
 
@@ -281,8 +295,11 @@ export const TreeNodeDisplay = (props: TreeNodeDisplayProps) => {
                         </Show>
                         <div>
                             {`Created ${stamp(meta()?.createdAt)} · Updated ${stamp(meta()?.latest?.updatedAt)}`}
+                            {/* An expression, not a string built once in a Show
+                                callback: the panel stays mounted, so a string
+                                would keep naming the first editor (ISSUES #57). */}
                             <Show when={meta()?.latest?.updatedBy}>
-                                {(by) => ` by ${personName(by())}`}
+                                {(by) => <>{` by ${personName(by())}`}</>}
                             </Show>
                         </div>
                     </div>

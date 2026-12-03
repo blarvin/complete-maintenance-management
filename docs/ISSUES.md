@@ -24,8 +24,6 @@ number present, and stops being that the moment the top item is resolved. So
 
 53.) **Refreshing the page while down-tree returns the view to ROOT** — a reload should land back on the node you were viewing. `createInitialState()` (`src/state/appState.types.ts`) always starts at `view: { state: 'ROOT' }` with empty `history`; only the `ui` expansion prefs round-trip through `uiPrefs` (localStorage), so the FSM's position is lost on every reload. Persisting `view` (and enough `history` for Back) the same way would fix it, with a fallback to ROOT when the saved node no longer resolves. Observed by hand; cause read from the code 2026-11-30.
 
-57.) **Node details keep a stale "Updated … by" after a rename** — open a node's details, switch person, rename the node, reopen the details: the version ticks (v0 → v1) but the line still names the previous editor until a reload. Opening details fresh after the rename shows the right name. People-slice test run, C1 #7 (Playwright, 2026-12-01).
-
 58.) **Deleting an ancestor of people leaves them actable** — delete Organisation and every person under it stays in the ACT AS list, and the badge keeps acting as the deleted Dana after a reload; deleting a person directly does drop them (C1 #12). People-slice test run, C7 #12 (Playwright, 2026-12-01).
 
 59.) **The first tap just after committing a field edit is ignored** — within ~0.5s of an Enter commit, a tap on + Add Field or a double-tap on a link value does nothing; repeated ~1s later it works. Seen under Playwright only — confirm by hand. People-slice test run, C2 #12 and C9 #3 (2026-12-01).
