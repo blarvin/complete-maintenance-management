@@ -19,6 +19,7 @@ import { InternalLinkField } from '../components/DataField/InternalLinkField';
 import type { FieldRendererProps } from './types';
 import type { DataFieldValue, DefinitionConfig, InternalLinkValue } from '../data/models';
 import { KIND_CAPABILITIES } from './capabilities';
+import { nodeAddress } from '../data/nodeIndex';
 import type { KindManifest } from './types';
 
 export const internalLinkManifest: KindManifest = {
@@ -32,6 +33,11 @@ export const internalLinkManifest: KindManifest = {
     Renderer: InternalLinkField as unknown as Component<FieldRendererProps>,
     ConfigForm: ConfigFieldStubConfigForm,
     defaultConfig: (): DefinitionConfig => ({}),
-    displayPreview: (v: DataFieldValue | null) =>
-        v === null || v === undefined ? null : `→ ${(v as InternalLinkValue).targetId}`,
+    // History reads this: a node target by its address, as the live value shows
+    // it (ISSUES #60); anything the index cannot name stays its id.
+    displayPreview: (v: DataFieldValue | null) => {
+        if (v === null || v === undefined) return null;
+        const id = (v as InternalLinkValue).targetId;
+        return `→ ${nodeAddress(id) ?? id}`;
+    },
 };

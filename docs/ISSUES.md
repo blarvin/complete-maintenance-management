@@ -26,8 +26,6 @@ number present, and stops being that the moment the top item is resolved. So
 
 59.) **The first tap on + Add Field just after committing an edit is ignored — not reproduced** — seen once under Playwright (C9 #3: a tap within ~0.5s of an Enter commit did nothing; a second ~1s later worked). Re-run 2026-12-03 with mouse, touch and offline, tapping 0–1000ms after the commit: the first tap opened the row every time. Its sibling sighting (C2 #12, double-tap on a link value) was the double-tap pairing bug, now fixed. Confirm by hand on a phone; close if it never shows.
 
-60.) **A link field's history shows the previous target as a raw id** — after re-pointing Dana's Role, the older entry reads `→ demo_role_supervisor` rather than `Roles / Supervisor`. People-slice test run, C2 #9 (Playwright, 2026-12-01).
-
 ## UI, styling, layout
 
 4.) **Left or Right chevrons??** - A/B testing is the only real way to know. Earlier iterations attempted to follow the informational tiers... but who knows?

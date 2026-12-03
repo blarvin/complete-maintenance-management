@@ -65,7 +65,9 @@ describe('people: link target picker', () => {
         results().contains('button', 'Maintenance Manager').click();
         cy.contains('[role="status"]', 'Field updated').should('be.visible');
         fieldValue('Role').should('have.text', 'Roles / Maintenance Manager');
-        fieldDetailsText('Role').should('contain', 'Dana Okafor').and('contain', 'demo_role_supervisor');
+        // The previous target by its address, never its id (ISSUES #60).
+        fieldDetailsText('Role').should('contain', 'Dana Okafor').and('contain', '→ Roles / Supervisor')
+            .and('not.contain', 'demo_role_supervisor');
 
         cy.get('[aria-label^="Show "][aria-label$="Roles / Maintenance Manager"]').first().click();
         cy.contains('article h2', /^Roles$/).should('be.visible');

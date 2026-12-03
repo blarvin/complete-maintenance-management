@@ -86,6 +86,17 @@ export function getAncestorPath(nodeId: string): Array<{ id: string; name: strin
     return path;
 }
 
+/**
+ * A node's short address — nearest ancestor and its own name, "Roles /
+ * Supervisor" — as a link field renders its target. Null when the id is not a
+ * live node in the index (a Field target, a deleted node, not yet synced):
+ * callers fall back to the id rather than invent a name.
+ */
+export function nodeAddress(nodeId: string): string | null {
+    if (!nodeMap.has(nodeId)) return null;
+    return getAncestorPath(nodeId).slice(-2).map((s) => s.name).join(' / ');
+}
+
 // ---------------------------------------------------------------------------
 // Search — the first Search (People slice): link-target picking today, global
 // search and Library search later. Synchronous over the in-memory index, so it
