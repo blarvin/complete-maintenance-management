@@ -24,7 +24,7 @@ number present, and stops being that the moment the top item is resolved. So
 
 53.) **Refreshing the page while down-tree returns the view to ROOT** — a reload should land back on the node you were viewing. `createInitialState()` (`src/state/appState.types.ts`) always starts at `view: { state: 'ROOT' }` with empty `history`; only the `ui` expansion prefs round-trip through `uiPrefs` (localStorage), so the FSM's position is lost on every reload. Persisting `view` (and enough `history` for Back) the same way would fix it, with a fallback to ROOT when the saved node no longer resolves. Observed by hand; cause read from the code 2026-11-30.
 
-59.) **The first tap just after committing a field edit is ignored** — within ~0.5s of an Enter commit, a tap on + Add Field or a double-tap on a link value does nothing; repeated ~1s later it works. Seen under Playwright only — confirm by hand. People-slice test run, C2 #12 and C9 #3 (2026-12-01).
+59.) **The first tap on + Add Field just after committing an edit is ignored — not reproduced** — seen once under Playwright (C9 #3: a tap within ~0.5s of an Enter commit did nothing; a second ~1s later worked). Re-run 2026-12-03 with mouse, touch and offline, tapping 0–1000ms after the commit: the first tap opened the row every time. Its sibling sighting (C2 #12, double-tap on a link value) was the double-tap pairing bug, now fixed. Confirm by hand on a phone; close if it never shows.
 
 60.) **A link field's history shows the previous target as a raw id** — after re-pointing Dana's Role, the older entry reads `→ demo_role_supervisor` rather than `Roles / Supervisor`. People-slice test run, C2 #9 (Playwright, 2026-12-01).
 

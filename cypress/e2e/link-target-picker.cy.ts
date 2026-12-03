@@ -40,12 +40,23 @@ describe('people: link target picker', () => {
         search().should('not.exist');
         fieldValue('Role').should('have.text', 'Roles / Supervisor');
 
-        cy.wait(1500); // a tap straight after an edit closes can be swallowed (ISSUES #59)
+        // Straight away, no settle (ISSUES #59).
         fieldValue('Role').dblclick();
         search().type('super{esc}');
         search().should('not.exist');
         fieldValue('Role').should('have.text', 'Roles / Supervisor');
         fieldDetailsText('Role').should('not.contain', 'Dana Okafor');
+    });
+
+    it('a double-tap straight after the editor closes reopens it (ISSUES #59)', () => {
+        // Inside the 280ms double-tap window of the tap that opened the editor:
+        // that tap used to pair with this one's first, so the editor opened on
+        // the first tap and the second (landing on the input) cancelled it.
+        fieldValue('Role').dblclick();
+        search().type('{esc}');
+        search().should('not.exist');
+        fieldValue('Role').dblclick();
+        search().should('be.focused');
     });
 
     it('commits a tapped result, travels with →, and attributes the change', () => {
@@ -70,9 +81,8 @@ describe('people: link target picker', () => {
         search().clear().type('{enter}');
         fieldValue('Role').should('have.text', 'No link');
 
-        // A double-tap straight after a commit can be swallowed (see
-        // TEST-RESULTS-people-slice C2 #12, ISSUES #59); settle first.
-        cy.wait(1500);
+        // Straight away, no settle: a double-tap within the threshold of the
+        // one that opened the editor used to open-then-cancel (ISSUES #59).
         fieldValue('Role').dblclick();
         search().type('demo_role_technician');
         results().find('[role="option"]').first().should('contain', 'Technician');
