@@ -15,7 +15,7 @@ Scope exclusions that keep the Phase 1 MVP small:
 - **Skip `isEditable` and `isLocked`** — all fields editable, no locking
 - **Text-only DataFields** — all field values treated as text strings
 - **Client-assigned timestamps** — `updatedAt` set by client; server-assigned timestamps deferred
-- **Single-user** — constant `updatedBy: "localUser"`; real user identity deferred
+- **Chosen, not authenticated, identity** — the acting person is picked per device (People slice); real sign-in deferred (see *People & identity* below)
 - **Leaf-only deletion** — only leaf nodes are deletable; cascade delete deferred
 - **No background progressive loading** — breadth-first lazy loading deferred
 
@@ -121,8 +121,8 @@ The four kinds (`org`/`job`/`jobs`/`internal-link`) + the rudimentary engine lan
 - **`jobs` as container + the inline-yet-navigable placement** — ✅ **done (#5 container half, 2026-06-30):** `jobs` is now a **hybrid** — it owns its own DataFields *and* rolls up jobs. Each `job` is authored inside the container (parented to the owning node) and renders field-like (compact `NavigableRow` under a node; Node-like CHILD card when re-rooted into). The both-rollup-and-container shape (once parked for `logbook`) is proven here, so `logbook` (#6c) inherits it (IMPLEMENTATION.md → *#5 container half*). **Remaining sub-item:** *pick which descendant a job lands under* — Phase-1 parents every job created in a node's container to that node (the lens owner N); a UI to target a specific descendant is deferred.
 - **Restrict/hide the create surface by `childrenSpec`** — ✅ **done (2026-06-29, #5 slice 1).** The node-create picker now reads `reRootCreateKindsFor(parent.kind)` (`job`→node/job, not org) and a content-free lens (`jobs`) offers no "Add"; the lens-aware shell drops the DataCard/chevron for content-free kinds (IMPLEMENTATION.md → *#5 slice 1*).
 - **`jobs`/`logbook` lens lifecycle → moved to ISSUES.** Backfill onto pre-existing nodes, de-provision/GC when the last entry is removed, and hide-empty-lens are leftovers of in-flight lens work, so they now live in ISSUES (Architecture Migration #11), generic across all `PROVISIONED_LENSES`. The canonical **upward ancestor-walk provisioning** (ELEMENT-MODEL §lens) stays superseded by the per-node v1. Still genuinely deferred *here* (a not-yet-begun UI idea): a **collapsed lens-row count badge** — the rollup count lives inside the expanded card, and `KindAdornment` no longer chips the lens (it keeps only `org`'s descendant count).
-- **Is a Field a legal `internal-link` target? — and enforcing `TargetSpec.allowedKinds` at all.** `allowedKinds` is declared (`['node','org','job']`) and read by nobody, so a Field id pastes in and resolves happily. Reveal (2026-08-16) made that case *work* rather than dead-end, which removes the urgency but not the question: the spec decision comes first (ELEMENT-MODEL → `internal-link`), and only then is there something to enforce — in the editor, in the eventual target picker, or both. Enforcing today's declared list would break links the app now travels to perfectly well.
-- **Remaining §6b/§6c lens follow-ups → moved to ISSUES.** `capabilityEngine` ancestors/edges traversal, `internal-link` target picker + editing, field-composer restriction by `childrenSpec`, and the `job`-admits-`job` (sub-tasks vs subtypes) decision now live in ISSUES (Architecture Migration). Rich lens rows / the "primary line" are already tracked in ISSUES #2 (chrome entailment remaining).
+- **Is a Field a legal `internal-link` target? — and enforcing `TargetSpec.allowedKinds` at all.** `allowedKinds` is declared (`['node','org','job','person']`) and read by nobody, so a Field id pastes in and resolves happily. Reveal (2026-08-16) made that case *work* rather than dead-end, which removes the urgency but not the question: the spec decision comes first (ELEMENT-MODEL → `internal-link`), and only then is there something to enforce — in the editor, in the target picker (search-to-pick, which currently offers any node), or both. Enforcing today's declared list would break links the app now travels to perfectly well.
+- **Remaining §6b/§6c lens follow-ups → moved to ISSUES.** `capabilityEngine` ancestors/edges traversal, `internal-link` target picker + editing (both since landed — the picker as search-to-pick, 2026-11-30), field-composer restriction by `childrenSpec`, and the `job`-admits-`job` (sub-tasks vs subtypes) decision now live in ISSUES (Architecture Migration). Rich lens rows / the "primary line" are already tracked in ISSUES #2 (chrome entailment remaining).
 
 ### Edges have no inverse — the reverse-index fork
 
@@ -184,7 +184,6 @@ Superseded by **typed trees** (SPECIFICATION.md → Data Model → Populations a
 - **The `config` tree** — org/role/user prefs as `config`-tree Elements + the arbiter that reads them (app→org→role→user cascade). Its first two concrete tenants are the construction-default and lens-policy bindings — see Data Model → *Definition Packs* and UI/UX → *Config-tree UI*.
 
   **Seeded roots, provisioned subtrees** (sketched 2026-08-21 while building the per-population bootstrap). The four config trees split cleanly along an axis that already exists in the code, so neither half needs new machinery: the **skeleton roots** are genuine boot-time singletons with fixed ids — a bootstrap *population*, exactly what `services/bootstrap.ts` writes. The **per-person subtrees** (a colleague's profile, their settings) are not singletons and must not carry authored ids: they are *provisioned* at `${userId}::settings`, the existing `ProvisionSpec` id scheme with a trigger other than node-create. The rule that falls out: **fixed ids only for genuine singletons; per-entity ids derive from their owner.** Getting this backwards — seeding a row per user — is what would force the seeder to know the roster.
-- **Identity as a resolver seam** — `USER_ID = "localUser"` (`getCurrentUserId()`, `src/context/userContext.ts`) wants the treatment `activePack` got: resolvers behind a seam module (`currentUser()`, `usersRoster()`) rather than a constant read at import time, with fake users as a fixture beside `demoTree` in `src/data/fixtures/` so multi-user UI can be built and looked at before any auth exists. The pack seam is the worked example — the shape is known, only the decision to start is outstanding. This is the first step of a Users branch, and the thing ISSUES → Architecture *The cascade / arbiter* is waiting on.
 - Cross-tree references and moves
 - Per-tree settings and field libraries
 - Multi-tree search and dashboards
@@ -201,6 +200,43 @@ Spec called for a breadcrumb in `TreeNodeDetails` (`"Ancestor1 / Ancestor2 / Par
 **Parsing the canonical element address.** The grammar is fixed (SPEC → *Canonical element address*) and the `A / B / C` join is rendered, but nothing reads one back: no `parseAddress`, and the `.value` / `/config` / `[]` terminals are reserved vocabulary only. Parsing is what a command layer, a downloads/pack format, or an address bar would need, and each of those brings the hard half with it — names are not unique, so resolution needs a disambiguation rule (nearest match? error on ambiguity? ids in the address?) that display never had to answer. Deferred 2026-08-16 with reveal.
 
 ---
+
+## People & identity
+
+Deferred from the People slice (2026-11-30; SPEC → *My Maintenance App & People*). Everything here builds on what landed: the `person` kind, roles and teams as plain nodes, `Role` / `Approver` links, the person badge, per-person `uiPrefs`, *Linked from*, search-to-pick and the `Type Of` classifier.
+
+### Real sign-in
+
+Auth is design-only: the Account page draws a sign-in method and a disabled Sign out. Real sign-in needs Firebase Auth (or similar), a mapping from an account to its `person` Element (deterministic id from the account, per *Seeded roots, provisioned subtrees* above), and Firestore security rules that require it. **The current `firestore.rules` is the open starter rule and expires on 2027-01-31**, after which every sync is refused, so the rules need replacing before then whether or not sign-in lands.
+
+### Teams as a settings layer
+
+The PRD's settings chain is now product → organisation → role → person. A team is a plain node in the org tree and needs nothing more today. A team-level layer in the cascade (a team sharing an arrangement or defaults) is the idea parked here, decided against for now (chat 2026-11-30).
+
+### Approval and permissions held by roles
+
+Approval is groundwork only: an `Approver` link on a role names who approves its holders' edits, and nothing resolves or enforces it. Resolution (supervisor, two levels up, a named approver for some work) is the organisation's arrangement, never hardcoded. Permissions held by roles — including who may create roles — come with it, and "where a setting lives decides who may change it" (PRD §13.7) is the question to settle first.
+
+### Per-person settings that sync
+
+Per-person view state (`uiPrefs`, keyed by person) is device-local. Syncing a person's own settings across devices is the first producer for the `per-user` lane, so it must land with ISSUES #33's routing, not discover it.
+
+### Search-to-pick, next steps
+
+- **Definition hints** — optional config on a link Definition (look for `Type Of: Role`, start under a node) that ranks matches first without forbidding others.
+- **Browse-to-pick** — a picking mode where you walk the tree and each card offers Pick; the "Browse…" fallback inside search.
+- **Fields as results** — the node index holds nodes only; a Field target still needs its id pasted.
+- **Global search and Library search** — the same `searchNodes` behind a search box, and behind the Add Surface's name slot (SPEC → *The Add Surface → Deferred*).
+
+### Words and types
+
+- **Words as settings** (PRD §9) — a node or type says what its children are called, inherited down the cascade, overriding the "what's already here" labels.
+- **Templates per type** — "+ Add Team" arriving with a team's fields, not just its `Type Of`.
+
+### Linked from, next steps
+
+- **On Fields** — the band is node-details only; a Field can be a link target too.
+- **Who holds this role, as a lens** — a `Derivation` reading `edges` in reverse would make "Held by" a rollup like Jobs and Logbook, rather than a details band.
 
 ## DataField Components & FieldDefinition Library
 

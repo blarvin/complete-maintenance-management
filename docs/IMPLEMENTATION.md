@@ -644,6 +644,24 @@ The first staged step of LATER → *Definition Packs*: the starter Definitions a
 
 **A persistent toast is `PERSISTENT_DURATION`, not `Infinity`.** `setTimeout` clamps to a 32-bit delay and fires *immediately* on overflow, so `Infinity` would make "persistent" the one value that dismisses fastest. It is `2_147_483_647` (~24 days), which outlives any session.
 
+### People (2026-11-30 — the People slice)
+
+**The org tree is business-tree.** My Maintenance App's rows and everything under Organisation carry `treeType: business`. An organisation's people, teams and roles are shared, audited content like its assets, and a fifth `treeType` would have bought nothing but routing to keep in step. Chrome is kept apart by kind instead: `isChromeKind` (`src/data/appChrome.ts`) covers both chrome families, and is what keeps Data Cards, rename, delete and provisioned lenses off them — the app chrome is business-tree, so the lens backfill would otherwise reach it.
+
+**`app_org` seeds in `ensure` mode, as its own population.** Organisation is the organisation's own from the moment it exists (renamed, filled), so an `upsert` re-run would overwrite it. It is split from `app-chrome` because a population has one mode. It is the first `ensure` population; the known consequence is that a deleted Organisation does not come back on its own (a soft-deleted row still exists, so `ensure` sees it).
+
+**`person` is a kind; roles and teams are not.** The app must find people reliably — the switcher lists them, `updatedBy` names one, per-person view state is keyed by one — and identity keys on `kind`. Nothing in the app needs to know what a role or a team *means*, so they are plain nodes: holding a role is a `Role` link field (one per role), a role's approver an `Approver` link field.
+
+**Identity is a signal, read untracked by storage.** `currentPersonId()` is a Solid signal remembered in localStorage (`cmm:currentPerson`), valid only while the person is live in the roster (`src/data/people.ts`) — including under a deleted ancestor, which the roster finds by walking up, since soft delete does not cascade. Storage stamps `updatedBy` through `getCurrentUserId()`, which reads it with `untrack`: a write must never subscribe whatever reactive scope it happens to run in. `localUser` remains the fallback (ISSUES #62 is about removing it).
+
+**Per-person view state is `uiPrefs` keyed by person**, with `localUser` on the unsuffixed key so pre-People prefs survive as Local user's. `loadPersonView` reloads the `ui` slice whenever the acting person changes — including the roster arriving at boot and confirming the remembered person.
+
+**`Type Of` is the classifier, through a pack binding.** The create picker reads the Definition named by the pack's `classifier` binding (`classifierDefinition()`), not a code constant, the same way `constructionDefaults` is pack data. `childTypes` pairs each value with the kind that carries it, so "Staff" seen on `person` rows creates a person. A typed create seeds the new node's pending draft with that `Type Of` before construction opens; the draft is stored-draft-wins, so it commits on Create.
+
+**Backlinks are a scan behind one query.** `listLinksTo(targetId)` filters live `internal-link` rows by `value.targetId` over the `kind` index — the first fork in LATER → *Edges have no inverse*. Everything else (`getLinksTo`, `useLinksTo`, the *Linked from* band) sits behind it, so indexing or edges-as-rows changes only that body. The band reads only while a node's details panel is open, since every card mounts it.
+
+**In the link picker, only a pick commits.** The search box holds a query, never the edit buffer; the buffer receives an id only when a result is picked (tap, or Enter for the top one). Blur therefore cancels rather than saves — saving would compare a fresh `{ targetId }` object by reference and re-commit an unchanged link on every blur — so stray text can never be written as a target.
+
 ### Data Model Conventions
 
 **Root Nodes**: Use `parentId: null`, not sentinel value like `"ROOT"`. Adapter queries use `where('parentId', '==', null)` directly. TypeScript type is `parentId: string | null`.

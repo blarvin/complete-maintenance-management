@@ -53,21 +53,19 @@ number present, and stops being that the moment the top item is resolved. So
 
 The registry/manifest model is decided (SPECIFICATION.md → Data Model; per-kind specs in ELEMENT-MODEL.md). Each item below is a widening, not a rewrite. What already landed is recorded in IMPLEMENTATION.md, not here.
 
-19.) **Per-viewer overlay merge in** `effectiveChildren` — the typed-trees seam is in; the remaining config/view-state overlay merge (incl. personal `siblingOrder`) is blocked on viewer/auth + the arbiter (#22). Detail parked in LATER.md → typed trees.
+19.) **Per-viewer overlay merge in** `effectiveChildren` — the typed-trees seam is in, and since the People slice (2026-11-30) there is a viewer: `currentPersonId()` (`src/context/userContext.ts`), with the first per-person view already shipped as `uiPrefs` keyed by person (card/field expansion, device-local). What remains is the overlay merge itself (personal `siblingOrder`, hide/pin) through `effectiveChildren`, still blocked on the arbiter (#22). Detail parked in LATER.md → typed trees.
 
 20.) **Chrome entailment — remaining regions** — rich lens rows (the per-job status/priority/owner "primary line"; waits on `Action`) and the manifest-driven shell regions (meta-field children → Details/Settings, grouping-tag → section header).
 
-21.) **The rest of the catalogue (SPEC §6c)** — the `Edges` family (`other-end` / `approval`), `asset-gallery`, `person`, `logical-container`. Specs in ELEMENT-MODEL.md. The fourth Edges member landed separately as `external-link` (2026-08-12); these three still wait on the overlay (#19) or on `ElementHistory` reads.
+21.) **The rest of the catalogue (SPEC §6c)** — the `Edges` family (`other-end` / `approval`), `asset-gallery`, `logical-container`. (`person` landed with the People slice, 2026-11-30.) Specs in ELEMENT-MODEL.md. The fourth Edges member landed separately as `external-link` (2026-08-12); these still wait on the overlay (#19) or on `ElementHistory` reads.
 
-22.) **The cascade / arbiter** — `inherit-unless-override` honoring the config-sub-field `disposition` (owned / delegated / pinned), reading `ancestors/transitive` — the traversal itself is built (`gatherAncestors`, nearest-first), so what remains is the arbitration. The disposition vocabulary is already encoded on the schema; this wires it. Blocked on identity as much as on the arbitration: an app→org→role→user cascade needs a user, and `getCurrentUserId()` (`src/context/userContext.ts`) is still the constant `localUser` — see LATER → *typed trees* → **Identity as a resolver seam**.
+22.) **The cascade / arbiter** — `inherit-unless-override` honoring the config-sub-field `disposition` (owned / delegated / pinned), reading `ancestors/transitive` — the traversal itself is built (`gatherAncestors`, nearest-first), so what remains is the arbitration. The disposition vocabulary is already encoded on the schema; this wires it. Identity is no longer a blocker: the People slice (2026-11-30) gave the cascade its user (`currentPersonId()`, `src/context/userContext.ts`) and roles as plain org nodes a person links to, so what remains is the arbitration itself.
 
 23.) **Cross-ancestor rollup duplication (by design)** — the transitive gather shows one job in every ancestor's Jobs rollup. Not a bug; revisit with depth-scoping / de-dup if it bites. The nested-job half is gone (sub-jobs decided against 2026-08-12, ELEMENT-MODEL §job); what remains is one deep job appearing in every ancestor above it.
 
 24.) `KindAdornment` **re-gathers the whole subtree on every write** — a BFS over the parent's subtree per (debounced) `storageEventBus` emit, plus a `FieldList` subscription per expanded `NavigableRow` — O(subtree) per write. Fine at prototype scale; revisit if sluggish.
 
 25.) `NavigableRow` **"peek" is read-only for adding but not editing** — `hideAddSurfaces` hides the add surfaces, but fields in the expanded `FieldList` stay double-tap-editable. Intentional; revisit if a truly inert preview is ever wanted. **The Library lens was the first surface to want one and decided against it** (2026-08-20): its previews are *live but write-free* — the real Renderer in `pendingMode` over preview-local state, with no Element behind the row — which reads better than inertness and needs no new render path. The truly-inert variant still has no caller.
-
-26.) `internal-link` **real target picker** — the target is still a raw element-id paste. Editing a saved link landed 2026-08-16; the picker is the remaining half, and it needs the address (nearest ancestor + name) in its result rows for the same disambiguation reason the value cell does. Whether it should be *constrained* by `TargetSpec.allowedKinds` is a spec decision first — LATER → *§6b minimal kind set*.
 
 27.) `stream` **shape member + arrangement law** — named in the SPEC value-shape vocabulary but carries no arrangement law yet; joins `ValueShape` with its first consumer (e.g. a logbook feed).
 
