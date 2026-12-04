@@ -40,6 +40,7 @@ import { ElementIdRow } from '../ElementIdRow/ElementIdRow';
 import { DetailBands, type DetailBand } from '../DetailBands/DetailBands';
 import bands from '../DetailBands/DetailBands.module.css';
 import styles from './DataFieldDetails.module.css';
+import { personName } from '../../data/people';
 
 export type DataFieldDetailsProps = {
     fieldId: string;
@@ -111,7 +112,7 @@ export const DataFieldDetails = (props: DataFieldDetailsProps) => {
     const metadataText = () => {
         const entry = latestEntry();
         const editAt = entry?.updatedAt ? formatTimestampShort(entry.updatedAt) : '';
-        const editBy = entry?.updatedBy ?? '';
+        const editBy = personName(entry?.updatedBy);
         return isLoaded() && editAt ? `${editAt}  ${editBy}` : '...';
     };
 

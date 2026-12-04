@@ -33,13 +33,14 @@ This catalogues every **kind** the framework is meant to reach — one self-cont
 | job                           | `Children(open)`                                                  | Replace bearing (Open→Done)    | re-root          | current  |
 | jobs                          | `Derivation(children/transitive → job) + Provision` (lens)       | all jobs below here            | re-root          | current  |
 | org                           | `Children(open) + Derivation(children/transitive)`               | Maintenance Dept (12)          | re-root          | current  |
-| person                        | `Children(open) + identity/overlay-anchor + target`              | Dave (assignee, account)       | re-root          | describe |
+| person                        | `Children(open)` + identity anchor                               | Dana (her fields, her roles)   | re-root          | current  |
 | logical-container             | `Edges(members, multi) + Reads.resolver`                         | Spare Parts (hand-picked)      | re-root          | describe |
 | cross-tree action             | `Action(cross-tree)`                                             | "close all child jobs"         | inline           | open     |
 | saved view                    | view-state overlay                                               | "my open jobs"                 | re-root          | open     |
 | library                       | `Children(template)` (seeded root)                               | Field Library, pinned on ROOT  | re-root          | current  |
 | definitions                   | population gather → field Definitions (lens)                     | every Definition, live preview | re-root          | current  |
 | kinds                         | registry gather (code, no Elements)                              | each kind as a live archetype  | re-root          | current  |
+| app / app-section / account   | `Children(template)` (seeded chrome)                             | My Maintenance App, pinned     | re-root          | current  |
 
 ---
 
@@ -226,7 +227,10 @@ Subtle background colour in Phase 1; no icons.
 - **The value carries an address, not a bare name** — nearest ancestor plus name (`Tony / Colour`), full address in the tooltip. A name alone is not an identity; see `SPECIFICATION.md → Canonical element address`.
 - **`→` reveals, it does not re-root** — it brings the *owner* into view, opens that card, and the target row centres and flashes itself. One behaviour for every target kind, which is also what makes a Field target work at all (`SPECIFICATION.md → Navigation Logic → Reveal`).
 
-**Status: current** (#6b 2026-06-28; edit path + travel affordance 2026-08-16; address + reveal 2026-08-16). Still open: the value is typed as a **raw element id**, so a real target picker is the missing half — and with it, whether `TargetSpec.allowedKinds` (declared `['node','org','job']`, enforced nowhere, so a Field resolves happily) should be enforced or widened. See LATER → *§6b minimal kind set*.
+- **The target is picked by typing** (2026-11-30). The editor is a search box over the node index; results carry the same address and commit on tap (or Enter for the top one). Stray text never commits: the value is a known id or nothing. Pasting an id still works.
+- **Backlinks.** Every node lists what links to it in its details (*Linked from*), grouped by link label.
+
+**Status: current** (#6b 2026-06-28; edit path + travel affordance 2026-08-16; address + reveal 2026-08-16; search-to-pick + backlinks 2026-11-30). Still open: Definition hints that rank the search (look for a `Type Of`, start under a node), Fields as search results, and whether `TargetSpec.allowedKinds` (declared `['node','org','job','person']`, enforced nowhere) should be enforced. See LATER → *§6b minimal kind set*.
 
 ## external-link
 
@@ -367,9 +371,22 @@ The target kind is the only parameter — an org that works in "work orders," "t
 
 **Purpose**: An identity/account Element — the anchor for the per-user config/overlay cascade and a reliable edge target.
 
-**Composition**: `Children(open) + identity/overlay-anchor + target`. **Placement**: re-root. Earns its kind on composed behaviour (account/overlay role); targeting is the bonus `kind`'s hardness provides, not the justification. (Exact sub-spec set design-pending — see Open Questions.)
+**Composition**: `Children(open)`, plus the identity-anchor role. **Placement**: re-root. Earns its kind on that role (who is acting, whose view, whose account) rather than on new capabilities; targeting is the bonus `kind`'s hardness provides, not the justification.
 
-**Status: describe.**
+**Status: current** (v1, 2026-11-30, the People slice). Behaves exactly like `node` (same allowlist, same provisioned lenses); the kind is what the switcher lists (`listPeople()`), what `updatedBy` names, and what a per-person view is keyed by. The node's `name` is the person's name. Everything else a person has is ordinary fields: `Email`, one `Role` link per role held, and whatever the organisation adds. An `internal-link` may target a `person`. Not yet: real accounts (auth is design-only), and the reverse lookup "who holds this role", which needs the edge inverse (LATER → *Edges have no inverse*).
+
+## My Maintenance App chrome — `app`, `app-section`, `account`
+
+**Purpose**: The area for the app itself (SPEC → *My Maintenance App & People*). Three chrome kinds over three seeded Elements (`treeType: business`, bootstrap population `app-chrome`), plus a fourth seeded row of the ordinary `org` kind.
+
+- **`app`** — the `My Maintenance App` root pinned on ROOT (`parentId: null`, `siblingOrder: -2`, above the Library). **Composition**: `Children(template: app-section + account + org)`.
+- **`app-section`** — a plain chrome section. `App Settings` is the only one, and holds nothing yet: the future home of the `config` tree.
+- **`account`** — the current person's account page: signed in as whom, open my record, switch person, and a disabled sign-out / sign-in-method pair (auth is design-only).
+- **`Organisation`** is not chrome: it is an `org` Element seeded once in `ensure` mode, then the organisation's own tree of teams, roles and people.
+
+**Placement**: re-root, all three. `mintVia: 'provision'` (seeded). Like the Library chrome they draw no Data Card, no add surface, no rename and no delete, and grow no provisioned lenses: chrome entailment, not permissions.
+
+**Status: current** (2026-11-30).
 
 ## logical-container
 
@@ -424,6 +441,7 @@ These are leaves, never new primitives.
 
 - **Domain typology stays soft.** Pump, vessel, relay, road-bridge — and org variants like task or work-order — are user-grown `typeOf` tags on the relevant kind, never kinds and never a schema column. Identity and lens-matching key on `kind` (the one hard discriminant); the soft layer (tags, position, field-presence) feeds search / filter / sort / facet. The behaviour-free domain typology ships as **forkable seed `typeOf` data** (tag + default field bundle), read by one generic service that suggests fields from a node's `typeOf`.
 - **A field Definition is not its own kind.** It is an Element of the very kind it defines, living in the `library` tree and bound to instances by `definitionId`. The Library is a population, not a kind — its *surface* is the three chrome kinds (`library` / `definitions` / `kinds`), never a kind per Definition. (This holds for re-root policy Definitions too: `fd_logbook_policy` is a `library`-tree Element of kind `logbook`.)
+- **A role is not a kind, and neither is a team.** Both are ordinary nodes the organisation creates, names and places for itself (under Organisation, inside a job or project, temporarily). Holding a role is a `Role` link field on the person, one per role; a role's approver is an `Approver` link field on the role. The app never needs to know what a role means, so nothing about one earns the registry.
 - **The Add Surface is not a kind.** It renders as a Field row and shares that row's shell, but nothing about it is ever stored, so it has no manifest, no placement and no entry in `FIELD_KINDS` — a phantom kind would need excluding from `allowedChildKinds`, sibling ordering and every storage query in turn. What varies between it and a persisted row (glyph, name slot, value slot, which bands) is a **role** on the shared shell. See `SPECIFICATION.md → The Add Surface`.
 
 ---
@@ -439,6 +457,6 @@ These are leaves, never new primitives.
 7. **Sub-field granularity** — per cross-field invariant, the line between independent sub-fields and one atomic compound sub-field. (A 2026-08-17 "fully decomposed" resolution rode the rejected place-design and was reversed 2026-08-20 — the compound stands; see SUPERSEDED.)
 12. **`treeType` on a container that holds mixed subtrees** — the tag is stamped per Element, not inherited. The `Field Library` root, its two lens children, and every Definition with its config subtree all carry `library`, so nothing is mixed today. When an app-level Node holds the Library (`library`) beside App Defaults (`config`), that Node is neither. Decide before the second such container exists, not before the first.
 8. **Disposition & pin encoding** — is owned/delegated/pinned an authored flag on the Definition-side sub-field (and where), or entailed by template-vs-open plus a pin boolean? Plus the read-time cost of assembling a Definition's config subtree vs the old blob (memo / materialization — bounded, but measure).
-9. **Canonical classifier tag** — whether the soft layer gains one required, single-valued, controlled-but-user-grown tag per node (a firm handle for search / filter / target over domain typology), distinct from open multi-tags. Deferred; identity stays on `kind`.
+9. **Canonical classifier tag** — **resolved 2026-11-30 (People slice):** the classifier is the `Type Of` field, named by the pack's `classifier` binding. It stays an ordinary, user-grown, optional field — nothing is required or controlled — but the app reads it (create-picker types today; search, filters and templates next). Identity still stays on `kind`.
 10. **Approval validity predicate** — is `ValiditySpec` only rev-staleness, or also target-*state* predicates (an `approval` valid only while its target Job is in state X)? Scoped to rev-staleness for now.
 11. **`approval` cannot pin by `rev`** — the value shape above (`{ targetId, rev }`, pinning `${targetId}:${rev}`) assumes `rev` names one revision globally. It does not: `rev` is minted from a local-only read, so two clients editing the same element offline both reach rev 5 (ISSUES Tech Debt #4, fixed 2026-08-13 by making the history *id* unique — which repaired convergence but confirmed `rev` is only a per-client sequence). "Approved @ rev 4" therefore promises a precision the storage layer cannot deliver. Two routes when this kind is built: pin the full history row id (unique, immutable, already a stable handle), or drop the pointer entirely and have the approval **snapshot** what it approved into its own child subtree, with staleness read from the target's server-stamped `updatedAt` rather than a revision counter. The second removes `approval`'s dependency on the history log altogether and would leave `rev` with no consumer.

@@ -22,11 +22,13 @@ number present, and stops being that the moment the top item is resolved. So
 
 ## Bugs
 
-53.) **Refreshing the page while down-tree returns the view to ROOT** — a reload should land back on the node you were viewing. `createInitialState()` (`src/state/appState.types.ts`) always starts at `view: { state: 'ROOT' }` with empty `history`; only the `ui` expansion prefs round-trip through `uiPrefs` (localStorage), so the FSM's position is lost on every reload. Persisting `view` (and enough `history` for Back) the same way would fix it, with a fallback to ROOT when the saved node no longer resolves. Observed by hand; cause read from the code 2026-11-30.
+59.) **The first tap on + Add Field just after committing an edit is ignored — not reproduced** — seen once under Playwright (C9 #3: a tap within ~0.5s of an Enter commit did nothing; a second ~1s later worked). Re-run 2026-12-03 with mouse, touch and offline, tapping 0–1000ms after the commit: the first tap opened the row every time. Its sibling sighting (C2 #12, double-tap on a link value) was the double-tap pairing bug, now fixed. Confirm by hand on a phone; close if it never shows.
 
 ## UI, styling, layout
 
 4.) **Left or Right chevrons??** - A/B testing is the only real way to know. Earlier iterations attempted to follow the informational tiers... but who knows?
+
+63.) **A Field Library Definition card's ⋮ does nothing** — the card shows the ⋮, but `DefinitionsIndex.tsx` passes `NodeHeader` no `onDetailsToggle`, so neither a double-tap nor Enter opens anything. A Definition's provenance ("Coined … by") is only reachable in Add Field → Kind → its kind's list. Either give the card a details panel (where "Coined … by" would naturally live) or drop the ⋮. People-slice re-run, C1 #11 (Playwright, 2026-12-03).
 
 ## Features
 
@@ -34,7 +36,7 @@ number present, and stops being that the moment the top item is resolved. So
 
 11.) **Decide namespace collision scheme for libraryFields with same display name to coexist** — when two libraryFields have the same display name, they will need to coexist in the library. We need to decide how to handle this. They each already have a unique id and version, but that is not UX friendly. They may need byline or description like a subtitle (displayed in Tools section).
 
-13.) **Decide Field "re-configure" UX** — **re-opened 2026-08-20**: the 2026-08-17 edit-in-place answer died with the rejected place-design (SUPERSEDED). Under fork-never-mutate (SPEC → *Edit / Delete Semantics*), "re-configure" means minting a successor Definition and rebinding the instance — the affordance for that is undecided. The *link* half is no longer part of this: the Config band's provenance line reveals the Definition in the Library lens as of 2026-08-22, so what is left here is purely the fork.
+13.) **Decide Field "re-configure" UX** — **re-opened 2026-08-20**: the 2026-08-17 edit-in-place answer died with the rejected place-design (SUPERSEDED). Under fork-never-mutate (SPEC → *Edit / Delete Semantics*), "re-configure" means minting a successor Definition and rebinding the instance — the affordance for that is undecided. The *link* half is no longer part of this: the Config band's provenance line reveals the Definition in the Library lens as of 2026-08-22, so what is left here is purely the fork. **Intention (user, 2026-12-04):** editing a Definition after creation — its config and even its name — needs two UXs. An **intention** step: is this a *correction* (a typo, a missing enum option: change it in place, existing fields follow) or a *change of meaning* (units, ranges: fork a successor)? And a **migration** step after a fork: offer to move existing fields onto the successor, saying how many it affects before it runs. Needs SPEC first; the Definition-rename half of #29 belongs here too.
 
 15.) **Should TreeNodeDetails' subsections be reorderable?** - It could easily be part of the authoring config. But should it?
 
@@ -42,27 +44,28 @@ number present, and stops being that the moment the top item is resolved. So
 
 18.) **Single Image Field / History is just the history of the caption.** - Decide composite Field structure and layout. 
 
-47.) **A** `Definition` **carries no version and no description, so two of the five facts #17 asked a Kind-band row to show could not be shown** — the row now carries `id`, `updatedAt` and `authorId` (rendered *Coined when by who*, correct because a Definition is written once — fork-never-mutate, SPEC → *The cascade*). The other two have no home: there is no `version` column, and under forking there is nothing for one to count — a successor is a new Definition with a new id, which is why the id is doing the disambiguating. `description`/`byline` is the same want as #11, which is where it should be decided; adding either is a data-model change, not presentation. Read from `models.ts` while implementing #17, 2026-08-22.
+47.) **A** `Definition` **carries no version and no description, so two of the five facts #17 asked a Kind-band row to show could not be shown** — the row now carries `id`, `updatedAt` and `authorId` (rendered *Coined when by who*, correct because a Definition is written once — fork-never-mutate, SPEC → *The cascade*). The other two have no home: there is no `version` column, and under forking there is nothing for one to count — a successor is a new Definition with a new id, which is why the id is doing the disambiguating. `description`/`byline` is the same want as #11, which is where it should be decided; adding either is a data-model change, not presentation. Read from `models.ts` while implementing #17, 2026-08-22. **Library card (user, 2026-12-04):** the Field Definitions card's second line should ideally carry this description plus a usage count, replacing today's raw id (SPEC → *The preview is a live microcosm*); the id moves to a details panel, which waits on #63.
+
+62.) **Drop "act as nobody": every write should have a person** — user decision 2026-12-03 (answering the people-slice test run's "should there be a way back to Local user?": no, and acting as no one is no longer needed). Today `localUser` is the state before anyone is chosen and the fallback when the acting person is deleted, directly or under a deleted ancestor (#58's fix kept that fallback). Removing it needs three answers first: what a fresh device with no person chosen shows (a forced pick? the first person?); what happens when the acting person is deleted (pick again? block deleting yourself?); and what a brand-new app with no people yet does (Account → create yourself?). Existing `Local user` history stays as it is.
+
 
 ## Architecture
 
 The registry/manifest model is decided (SPECIFICATION.md → Data Model; per-kind specs in ELEMENT-MODEL.md). Each item below is a widening, not a rewrite. What already landed is recorded in IMPLEMENTATION.md, not here.
 
-19.) **Per-viewer overlay merge in** `effectiveChildren` — the typed-trees seam is in; the remaining config/view-state overlay merge (incl. personal `siblingOrder`) is blocked on viewer/auth + the arbiter (#22). Detail parked in LATER.md → typed trees.
+19.) **Per-viewer overlay merge in** `effectiveChildren` — the typed-trees seam is in, and since the People slice (2026-11-30) there is a viewer: `currentPersonId()` (`src/context/userContext.ts`), with the first per-person view already shipped as `uiPrefs` keyed by person (card/field expansion, device-local). What remains is the overlay merge itself (personal `siblingOrder`, hide/pin) through `effectiveChildren`, still blocked on the arbiter (#22). Detail parked in LATER.md → typed trees.
 
 20.) **Chrome entailment — remaining regions** — rich lens rows (the per-job status/priority/owner "primary line"; waits on `Action`) and the manifest-driven shell regions (meta-field children → Details/Settings, grouping-tag → section header).
 
-21.) **The rest of the catalogue (SPEC §6c)** — the `Edges` family (`other-end` / `approval`), `asset-gallery`, `person`, `logical-container`. Specs in ELEMENT-MODEL.md. The fourth Edges member landed separately as `external-link` (2026-08-12); these three still wait on the overlay (#19) or on `ElementHistory` reads.
+21.) **The rest of the catalogue (SPEC §6c)** — the `Edges` family (`other-end` / `approval`), `asset-gallery`, `logical-container`. (`person` landed with the People slice, 2026-11-30.) Specs in ELEMENT-MODEL.md. The fourth Edges member landed separately as `external-link` (2026-08-12); these still wait on the overlay (#19) or on `ElementHistory` reads.
 
-22.) **The cascade / arbiter** — `inherit-unless-override` honoring the config-sub-field `disposition` (owned / delegated / pinned), reading `ancestors/transitive` — the traversal itself is built (`gatherAncestors`, nearest-first), so what remains is the arbitration. The disposition vocabulary is already encoded on the schema; this wires it. Blocked on identity as much as on the arbitration: an app→org→role→user cascade needs a user, and `getCurrentUserId()` (`src/context/userContext.ts`) is still the constant `localUser` — see LATER → *typed trees* → **Identity as a resolver seam**.
+22.) **The cascade / arbiter** — `inherit-unless-override` honoring the config-sub-field `disposition` (owned / delegated / pinned), reading `ancestors/transitive` — the traversal itself is built (`gatherAncestors`, nearest-first), so what remains is the arbitration. The disposition vocabulary is already encoded on the schema; this wires it. Identity is no longer a blocker: the People slice (2026-11-30) gave the cascade its user (`currentPersonId()`, `src/context/userContext.ts`) and roles as plain org nodes a person links to, so what remains is the arbitration itself.
 
 23.) **Cross-ancestor rollup duplication (by design)** — the transitive gather shows one job in every ancestor's Jobs rollup. Not a bug; revisit with depth-scoping / de-dup if it bites. The nested-job half is gone (sub-jobs decided against 2026-08-12, ELEMENT-MODEL §job); what remains is one deep job appearing in every ancestor above it.
 
 24.) `KindAdornment` **re-gathers the whole subtree on every write** — a BFS over the parent's subtree per (debounced) `storageEventBus` emit, plus a `FieldList` subscription per expanded `NavigableRow` — O(subtree) per write. Fine at prototype scale; revisit if sluggish.
 
 25.) `NavigableRow` **"peek" is read-only for adding but not editing** — `hideAddSurfaces` hides the add surfaces, but fields in the expanded `FieldList` stay double-tap-editable. Intentional; revisit if a truly inert preview is ever wanted. **The Library lens was the first surface to want one and decided against it** (2026-08-20): its previews are *live but write-free* — the real Renderer in `pendingMode` over preview-local state, with no Element behind the row — which reads better than inertness and needs no new render path. The truly-inert variant still has no caller.
-
-26.) `internal-link` **real target picker** — the target is still a raw element-id paste. Editing a saved link landed 2026-08-16; the picker is the remaining half, and it needs the address (nearest ancestor + name) in its result rows for the same disambiguation reason the value cell does. Whether it should be *constrained* by `TargetSpec.allowedKinds` is a spec decision first — LATER → *§6b minimal kind set*.
 
 27.) `stream` **shape member + arrangement law** — named in the SPEC value-shape vocabulary but carries no arrangement law yet; joins `ValueShape` with its first consumer (e.g. a logbook feed).
 

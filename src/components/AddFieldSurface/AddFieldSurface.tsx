@@ -47,6 +47,7 @@ import chevron from '../../styles/disclosure.module.css';
 import bandStyles from '../DetailBands/DetailBands.module.css';
 import df from '../DataField/DataField.module.css';
 import styles from './AddFieldSurface.module.css';
+import { personName } from '../../data/people';
 
 export type AddFieldSurfaceProps = {
     nodeId: string;
@@ -460,7 +461,7 @@ const KindRow = (props: KindRowProps) => {
                                             the pick target and its accessible name must stay the
                                             Definition's name. This is information, not an act. */}
                                         <div class={styles.defMeta}>
-                                            <span>{`Coined ${formatTimestampShort(def.updatedAt)} by ${def.authorId}`}</span>
+                                            <span>{`Coined ${formatTimestampShort(def.updatedAt)} by ${personName(def.authorId)}`}</span>
                                             <code class={styles.defId}>{def.id}</code>
                                         </div>
                                     </div>

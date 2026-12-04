@@ -1,7 +1,11 @@
 import { For, Show, createSignal } from 'solid-js';
 import { getKindManifest } from '../../kinds/registry';
 import type { Kind } from '../../data/models';
+import type { ChildType } from '../../data/services/childTypes';
+import type { CreateChoice } from './types';
 import styles from './CreateNodeButton.module.css';
+
+export type { CreateChoice } from './types';
 
 export type CreateNodeButtonProps = {
     variant: 'root' | 'child';
@@ -11,8 +15,15 @@ export type CreateNodeButtonProps = {
      * Empty → render nothing (a content-free lens offers no "Add").
      */
     availableKinds: Kind[];
-    /** Receives the kind chosen in the picker (re-root kinds; defaults to the first available). */
-    onClick?: (kind: Kind) => void;
+    /**
+     * What the place's children already are (`useChildTypes`): offered above the
+     * kinds, most used first, and the default choice when there are any — so a
+     * crew's button reads "+ Add Staff" without a tap. Types whose kind this
+     * place does not admit are dropped.
+     */
+    types?: readonly ChildType[];
+    /** Receives the chosen kind, and the type when a type was chosen. */
+    onClick?: (choice: CreateChoice) => void;
     /**
      * Offered but not yet usable — storage is still initializing, so there is no
      * command bus for the Create this opens to reach. Shown disabled rather than
@@ -22,28 +33,60 @@ export type CreateNodeButtonProps = {
     disabled?: boolean;
 };
 
+type Option = { value: string; choice: CreateChoice; label: string };
+
 export const CreateNodeButton = (props: CreateNodeButtonProps) => {
-    // eslint-disable-next-line solid/reactivity -- seeds once and never reseeds on prop change, matching the pre-migration useSignal(initial) semantics
-    const [selectedKind, setSelectedKind] = createSignal<Kind>(props.availableKinds[0] ?? 'node');
+    const typeOptions = (): Option[] =>
+        (props.types ?? [])
+            .filter((t) => props.availableKinds.includes(t.kind))
+            .map((t) => ({ value: `type:${t.kind}:${t.typeOf}`, choice: { kind: t.kind, typeOf: t.typeOf }, label: t.typeOf }));
+    const kindOptions = (): Option[] =>
+        props.availableKinds.map((k) => ({ value: `kind:${k}`, choice: { kind: k }, label: getKindManifest(k).pickerLabel }));
+    const allOptions = () => [...typeOptions(), ...kindOptions()];
+
+    // The user's pick, if any; otherwise the default follows the data as types
+    // arrive (the first type, else the first kind). A pick that disappears (its
+    // type was renamed away) falls back to the default.
+    const [picked, setPicked] = createSignal<string | null>(null);
+    const selected = (): Option | undefined => {
+        const all = allOptions();
+        return all.find((o) => o.value === picked()) ?? all[0];
+    };
+
+    /** The button's words: the type's own name, a kind's label, or the asset default. */
+    const label = (): string => {
+        const o = selected();
+        const noun = !o ? null : o.choice.typeOf ?? (o.choice.kind === 'node' ? null : o.label);
+        if (props.variant === 'root') return noun ? `Create New ${noun}` : 'Create New Asset';
+        return noun ? `Add ${noun}` : 'Add Sub-Asset';
+    };
 
     const handleClick = () => {
         if (props.disabled) return;
-        props.onClick?.(selectedKind());
+        const o = selected();
+        props.onClick?.(o ? o.choice : { kind: 'node' });
     };
 
-    // Picker over the parent's admitted re-root kinds. Shown only when there's a
-    // real choice; otherwise the lone kind is implied by the button.
+    // Shown only when there's a real choice; otherwise the lone option is implied by the button.
     const picker = () => (
-        <Show when={props.availableKinds.length > 1}>
+        <Show when={allOptions().length > 1}>
             <select
                 class={styles.kindPicker}
-                value={selectedKind()}
-                onChange={(e) => setSelectedKind(e.currentTarget.value as Kind)}
-                aria-label="Kind of asset to create"
+                value={selected()?.value}
+                onChange={(e) => setPicked(e.currentTarget.value)}
+                aria-label="What to create"
             >
-                <For each={props.availableKinds}>
-                    {(k) => <option value={k}>{getKindManifest(k).pickerLabel}</option>}
-                </For>
+                <Show
+                    when={typeOptions().length > 0}
+                    fallback={<For each={kindOptions()}>{(o) => <option value={o.value}>{o.label}</option>}</For>}
+                >
+                    <optgroup label="Here">
+                        <For each={typeOptions()}>{(o) => <option value={o.value}>{o.label}</option>}</For>
+                    </optgroup>
+                    <optgroup label="Kinds">
+                        <For each={kindOptions()}>{(o) => <option value={o.value}>{o.label}</option>}</For>
+                    </optgroup>
+                </Show>
             </select>
         </Show>
     );
@@ -59,9 +102,9 @@ export const CreateNodeButton = (props: CreateNodeButtonProps) => {
                         classList={{ [styles.createNode]: true, 'no-caret': true }}
                         onClick={handleClick}
                         disabled={props.disabled}
-                        aria-label="Create New Asset"
+                        aria-label={label()}
                     >
-                        Create New Asset
+                        {label()}
                     </button>
                 </div>
             </Show>
@@ -78,9 +121,9 @@ export const CreateNodeButton = (props: CreateNodeButtonProps) => {
                         }}
                         onClick={handleClick}
                         disabled={props.disabled}
-                        aria-label="Add Sub-Asset"
+                        aria-label={label()}
                     >
-                        + Add Sub-Asset
+                        + {label()}
                     </button>
                 </div>
             </Show>

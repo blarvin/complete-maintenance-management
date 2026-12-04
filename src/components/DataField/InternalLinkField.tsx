@@ -29,13 +29,15 @@
  * breadcrumb does not fit the value cell, and any future target picker will need
  * the same disambiguation for the same reason.
  *
- * **The target is still a raw element id** in the editor, which is the honest
- * limit of this renderer. The real fix is a target picker constrained by
- * `allowedKinds` — see ISSUES, and LATER → *Forcing kinds*, which wants the same
- * constrained reference in two other places.
+ * **The target is picked by typing** (2026-11-30, People slice). The editor is
+ * a search box over the node index (`searchNodes`), each result addressed the
+ * same way the value cell is. Only a pick commits: tap a result, or Enter for
+ * the top one; Enter on an empty box removes the link. Blur and Escape cancel,
+ * so stray text can never be written as a target. Pasting an id still finds it.
+ * Not yet: Definition hints that rank results, and Fields as results (LATER).
  */
 
-import { Show, createSignal, createEffect, onCleanup, type Accessor } from 'solid-js';
+import { For, Show, createSignal, createEffect, onCleanup, type Accessor } from 'solid-js';
 import { useAppTransitions } from '../../state/appState';
 import { useValueSlot } from '../../hooks/useValueSlot';
 import type { Element, InternalLinkValue } from '../../data/models';
@@ -45,7 +47,7 @@ import { initializeStorage } from '../../data/storage/initStorage';
 import { storageEventBus } from '../../data/storageEventBus';
 import { affectsElement } from '../../data/storageEventRelevance';
 import { resolveEdge } from '../../data/services/capabilityEngine';
-import { getAncestorPath } from '../../data/nodeIndex';
+import { getAncestorPath, searchNodes } from '../../data/nodeIndex';
 import { isReRoot } from '../../kinds/placement';
 import styles from './DataField.module.css';
 
@@ -75,10 +77,38 @@ export const InternalLinkField = (props: InternalLinkFieldProps) => {
         valuePointerDown,
         valueKeyDown,
         inputPointerDown,
-        inputBlur,
         inputKeyDown,
         inputChange,
+        save,
+        cancel,
     } = useValueSlot<InternalLinkValue>(props, { format: formatTarget, parse: parseTarget });
+
+    // === Search-to-pick ===
+    // The box holds a *query*, never the edit buffer: the buffer only ever
+    // receives a picked id, which is what makes stray text uncommittable.
+    const [query, setQuery] = createSignal('');
+    createEffect(() => {
+        if (isEditing()) setQuery('');
+    });
+    const results = () => (isEditing() ? searchNodes(query()) : []);
+
+    const pick = (targetId: string | null) => {
+        inputChange(targetId ?? '');
+        void save();
+    };
+
+    const queryKeyDown = (e: KeyboardEvent) => {
+        if (e.key === 'Enter') {
+            e.preventDefault();
+            const top = results()[0];
+            if (top) pick(top.id);
+            else if (query().trim() === '') pick(null); // empty box + Enter = remove the link
+            return;
+        }
+        inputKeyDown(e); // Escape cancels, as on every field
+    };
+
+    const shortPath = (path: string[]) => path.slice(-3, -1).join(' / ');
 
     /** The whole resolved Element, not just its name: the path needs `parentId`
      *  and `kind`, and `→` needs `parentId` to know where to stand. */
@@ -215,25 +245,54 @@ export const InternalLinkField = (props: InternalLinkFieldProps) => {
                 </div>
             }
         >
-            <input
-                ref={setEditInputRef}
-                type="text"
-                // The action key commits and dismisses — it does not advance to
-                // a next field. See useFieldEdit → inputBlur.
-                enterkeyhint="done"
-                classList={{
-                    [styles.datafieldValue]: true,
-                    [styles.datafieldValueUnderlined]: !!editValue(),
-                }}
-                placeholder="Target element id"
-                value={editValue()}
-                onInput={(e) => inputChange(e.currentTarget.value)}
-                onPointerDown={inputPointerDown}
-                onBlur={inputBlur}
-                onKeyDown={inputKeyDown}
-                aria-labelledby={labelId()}
-                autofocus
-            />
+            <div class={styles.linkPicker}>
+                <input
+                    ref={setEditInputRef}
+                    type="search"
+                    // Enter picks the top result — it does not advance to a next field.
+                    enterkeyhint="go"
+                    classList={{
+                        [styles.datafieldValue]: true,
+                        [styles.datafieldValueUnderlined]: !!query(),
+                    }}
+                    placeholder={editValue() ? 'Search to change…' : 'Search by name…'}
+                    value={query()}
+                    onInput={(e) => setQuery(e.currentTarget.value)}
+                    onPointerDown={inputPointerDown}
+                    // Blur cancels: only a pick commits (see the docblock).
+                    onBlur={() => cancel()}
+                    onKeyDown={queryKeyDown}
+                    aria-labelledby={labelId()}
+                    aria-autocomplete="list"
+                    aria-controls={`link-results-${props.id}`}
+                    autocomplete="off"
+                    autofocus
+                />
+                <Show when={results().length > 0 || (query().trim() !== '')}>
+                    <ul class={styles.linkResults} id={`link-results-${props.id}`} role="listbox">
+                        <For each={results()} fallback={<li class={styles.linkResultEmpty}>No matches</li>}>
+                            {(r) => (
+                                <li role="option" aria-selected="false">
+                                    <button
+                                        type="button"
+                                        class={styles.linkResult}
+                                        title={r.path.join(' / ')}
+                                        // Keep the input focused (no blur → no cancel) through the tap.
+                                        onPointerDown={(e) => e.preventDefault()}
+                                        onMouseDown={(e) => e.preventDefault()}
+                                        onClick={() => pick(r.id)}
+                                    >
+                                        <span class={styles.linkResultName}>{r.name}</span>
+                                        <Show when={shortPath(r.path)}>
+                                            <span class={styles.linkResultPath}>{shortPath(r.path)}</span>
+                                        </Show>
+                                    </button>
+                                </li>
+                            )}
+                        </For>
+                    </ul>
+                </Show>
+            </div>
         </Show>
     );
 };

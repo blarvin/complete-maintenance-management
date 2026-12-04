@@ -5,7 +5,7 @@
  * Field logic is delegated to FieldList component.
  */
 
-import { Show, createResource, createSignal } from 'solid-js';
+import { For, Show, createEffect, createResource, createSignal, onCleanup } from 'solid-js';
 import { NodeHeader } from '../NodeHeader/NodeHeader';
 import { DataCard } from '../DataCard/DataCard';
 import { FieldList } from '../FieldList/FieldList';
@@ -18,17 +18,20 @@ import { TreeBreadcrumbs } from '../Breadcrumbs/TreeBreadcrumbs';
 import { useAppState, useAppTransitions, selectors } from '../../state/appState';
 import { useRevealOnArrival } from '../../hooks/useRevealOnArrival';
 import { getCommandBus } from '../../data/commands';
+import { storageEventBus } from '../../data/storageEventBus';
 import { getElementQueries } from '../../data/queries';
 import { compareHistory } from '../../data/storage/historyHelpers';
 import { formatTimestampShort } from '../../utils/time';
 import { commitWithUndo } from '../../data/services/commitWithUndo';
 import { canHaveChildren } from '../../kinds/childrenPolicy';
-import { isLibraryChrome } from '../../data/libraryChrome';
+import { isChromeKind } from '../../data/appChrome';
 import { nodeRenderMode } from '../../kinds/renderMode';
 import type { DisplayNodeState } from './types';
 import type { Kind } from '../../data/models';
 import styles from './TreeNode.module.css';
 import detailsStyles from '../TreeNodeDetails/TreeNodeDetails.module.css';
+import { personName } from '../../data/people';
+import { useLinksTo } from '../../hooks/useLinksTo';
 
 export type TreeNodeDisplayProps = {
     id: string;
@@ -43,7 +46,7 @@ export type TreeNodeDisplayProps = {
 
 export const TreeNodeDisplay = (props: TreeNodeDisplayProps) => {
     const appState = useAppState();
-    const { toggleCardExpanded, toggleNodeDetailsExpanded } = useAppTransitions();
+    const { toggleCardExpanded, toggleNodeDetailsExpanded, revealElement } = useAppTransitions();
 
     // Reveal target: a link pointing at this node brings it into view and
     // flashes it here, leaving the tap that re-roots to the user.
@@ -70,8 +73,11 @@ export const TreeNodeDisplay = (props: TreeNodeDisplayProps) => {
      * fetch would be one history read per visible node per paint of the tree.
      * Error-catching fetcher, the idiom the field renderers use: a failed read
      * degrades to "—", never to an unhandled rejection.
+     *
+     * Refetched on any write to this node (a rename, a delete-and-restore), so
+     * an already-open panel never shows the previous editor (ISSUES #57).
      */
-    const [meta] = createResource(
+    const [meta, { refetch: refetchMeta }] = createResource(
         () => (isDetailsExpanded() ? props.id : null),
         async (id) => {
             try {
@@ -85,6 +91,16 @@ export const TreeNodeDisplay = (props: TreeNodeDisplayProps) => {
             }
         },
     );
+
+    // Subscribed only while the panel is open, for the node it shows.
+    createEffect(() => {
+        if (!isDetailsExpanded()) return;
+        const id = props.id;
+        const unsubscribe = storageEventBus.subscribe((event) => {
+            if (event.type === 'ELEMENT_WRITTEN' && event.element.id === id) void refetchMeta();
+        });
+        onCleanup(unsubscribe);
+    });
 
     const stamp = (at: number | null | undefined) => (at ? formatTimestampShort(at) : '—');
 
@@ -163,9 +179,9 @@ export const TreeNodeDisplay = (props: TreeNodeDisplayProps) => {
     };
     const isLens = () => renderMode().mode === 'lens';
     const ownsChildren = () => canHaveChildren(props.kind);
-    // Library chrome bears no DataCard (its children arrive by re-rooting, and
+    // Chrome (Library and My Maintenance App) bears no DataCard (its children arrive by re-rooting, and
     // the index lenses gather rather than own) and no Delete Asset row.
-    const isChrome = () => isLibraryChrome(props.kind);
+    const isChrome = () => isChromeKind(props.kind);
     const showDataCard = () => !isChrome() && (ownsChildren() || isLens());
 
     /**
@@ -179,11 +195,50 @@ export const TreeNodeDisplay = (props: TreeNodeDisplayProps) => {
      * an open node panel — and two identically-titled headings is a real
      * ambiguity for a reader before it is one for a test selector.
      */
+    // Backlinks, read only while the panel is open: every card mounts this, and a
+    // closed panel has no reason to scan.
+    const backlinks = useLinksTo(() => (isDetailsExpanded() && !isChrome() ? props.id : null));
+
     const detailBands = (): DetailBand[] => [
+        {
+            id: 'links',
+            title: 'Linked from',
+            // Only when something links here — "who holds this role" and
+            // "what points at this pump", grouped by the link's own label.
+            present: backlinks().length > 0,
+            collapsible: true,
+            defaultOpen: true,
+            body: () => (
+                <ul class={detailsStyles.backlinks}>
+                    <For each={backlinks()}>
+                        {(group) => (
+                            <li class={detailsStyles.backlinkRow}>
+                                <span class={detailsStyles.backlinkLabel}>{group.label}</span>
+                                <span class={detailsStyles.backlinkArrow} aria-hidden="true">←</span>
+                                <span class={detailsStyles.backlinkOwners}>
+                                    <For each={group.owners}>
+                                        {(owner) => (
+                                            <button
+                                                type="button"
+                                                class={detailsStyles.backlinkOwner}
+                                                aria-label={`Show ${owner.name}, linked as ${group.label}`}
+                                                onClick={() => revealElement({ elementId: owner.id, branchId: owner.parentId })}
+                                            >
+                                                {owner.name}
+                                            </button>
+                                        )}
+                                    </For>
+                                </span>
+                            </li>
+                        )}
+                    </For>
+                </ul>
+            ),
+        },
         {
             id: 'tools',
             title: 'Node Tools',
-            // Library chrome owns no Fields and offers no delete, so the band
+            // Chrome owns no Fields and offers no delete, so the band
             // would be a heading over nothing.
             present: !isChrome(),
             collapsible: true,
@@ -240,8 +295,11 @@ export const TreeNodeDisplay = (props: TreeNodeDisplayProps) => {
                         </Show>
                         <div>
                             {`Created ${stamp(meta()?.createdAt)} · Updated ${stamp(meta()?.latest?.updatedAt)}`}
+                            {/* An expression, not a string built once in a Show
+                                callback: the panel stays mounted, so a string
+                                would keep naming the first editor (ISSUES #57). */}
                             <Show when={meta()?.latest?.updatedBy}>
-                                {(by) => ` by ${by()}`}
+                                {(by) => <>{` by ${personName(by())}`}</>}
                             </Show>
                         </div>
                     </div>

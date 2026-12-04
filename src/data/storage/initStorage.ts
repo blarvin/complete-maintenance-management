@@ -20,6 +20,7 @@ import { now } from '../../utils/time';
 import { devLog } from '../../utils/devMode';
 import { initializeNodeIndex } from '../nodeIndex';
 import { subscribeNodeIndex } from '../nodeIndexSubscriber';
+import { initializePeople, subscribePeople } from '../people';
 import { isReRoot } from '../../kinds/placement';
 import { isLibraryChrome } from '../libraryChrome';
 import { subscribeSyncTrigger } from '../syncSubscriber';
@@ -92,6 +93,10 @@ async function doInitializeStorage(): Promise<void> {
 
     await seedNodeIndexFromDb();
     subscribeNodeIndex();
+    // The people roster the switcher and every "by whom" label read.
+    // Every navigable row, not just people: liveness walks up the tree (#58).
+    initializePeople(await db.elements.filter((el) => isReRoot(el.kind)).toArray());
+    subscribePeople();
     subscribeSyncTrigger();
 
     // Create adapters and sync queue for sync manager
@@ -204,7 +209,7 @@ async function seedNodeIndexFromDb(): Promise<void> {
     // library row of a re-root kind and must not enter the node index, but the
     // chrome rows are navigable (breadcrumbs/links inside the Library).
     .filter(el => isReRoot(el.kind) && el.deletedAt === null && (el.treeType === 'business' || isLibraryChrome(el.kind)))
-    .map(el => ({ id: el.id, parentId: el.parentId, name: el.name }));
+    .map(el => ({ id: el.id, parentId: el.parentId, name: el.name, kind: el.kind }));
   initializeNodeIndex(activeNodes);
 }
 

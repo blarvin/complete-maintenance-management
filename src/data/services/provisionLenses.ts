@@ -21,6 +21,7 @@ import type { Element, Kind } from '../models';
 import { AUTHOR_ID_APP_DEVELOPER } from '../../constants';
 import { now } from '../../utils/time';
 import { isDefinitionRow } from '../libraryChrome';
+import { isChromeKind } from '../appChrome';
 import { isReRoot } from '../../kinds/placement';
 import { isLensSurfaced } from '../../kinds/childrenPolicy';
 import { isProvisionedLens, getProvisionedLenses } from '../../kinds/provisionPolicy';
@@ -38,7 +39,9 @@ import { isProvisionedLens, getProvisionedLenses } from '../../kinds/provisionPo
  * reconciled), which is what makes the backfill able to report itself.
  */
 export async function ensureProvisionedLenses(adapter: StorageAdapter, parent: Element): Promise<number> {
-  if (!isReRoot(parent.kind) || isProvisionedLens(parent.kind) || isLensSurfaced(parent.kind)) return 0;
+  // Chrome (Library and My Maintenance App) is app structure, not a place work or
+  // log entries hang off — the app chrome is business-tree, so the backfill reaches it.
+  if (!isReRoot(parent.kind) || isProvisionedLens(parent.kind) || isLensSurfaced(parent.kind) || isChromeKind(parent.kind)) return 0;
   let created = 0;
   for (const lens of getProvisionedLenses()) {
     const lensId = `${parent.id}::${lens.suffix}`;

@@ -13,6 +13,8 @@ export interface IElementQueries {
   /** Soft-deleted children only, newest tombstone first. Read by the restore list. */
   getDeletedChildren(parentId: string): Promise<Element[]>;
   getChildrenByKind(parentId: string, kind: Kind): Promise<Element[]>;
+  /** Backlinks: every live `internal-link` pointing at `targetId`. */
+  getLinksTo(targetId: string): Promise<Element[]>;
   getElementHistory(elementId: string): Promise<ElementHistory[]>;
   nextSiblingOrder(parentId: string | null, kind?: Kind): Promise<number>;
 }

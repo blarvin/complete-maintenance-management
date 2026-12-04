@@ -84,6 +84,13 @@ export const KIND_CAPABILITIES = {
         derivation: { source: { relation: 'children', reach: 'transitive' } },
     },
 
+    // person: Children(open), exactly `node`'s shape. Earns its kind as the
+    // identity anchor (who is acting, whose view), not on a new capability.
+    person: {
+        children: { spec: { mode: 'open', allowedKinds: CONTAINER_CHILD_KINDS } },
+        container: 'physical',
+    },
+
     // job: Children(open). A layered task node — status/priority/owner/due-dates
     // are ordinary Fields, not an OwnValue (so no Children+OwnValue flag). It earns
     // its kind as the trigger the `jobs` lens provisions against (ELEMENT-MODEL §job).
@@ -134,7 +141,7 @@ export const KIND_CAPABILITIES = {
     // to another Element (the value is the target id). What the link *means* —
     // "Linked Doc", "O&M Manual", "Parent Assembly" — is a Definition label.
     'internal-link': {
-        edges: { target: { scope: 'internal', pin: 'live', allowedKinds: ['node', 'org', 'job'] } },
+        edges: { target: { scope: 'internal', pin: 'live', allowedKinds: ['node', 'org', 'job', 'person'] } },
         reads: { resolver: true },
     },
 
@@ -162,6 +169,22 @@ export const KIND_CAPABILITIES = {
     // leak into `isLensSurfaced`) and NOT `provision` (nothing reconciles per node).
     definitions: { reads: { resolver: true } },
     kinds: { reads: { resolver: true } },
+
+    // ── My Maintenance App chrome kinds (People slice, 2026-11-30) ──
+
+    // app: the pinned root — Children(template) over its seeded sections. `org` is
+    // admitted because Organisation is an ordinary `org` Element seeded beneath it.
+    app: {
+        children: { spec: { mode: 'template', allowedKinds: ['app-section', 'account', 'org'] } },
+    },
+    // app-section: a plain chrome section (App Settings). Children(template) with an
+    // empty roster: it is a container whose contents (the `config` tree) are not
+    // seeded yet, and nothing is ever user-created in it.
+    'app-section': {
+        children: { spec: { mode: 'template', allowedKinds: [] } },
+    },
+    // account: renders the current person (resolves another Element, stores nothing).
+    account: { reads: { resolver: true } },
 
     // Config-only sub-field kinds also bear an own value (inside config subtrees).
     // Scalar for now (behavior-preserving); reassign compound/string-list by

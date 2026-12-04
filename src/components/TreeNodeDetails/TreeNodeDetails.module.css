@@ -213,3 +213,55 @@
     outline: 2px solid var(--destructive);
     outline-offset: var(--focus-offset);
 }
+
+/* Linked from — backlinks grouped by link label: "Role ← Dana, Alex". Owners
+   are buttons that reveal the node holding the link. */
+.backlinks {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-3);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.backlinkRow {
+    display: grid;
+    grid-template-columns: max-content max-content 1fr;
+    column-gap: var(--space-4);
+    align-items: baseline;
+    font-size: var(--text-base);
+}
+
+.backlinkLabel {
+    color: var(--text-muted);
+}
+
+.backlinkArrow {
+    color: var(--text-muted);
+}
+
+.backlinkOwners {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2) var(--space-6);
+}
+
+.backlinkOwner {
+    padding: 0;
+    border: none;
+    background: none;
+    color: var(--accent);
+    font: inherit;
+    text-align: left;
+    cursor: pointer;
+}
+
+.backlinkOwner:hover {
+    text-decoration: underline;
+}
+
+.backlinkOwner:focus-visible {
+    outline: var(--focus-ring);
+    outline-offset: var(--focus-offset);
+}

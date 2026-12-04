@@ -28,6 +28,7 @@ export const KIND_MINT_VIA = {
     'number-kv': 'add-surface',
     'single-image': 'add-surface',
     org: 'node-create',
+    person: 'node-create',
     job: 'node-create',
     // Framework-provisioned lenses — materialized per node, never user-picked.
     jobs: 'provision',
@@ -39,6 +40,10 @@ export const KIND_MINT_VIA = {
     library: 'provision',
     definitions: 'provision',
     kinds: 'provision',
+    // My Maintenance App chrome kinds — seeded once, never user-picked.
+    app: 'provision',
+    'app-section': 'provision',
+    account: 'provision',
     // Config-only sub-field kinds — real kinds, but only inside a config subtree.
     flag: 'config-only',
     compound: 'config-only',

@@ -28,6 +28,11 @@ export function packDefinitions(): readonly PackDefinitionRow[] {
     return activePack.definitions;
 }
 
+/** The classifier Definition id (`Type Of`), or null when the pack binds none. */
+export function classifierDefinition(): string | null {
+    return activePack.classifier ?? null;
+}
+
 /** Definition ids a new node is born with; empty when the pack binds none. */
 export function constructionDefaults(): readonly string[] {
     return activePack.constructionDefaults ?? [];

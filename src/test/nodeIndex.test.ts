@@ -5,11 +5,23 @@ import {
     getAncestorPath,
     upsertNodeSummary,
     removeNodeSummary,
+    nodeAddress,
 } from '../data/nodeIndex';
 
 describe('nodeIndex', () => {
     beforeEach(() => {
         clearNodeIndex();
+    });
+
+    it('gives a node its short address, and null for an id it cannot name (#60)', () => {
+        initializeNodeIndex([
+            { id: 'org', parentId: null, name: 'Organisation' },
+            { id: 'roles', parentId: 'org', name: 'Roles' },
+            { id: 'sup', parentId: 'roles', name: 'Supervisor' },
+        ]);
+        expect(nodeAddress('sup')).toBe('Roles / Supervisor');
+        expect(nodeAddress('org')).toBe('Organisation');
+        expect(nodeAddress('gone')).toBeNull();
     });
 
     it('computes ancestor paths from seeded data', () => {

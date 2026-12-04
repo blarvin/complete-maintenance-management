@@ -40,6 +40,7 @@ function mockQueries(els: Element[]): IElementQueries {
     getChildren: async (pid) => els.filter((e) => e.parentId === pid),
     getDeletedChildren: async () => [],
     getChildrenByKind: async (pid, kind) => els.filter((e) => e.parentId === pid && e.kind === kind),
+    getLinksTo: async () => [],
     getElementHistory: async () => [],
     nextSiblingOrder: async () => 0,
   };

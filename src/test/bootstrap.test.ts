@@ -12,7 +12,7 @@ import type { BootstrapPopulation, BootstrapRow } from '../data/services/bootstr
 import type { UserId } from '../data/models';
 import { AUTHOR_ID_APP_DEVELOPER } from '../constants';
 import { configChildId } from '../kinds/configElements';
-import { DEFINITION_IDS, LIBRARY_CHROME_IDS } from '../data/definitionIds';
+import { APP_CHROME_IDS, DEFINITION_IDS, LIBRARY_CHROME_IDS } from '../data/definitionIds';
 import { isDefinitionRow } from '../data/libraryChrome';
 import { packDefinitions } from '../data/packs/activePack';
 
@@ -226,16 +226,36 @@ describe('bootstrap — the Library populations (config-as-Elements)', () => {
     expect(await db.syncQueue.count()).toBe(0);
   });
 
-  it('listRootElements pins the Library root first; lenses and Definitions stay out', async () => {
+  it('listRootElements pins My Maintenance App, then the Library, first; lenses and Definitions stay out', async () => {
     await runBootstrap();
     const adapter = new IDBAdapter();
     await adapter.createElement({ id: 'n1', kind: 'node', parentId: null, name: 'Asset' });
 
     const roots = (await adapter.listRootElements()).data;
-    expect(roots[0].id).toBe(LIBRARY_CHROME_IDS.root);
+    expect(roots.map((r) => r.id).slice(0, 2)).toEqual([APP_CHROME_IDS.root, LIBRARY_CHROME_IDS.root]);
     expect(roots.map((r) => r.id)).toContain('n1');
     expect(roots.map((r) => r.id)).not.toContain(LIBRARY_CHROME_IDS.definitions);
     expect(roots.map((r) => r.id)).not.toContain(DEFINITION_IDS.description);
+  });
+
+  it('seeds the My Maintenance App chrome and its Organisation root as business rows, unsynced', async () => {
+    await runBootstrap();
+    const rows = await db.elements.where('id').anyOf(Object.values(APP_CHROME_IDS)).toArray();
+    const byId = new Map(rows.map((r) => [r.id, r]));
+    expect(byId.get(APP_CHROME_IDS.root)).toMatchObject({ kind: 'app', parentId: null, siblingOrder: -2, treeType: 'business' });
+    expect(byId.get(APP_CHROME_IDS.settings)).toMatchObject({ kind: 'app-section', parentId: APP_CHROME_IDS.root });
+    expect(byId.get(APP_CHROME_IDS.account)).toMatchObject({ kind: 'account', parentId: APP_CHROME_IDS.root });
+    expect(byId.get(APP_CHROME_IDS.org)).toMatchObject({ kind: 'org', name: 'Organisation', parentId: APP_CHROME_IDS.root });
+    expect(await db.syncQueue.count()).toBe(0);
+  });
+
+  it('never overwrites the Organisation root once the organisation has edited it', async () => {
+    await runBootstrap();
+    await db.elements.update(APP_CHROME_IDS.org, { name: 'Acme Ltd' });
+    // Force every population to re-run, as a revision bump would.
+    await db.syncMetadata.clear();
+    await runBootstrap();
+    expect((await db.elements.get(APP_CHROME_IDS.org))?.name).toBe('Acme Ltd');
   });
 
   it('seeds the logbook policy Definition (the first re-root Definition) with its config subtree', async () => {

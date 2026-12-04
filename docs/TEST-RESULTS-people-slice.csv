@@ -1,0 +1,102 @@
+Charter,#,Result,Notes
+ALL,Data,Pass,"Ran against a local dev build (npm run dev) synced to the Firestore emulator (?emulator=true); deploy preview blocked by this sandbox. Roster minted with __mintDemoTree() + __mintDemoPeople(). The minted roster differs from this row: Dana holds Supervisor + App Admin (not Maintenance Manager), Technician's Approver is Supervisor, and there are also Morgan Reyes, Priya Nair, Jo Tanaka. Playwright Chromium, 390×844, fresh emulator + IndexedDB per charter."
+C1,1,Pass,"dot rgb(153, 153, 153)"
+C1,2,Pass,
+C1,3,Pass,"Panel lists 6 people A–Z (Alex Moreau, Dana Okafor, Jo Tanaka, Morgan Reyes, Priya Nair, Sam Lindqvist), sits above the badge, backdrop present. How dim it looks: needs human."
+C1,4,Pass,"No reload; dot rgb(0, 102, 204) (was grey rgb(153,153,153))"
+C1,5,Pass,
+C1,6,Pass,"Updated 12/1/2026, 12:49 PM by Local user"
+C1,7,Pass,"Re-run 2026-12-03 after #57: details read ""Updated … by Local user"" before; after switching to Sam and renaming, reopened details read ""Updated 12/3/2026, 3:46 PM by Sam Lindqvist"", v1 — no reload. (First run 2026-12-01: Fail, stale ""by Local user"" until a reload.) [screenshot docs/test-results-people-slice/C1-7.png]"
+C1,8,Pass,"Tags 12/1/2026, 12:49 PM Sam Lindqvist"
+C1,9,Pass,
+C1,10,Pass,"badge ""Sam L.""; Pump details ""Updated 12/1/2026, 12:49 PM by Sam L.""; deleted list ""Tags 12/1/2026, 12:49 PM Sam L."""
+C1,11,Pass,"Re-run 2026-12-03: the line is in Add Field → Kind → Text, under the Definition: ""Coined 12/3/2026, 3:45 PM by Dana Okafor"" [docs/test-results-people-slice/C1-11-addfield.png]. The plan points at the wrong place: the Field Library card shows only the name and id, and its ⋮ does nothing there (DefinitionsIndex passes NodeHeader no details toggle) [docs/test-results-people-slice/C1-11.png]. Filed as ISSUES #63."
+C1,12,Pass,"badge ""Local user""; list: Alex Moreau, Dana Okafor, Jo Tanaka, Morgan Reyes, Priya Nair"
+C1,13,Pass,newest entry: Local user
+C1,14,Pass,"In plan order, step 13's edit replaces the snackbar (""EMULATOR Field updated UNDO""), so the delete's Undo is gone. Re-ran 12 then Undo immediately: (with Priya, since Sam's Undo was spent) badge went ""Local user"" → after Undo ""Priya Nair""; list has Priya: true."
+C2,1,Pass,"placeholder ""Search to change…"", input focused (on-screen keyboard opening: needs human on phone)"
+C2,2,Pass,1 result(s): Technician | Organisation / Roles
+C2,3,Pass,
+C2,4,Pass,"jobs/logbook/library/my maintenance/field library: no lens, Library or chrome results"
+C2,5,Pass,"value ""Roles / Supervisor"", history unchanged (1)"
+C2,6,Pass,
+C2,7,Pass,"value ""Roles / Supervisor""; history 1→2 entries — a history entry WAS added for the unchanged target (as the plan anticipates)"
+C2,8,Pass,"value ""Roles / Maintenance Manager"", → present (color rgb(0, 102, 204)), 'Field updated' snackbar"
+C2,9,Pass,"Newest entry by Dana Okafor; previous value IS listed, but as a raw id ""→ demo_role_supervisor"", not ""Roles / Supervisor"" — worth a look."
+C2,10,Pass,Moved to Organisation / Roles; Maintenance Manager card visible and focused (flash animation itself: needs human).
+C2,11,Pass,
+C2,12,Pass,"pasted demo_role_technician → top result Technician; value ""Roles / Technician"" (id typed in, not copied via the ⧉ button) NOTE: the first double-tap right after step 11 did not open the editor; a second one ~1.5s later did (seen twice)."
+C2,13,Pass,"draft search results: Supervisor | Organisation / Roles. draft value after pick: ""Roles / Supervisor"". After Create, Role fields: Roles / Technician ; Roles / App Admin ; Roles / Supervisor"
+C2,14,Pass,Dana: Roles / Tech Lead ; Roles / App Admin ; Roles / Supervisor; Sam: Roles / Tech Lead
+C3,1,Pass,"A: Dana Okafor, B: Alex Moreau, both unchanged after reloading both"
+C3,2,Pass,
+C3,3,Pass,"after reload on B (with __sync() on both sides to skip waiting): Alex Moreau, Dana Okafor, Jo Tanaka, Morgan Reyes, Priya Nair, Riley Test, Sam Lindqvist"
+C3,4,Pass,
+C3,5,Pass,"A shows ""edited on B"", newest entry ""Alex Moreau"""
+C3,6,Pass,Riley: Role → Roles / Supervisor (added via Add Field → Role)
+C3,7,Pass,"Approver ← Technician, Authorised person | Role ← Dana Okafor, Alex Moreau, Riley Test"
+C3,8,Pass,B under Mechanical crew: no child cards expanded
+C3,9,Pass,"B shows ""offline by Dana"" by Dana Okafor (offline simulated with Playwright setOffline; real airplane mode: needs human)"
+C3,10,Pass,"A badge ""Local user""; list: Alex Moreau, Dana Okafor, Jo Tanaka, Morgan Reyes, Priya Nair, Sam Lindqvist"
+C4,1,Pass,
+C4,2,Pass,"Here: Staff / Kinds: Node, Organization, Person (native picker look on phone: needs human)"
+C4,3,Pass,
+C4,4,Pass,
+C4,5,Pass,fields: Type Of: Description: Tags: Type Of = Staff
+C4,6,Pass,
+C4,7,Pass,
+C4,8,Pass,Type Of = Role; not in ACT AS list (7 people)
+C4,9,Pass,"Here: Committee, Department / Kinds: Node, Organization, Person"
+C4,10,Pass,"Here: Committee, Department / Kinds: Node, Organization, Person"
+C4,11,Pass,
+C4,12,Pass,"ROOT button reads ""Create New Asset""; top-level Type Of: Workshop & Utilities=(none), Production Line=(none), Farm Machinery=(none)"
+C4,13,Pass,"Air Compressor (no typed children): ""+ Add Sub-Asset"""
+C4,14,Pass,"nothing on screen, nothing in IndexedDB after reload"
+C5,1,Pass,bands in order: Linked from → Node Tools (rendered uppercase via CSS)
+C5,2,Pass,"Approver ← Technician, Authorised person | Role ← Dana Okafor, Alex Moreau — buttons in link blue (colour: needs human). Note: Role holders are listed in tree order, not A–Z (the plan only asks labels A–Z)."
+C5,3,Pass,"moved to Mechanical crew, Dana card visible (flash: needs human)"
+C5,4,Pass,
+C5,5,Pass,"Supervisor: Approver ← Technician, Authorised person | Role ← Dana Okafor ; Technician: Role ← Sam Lindqvist, Priya Nair, Jo Tanaka, Alex Moreau"
+C5,6,Pass,"Approver ← Technician, Authorised person"
+C5,7,Pass,"open band updated live: Approver←TechnicianAuthorised person | Role←Dana Okafor; reopened: Approver ← Technician, Authorised person | Role ← Dana Okafor"
+C5,8,Pass,"Approver ← Technician, Authorised person | Role ← Dana O."
+C5,9,Pass,"Approver ← Technician, Authorised person | Linked Doc ← Pump | Role ← Dana O."
+C5,10,Pass,"Morgan: open→closed, still closed after reload; Jo: open (own state)"
+C6,1,Pass,"{""cards"":[""Air Compressor"",""Backup Generator""],""f"":1}"
+C6,2,Pass,"Sam sees: {""cards"":[],""f"":0}"
+C6,3,Pass,Sam expanded the Workshop & Utilities card
+C6,4,Pass,"{""cards"":[""Air Compressor"",""Backup Generator""],""f"":1}"
+C6,5,Pass,"{""cards"":[""Air Compressor"",""Backup Generator""],""f"":1} (reload landed on ROOT, not the branch — had to navigate back)"
+C6,6,Pass,"no Local user entry (Alex Moreau, Dana Okafor, Jo Tanaka, Morgan Reyes, Priya Nair, Sam Lindqvist). Whether you want a way back: your call."
+C6,7,Pass,"editor open with MIDEDIT before tapping badge: yes; after picking Sam and back to Dana, ""Filter Part Number"" still ""AF-2251"", history unchanged (2 entries). The edit was discarded."
+C7,1,Pass,"My Maintenance App, Field Library, Workshop & Utilities, Production Line, Farm Machinery"
+C7,2,Pass,"children: App Settings, Account, Organisation; no create row"
+C7,3,Pass,
+C7,4,Pass,"My Maintenance App: open, id app_root, NodeTools 0, Delete 0 ; App Settings: open, id app_settings, NodeTools 0, Delete 0 ; Account: open, id app_account, NodeTools 0, Delete 0 (opened via double-click on ⋮)"
+C7,5,Pass,
+C7,6,Pass,"""Signed in as | Nobody yet — edits are recorded as Local user"" (no colon — plan text has one); only enabled button: Switch person"
+C7,7,Pass,
+C7,8,Pass,
+C7,9,Pass,"""Not set up""; Sign out disabled (opacity/colour 1 rgb(153, 153, 153); looks greyed: needs human)"
+C7,10,Pass,"children after reload: App Settings, Account, Acme Industrial"
+C7,11,Pass,"card text ""Acme Industrial 14 descendants ⋮ ◂""; Node Tools band with Delete present"
+C7,12,Pass,"Re-run 2026-12-03 after #58: acting as Dana, deleted Organisation → badge ""Local user"" at once; after reload still ""Local user"", ACT AS reads ""No people yet…"", My Maintenance App children: App Settings, Account. Organisation not coming back is the known gap. (First run 2026-12-01: Fail, all six people still actable and badge still ""Dana Okafor"".) [screenshot docs/test-results-people-slice/C7-12.png]"
+C8,1,Needs human,"Local build has no Netlify toolbar. Badge box x=287 y=811 w=95 h=25 in a 390×844 viewport, i.e. 8px off the bottom, 8px off the right. Clearance over the toolbar must be checked on the preview."
+C8,2,Pass,"20 people: panel fits on screen above the badge (top 290px, height 506px) and the list scrolls. Readability: needs human."
+C8,3,Pass,"tapped the dim area over the first card: panel closed, card underneath not activated"
+C8,4,Needs human,Installed-PWA check: gesture-bar clearance and the Netlify lift on the installed preview can only be judged on a phone.
+C8,5,Pass,844×390: badge and panel both inside the viewport (panel 234px tall). Feel on a real rotated phone: needs human. Screenshot docs/test-results-people-slice/C8-5.png
+C8,6,Needs human,"Phone text-size setting can’t be emulated faithfully here. Related: #8 shows the badge clips long text without an ellipsis, so large text will likely clip the same way."
+C8,7,Pass,snackbar overlaps the badge while shown; badge opens the panel after it clears
+C8,8,Pass,"Re-run 2026-12-03 after #61: 45-char name — badge 234px wide, right edge 382px in a 390px viewport, name clipped with ""…"" (""Alexandria Montgomery-Featherst…""); full name unclipped in the ACT AS panel. (First run 2026-12-01: Fail, cut mid-letter with no ellipsis.) [screenshots docs/test-results-people-slice/C8-8-badge.png, docs/test-results-people-slice/C8-8.png]"
+C8,9,Pass,"Tab reaches badge; focus style ""solid 2px rgb(0, 102, 204) / rgba(0, 0, 0, 0.15) 0px 2px 8px 0px""; Enter opens, Escape closes. Ring visibility: needs human (see docs/test-results-people-slice/C8-9-focus.png)."
+C9,1,Pass,"default ""Create New Asset""; fields Type Of, Description, Tags"
+C9,2,Pass,
+C9,3,Pass,"Weight added last (Type Of, Description, Tags, Weight), value ""Empty"" NOTE: the first tap on + Add Field within ~0.5s of committing an edit did nothing; a second tap ~1s later opened it (same swallowed-first-tap seen in C2 #12)."
+C9,4,Pass,
+C9,5,Pass,
+C9,6,Pass,
+C9,7,Pass,"no web-link Definition in the pack, so coined ""Datasheet"" (External Link); value saved; ↗ has href and target=_blank (did not follow it — no outbound network)"
+C9,8,Pass,kept locally and found on the emulator after reconnect; queue pending/failed: 0
+C9,9,Pass,
+C9,10,Pass,"gone, also after reload"

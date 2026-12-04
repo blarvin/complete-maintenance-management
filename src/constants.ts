@@ -5,13 +5,14 @@
 import type { AddFieldSurfaceId } from "./components/FieldList/addFieldSurfaces";
 
 /**
- * Current user ID. Phase 1 uses a constant; future phases will pull from auth.
+ * The author id written while no person is chosen (`getCurrentUserId()`'s
+ * fallback, `src/context/userContext.ts`). Shown as "Local user".
  */
 export const USER_ID = "localUser" as const;
 
 /**
  * Reserved author id for dev-seeded Definitions. End-user content always
- * uses `getCurrentUserId()` (currently `USER_ID`).
+ * uses `getCurrentUserId()` (the current person).
  */
 export const AUTHOR_ID_APP_DEVELOPER = "appDeveloper" as const;
 

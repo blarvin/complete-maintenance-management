@@ -6,7 +6,7 @@
  */
 
 import type { AppState, RevealTarget, UnderConstructionData } from './appState.types';
-import { saveUIPrefs } from './uiPrefs';
+import { loadUIPrefs, saveUIPrefs } from './uiPrefs';
 import { guards } from './guards';
 
 function persistUIPrefs(state: AppState): void {
@@ -30,6 +30,23 @@ function persistUIPrefs(state: AppState): void {
  *   * → ROOT | BRANCH(owner)  [revealElement]
  */
 export const transitions = {
+    /**
+     * Load the current person's arrangement (People slice). Runs whenever the
+     * acting person changes — a switch, or the roster arriving at boot and
+     * confirming the remembered person. Any in-place edit is dropped: it belonged
+     * to whoever was acting.
+     */
+    loadPersonView: (state: AppState): void => {
+        const prefs = loadUIPrefs();
+        state.ui = {
+            expandedCards: prefs.expandedCards,
+            expandedFieldDetails: prefs.expandedFieldDetails,
+            expandedNodeDetails: prefs.expandedNodeDetails,
+            toggledBands: prefs.toggledBands,
+        };
+        state.editingElementId = null;
+    },
+
     /**
      * Navigate into a node (ROOT→BRANCH or BRANCH→BRANCH)
      */

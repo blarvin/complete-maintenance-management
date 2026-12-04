@@ -106,8 +106,8 @@ set of **alternative names** an organisation can choose (see §9, Vocabulary).
 | **Log** | Time-stamped notes about a thing and everything under it — the running diary. | Logbook | Daybook, Diary, Shift log, Notes |
 | **Link** | A pointer from one thing (or fact) to another, anywhere — "spare is stored *here*", "fed from *that* breaker". | Link | Reference, Related |
 | **Person** | Someone who uses the product, with their own preferences and their own view. | Person | User, Member, Staff |
-| **Team** | A group of people who share defaults and see the record the same way. | Team | Crew, Department, Shift, Site team |
-| **View** | A person's or team's arrangement of the record: order, grouping, what's hidden, what's pinned. | View | Layout, Perspective |
+| **Role** | Something a person is or does in the organisation: technician, approver, authorised person, app admin. Created by the organisation, wherever it belongs (the organisation, a job, a project); a person can hold several. Roles share defaults and permissions. | Role | Position, Duty, Responsibility |
+| **View** | A person's or role's arrangement of the record: order, grouping, what's hidden, what's pinned. | View | Layout, Perspective |
 | **Pack** | A ready-made starting point for a sector: fact types, the facts every new thing starts with, and the vocabulary. | Starter pack | Template set, Sector pack |
 
 **What users never see:** that all of these are, underneath, the same kind of
@@ -227,7 +227,7 @@ job needs, and neither has disturbed the other.
 A supervisor or librarian sets what everyone starts with: which facts every new
 machine is born with, the shared order and grouping of facts, the words the
 organisation uses, the fact types that are "official". Defaults flow down —
-product → organisation → team → person — and at every level a person can see
+product → organisation → role → person — and at every level a person can see
 *where a setting came from* and, if they're allowed, change it there.
 
 *Success:* a new team member's screen looks right on day one, and every
@@ -274,11 +274,12 @@ is direction, not commitment.
 
 The coherent next step: the product stops being single-user.
 
-- **People and teams.** Every change is attributed to a real person. People
-  belong to teams.
+- **People and roles.** Every change is attributed to a real person. People
+  hold roles, which the organisation creates for itself. Teams are simply
+  groups in the organisation's own tree.
 - **Personal views.** Reorder, group, hide, and pin — personally, without
   changing the shared record (see §10.1 for the ordering rule).
-- **Settings that flow down.** Product → organisation → team → person defaults,
+- **Settings that flow down.** Product → organisation → role → person defaults,
   with "where did this come from?" on every inherited setting.
 - **Vocabulary as a setting** (§9).
 - **Search.** Find any thing or fact by name; search the Library before coining
@@ -345,7 +346,7 @@ Requirements:
   the order for everyone"), available to whoever the organisation allows.
 - A person can always **reset to the house order**.
 - New things appear in a predictable place in every view (by default: last).
-- A team can share an arrangement among its members without imposing it on
+- A role can share an arrangement among its holders without imposing it on
   everyone.
 
 ### 10.2 Grouping, hiding, pinning

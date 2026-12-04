@@ -8,6 +8,7 @@ import { TreeNode } from '../TreeNode/TreeNode';
 import { CreateNodeButton } from '../CreateNodeButton/CreateNodeButton';
 import { useAppState, useAppTransitions, selectors } from '../../state/appState';
 import { useNodeCreation } from '../../hooks/useNodeCreation';
+import { useChildTypes } from '../../hooks/useChildTypes';
 import { useElementChildren } from '../../hooks/useElementChildren';
 import { initializeStorage } from '../../data/storage/initStorage';
 import { isLensSurfaced } from '../../kinds/childrenPolicy';
@@ -21,6 +22,8 @@ export const RootView = () => {
     const { children: nodes, isLoading } = useElementChildren(() => null, 'nodes');
 
     const { ucNode, start, cancel, complete } = useNodeCreation(() => null);
+    // What the roots already are, offered as "Create New Pump" beside the kinds.
+    const rootTypes = useChildTypes(() => null);
 
     /**
      * Whether there is a command bus yet for a Create to reach.
@@ -85,6 +88,7 @@ export const RootView = () => {
                 <CreateNodeButton
                     variant="root"
                     availableKinds={RE_ROOT_CREATE_KINDS.filter((k) => !isLensSurfaced(k))}
+                    types={rootTypes()}
                     onClick={start}
                     disabled={!storageReady()}
                 />

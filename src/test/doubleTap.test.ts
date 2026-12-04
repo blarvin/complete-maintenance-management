@@ -157,6 +157,16 @@ describe('Double-Tap Detection Algorithm', () => {
             expect(isThird).toBe(true);
         });
 
+        it('a completed double consumes both taps: a quick third tap starts a new pair (#59)', () => {
+            const [, s1] = detectDoubleTap(initialState, 100, 100, 1000);
+            const [isSecond, s2] = detectDoubleTap(s1, 100, 100, 1100);
+            expect(isSecond).toBe(true);
+            const [isThird, s3] = detectDoubleTap(s2, 100, 100, 1200);
+            expect(isThird).toBe(false);
+            const [isFourth] = detectDoubleTap(s3, 100, 100, 1300);
+            expect(isFourth).toBe(true);
+        });
+
         it('updates state even when detection fails', () => {
             const t1 = 1000;
             const t2 = t1 + 500; // Too slow

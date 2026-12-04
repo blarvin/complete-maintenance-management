@@ -9,6 +9,7 @@ import { CreateNodeButton } from '../CreateNodeButton/CreateNodeButton';
 import { LensCreate } from '../LensCreate/LensCreate';
 import { useAppState, useAppTransitions } from '../../state/appState';
 import { useNodeCreation } from '../../hooks/useNodeCreation';
+import { useChildTypes } from '../../hooks/useChildTypes';
 import { useElementChildren, useElementById } from '../../hooks/useElementChildren';
 import { useLensGather } from '../../hooks/useLensGather';
 import { useLensPolicy } from '../../hooks/useLensPolicy';
@@ -16,6 +17,9 @@ import { isReRoot } from '../../kinds/placement';
 import { libraryIndexView } from '../../data/libraryChrome';
 import { DefinitionsIndex } from '../LibraryViews/DefinitionsIndex';
 import { KindsIndex } from '../LibraryViews/KindsIndex';
+import { appChromeView } from '../../data/appChrome';
+import { AccountView } from '../AppViews/AccountView';
+import { SettingsView } from '../AppViews/SettingsView';
 import { isLensSurfaced } from '../../kinds/childrenPolicy';
 import { reRootCreateKindsFor } from '../../kinds/registry';
 import { derivationOf, nodeRenderMode } from '../../kinds/renderMode';
@@ -74,6 +78,8 @@ export const BranchView = (props: BranchViewProps) => {
     }));
 
     const { ucNode, start, cancel, complete } = useNodeCreation(() => props.parentId);
+    // What this place's children already are — "+ Add Team" beside the kinds.
+    const childTypes = useChildTypes(() => props.parentId);
 
     // Library index lenses route to their gather views (plain kind check — the
     // gathers aren't expressible as a DerivationSpec). The `library` root itself
@@ -82,6 +88,13 @@ export const BranchView = (props: BranchViewProps) => {
     const indexView = () => {
         const el = parentEl();
         return el ? libraryIndexView(el.kind) : null;
+    };
+
+    // My Maintenance App chrome bodies route the same way: Account draws the
+    // acting person, App Settings its placeholder. Neither has stored children.
+    const appView = () => {
+        const el = parentEl();
+        return el ? appChromeView(el.kind) : null;
     };
 
     return (
@@ -107,6 +120,9 @@ export const BranchView = (props: BranchViewProps) => {
 
                 {/* Children container with indent */}
                 <div class="branch-children">
+                    <Show when={!appView()} fallback={
+                        appView() === 'account' ? <AccountView /> : <SettingsView />
+                    }>
                     <Show when={!indexView()} fallback={
                         indexView() === 'definitions' ? <DefinitionsIndex /> : <KindsIndex />
                     }>
@@ -155,6 +171,7 @@ export const BranchView = (props: BranchViewProps) => {
                                 <CreateNodeButton
                                     variant="child"
                                     availableKinds={reRootCreateKindsFor(parentNode()!.kind).filter((k) => !isLensSurfaced(k))}
+                                    types={childTypes()}
                                     onClick={start}
                                 />
                             </>
@@ -180,6 +197,7 @@ export const BranchView = (props: BranchViewProps) => {
                             targetKind={lensTargetKind()!}
                             entryLabel={lensPolicy().entryLabel || undefined}
                         />
+                    </Show>
                     </Show>
                     </Show>
                 </div>

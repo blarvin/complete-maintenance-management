@@ -32,6 +32,11 @@ export type PackDefinitionRow = {
  */
 export type FieldDefinitionPack = {
     definitions: PackDefinitionRow[];
+    /**
+     * The classifier: the Definition whose value says what a thing *is* (`Type
+     * Of`). The app reads it to offer "Add Team"-style creation. Default: none.
+     */
+    classifier?: string;
     /** Definition ids every new node is born with. Default: none. */
     constructionDefaults?: string[];
     /** Lens kind → the policy Definition id stamped onto the lens at mint. */

@@ -34,11 +34,13 @@ export function detectDoubleTap(
     const withinSlop = dx <= slopPx && dy <= slopPx;
     const isDouble = withinTime && withinSlop;
 
-    const newState: TapState = {
-        lastDownAt: now,
-        lastDownX: x,
-        lastDownY: y,
-    };
+    // A completed double consumes both taps: a third tap must start a new pair,
+    // not pair with the second. Otherwise a double-tap made within the threshold
+    // of the one that opened an editor opens it on its first tap and cancels it
+    // on its second (ISSUES #59).
+    const newState: TapState = isDouble
+        ? { lastDownAt: 0, lastDownX: 0, lastDownY: 0 }
+        : { lastDownAt: now, lastDownX: x, lastDownY: y };
 
     return [isDouble, newState];
 }
