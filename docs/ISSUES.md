@@ -30,6 +30,18 @@ number present, and stops being that the moment the top item is resolved. So
 
 63.) **A Field Library Definition card's ⋮ does nothing** — the card shows the ⋮, but `DefinitionsIndex.tsx` passes `NodeHeader` no `onDetailsToggle`, so neither a double-tap nor Enter opens anything. A Definition's provenance ("Coined … by") is only reachable in Add Field → Kind → its kind's list. Either give the card a details panel (where "Coined … by" would naturally live) or drop the ⋮. People-slice re-run, C1 #11 (Playwright, 2026-12-03).
 
+64.) **Common field labels ellipsize at body size** — the label column stayed 120px (`--label-width`) when body text went 11→16px, so it holds ~14 characters: *Operating Pre…*, *Filter Part Nu…*, *Service Interv…*, *Last Service …* in the demo tree. Chosen over a narrower value column; the full name is still the row's `title`. If it grates on the phone: widen the column, or stack label over value below some width. Readability pass, 2026-12-06.
+
+65.) **Field values keep a text-height tap area (22px, not 44)** — the value carries `touch-action: none` (the Android double-tap fix), so a hit area grown to the row's height would also stop the page scrolling from most of the card. 22px tall at 44px row pitch passes WCAG 2.5.8 (AA) by spacing. A taller target needs a gesture approach that doesn't disable panning. Readability pass, 2026-12-06.
+
+66.) **Node ⋮ and chevron are 44×30 each** — kept stacked by decision, in a 60px header, so each gets half the height. Passes WCAG 2.5.8 (24px), not 44. Readability pass, 2026-12-06.
+
+67.) **The under-construction node name input renders regular weight at body size, not as a title** — `input.nodeTitle`'s `font: inherit` (TreeNode.module.css) outranks `.nodeTitle`'s weight and size, so the name being typed doesn't look like the title it becomes. Seen in the readability pass screenshots, 2026-12-06.
+
+68.) **A deep breadcrumb trail is tall** — each crumb line is a 44px tap target, so the 7-deep stress chain's trail is ~180px at the top of node details (crumbs ellipsize at 10em, two per line at 411px). Fine for now; a collapsed middle (`A / … / F / G`) would cap it. Stress fixture, readability pass, 2026-12-06.
+
+69.) **The EMULATOR badge and the person badge sit over content** — both are `position: fixed` bottom-right and cover the last row's value and the create row at phone height; the snackbar does the same while it shows. Seen in every readability-pass screenshot at 411×923, 2026-12-06.
+
 ## Features
 
 10.) **Copy-As-Template** — node-details affordance cloning skeleton-only (no history/readings/memberships), org-scoped, persisted on demonstrated reuse.
@@ -92,3 +104,9 @@ The registry/manifest model is decided (SPECIFICATION.md → Data Model; per-kin
 38.) **Config nesting depth, at phone width** — a `number-kv` goes band → group → compound → member, each indent one `--chevron-col-width`, inside a Data Card already indented under a node. Re-checked 2026-08-15 after the rework, at a 638px card (≈ `--container-max`): it reads comfortably, and the retired picker's `border-left` plus its `space-4 + space-2` indent are gone, so a level came off. **Actual phone width is still unverified** — Chrome would not shrink below ~674px inner width, so this stayed a hand-test on a real device. Cheapest fixes if it ever bites: drop the indent for the innermost level, or let a group row's children align with the group label rather than past it.
 
 56.) **Restoring a deleted Field reinstates its stale** `siblingOrder`**, so it can land out of order or tie with a newer Field** — `nextSiblingOrder` (`IDBAdapter.ts`) deliberately counts only live siblings, so a soft delete releases the slot and the next Field added takes the same number; `restoreElement` then only clears `deletedAt`, leaving the old `siblingOrder` in place. The restored Field ties with whatever took its slot, and its position against later additions is whatever the stale number says. Restore should either re-mint at the end (`nextSiblingOrder`) or renumber the run. Filed in the 2026-08-24 Issues pruning; cause read from the code 2026-11-30.
+
+70.) **Dead `.historyChevron` rules** — `DataFieldDetails.module.css` still styles a history chevron (triangle, mobile pinning) that no component renders; history entries draw inline now. Found when a hit area added to it in the readability pass had nothing to attach to, 2026-12-06.
+
+71.) **Disclosure triangle math still copied in four modules** — `DataField`, `NavigableRow`, `LensCreate` and `DataFieldDetails` restate the border-trick widths instead of reading `--chevron-glyph-right` / `--chevron-glyph-down`, so a per-user glyph override would miss them. Read in the readability pass, 2026-12-06.
+
+72.) **Two Cypress specs flake on a full run** — `core-loop` (the ⋮ detaches mid-`trigger`) and `create-from-type-of` (the snackbar covers the kind picker at 375×667) failed once each in a full headless run on 2026-12-06 and passed on an immediate re-run alone. The bigger layout pushes the create row under the snackbar more often; whether either flaked before the readability pass is unknown.

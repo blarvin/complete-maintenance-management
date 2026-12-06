@@ -113,6 +113,13 @@ authored state, wipe first. Demo rows **do** enqueue sync, which is correct —
 they are ordinary user-shaped data — so mint in emulator mode unless you actually
 want them in production Firestore.
 
+**`__mintStressTree()`** mints a layout fixture instead: a chain seven levels
+deep with long titles and subtitles, unbroken serials, part codes and a URL as
+field values, and a field label wider than the label column. Use it after any
+sizing or layout change to check wrap, ellipsis and overflow at phone width
+(`cypress/e2e/layout-long-content.cy.ts` pins the same). Idempotent the same way
+(`stress_*` ids).
+
 ## Tests
 
 Four layers, each owning something the others structurally cannot reach:
