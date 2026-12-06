@@ -84,6 +84,8 @@
     color: var(--text-metadata);
     align-self: baseline;
     text-align: right;
+    min-width: 0;
+    overflow-wrap: anywhere;
     /* Caret handling via .no-caret class in JSX */
 }
 

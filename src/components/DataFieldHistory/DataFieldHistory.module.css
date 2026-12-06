@@ -124,7 +124,7 @@
 .historyValue {
     grid-column: value;     /* aligns with outer `value` */
     color: var(--text-secondary);
-    overflow-wrap: break-word;
+    overflow-wrap: anywhere;
     min-width: 0;
 }
 
@@ -139,7 +139,7 @@
     text-align: right;
     color: var(--text-metadata);
     font-size: var(--fs-meta); /* match the live row's .metadata */
-    overflow-wrap: break-word;
+    overflow-wrap: anywhere;
     min-width: 0;
 }
 

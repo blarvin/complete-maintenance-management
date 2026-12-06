@@ -192,10 +192,16 @@
    `.datafieldValue` is also worn by the read-only config renderers, but those
    draw inside a band body (`DetailBands.module.css` → `.sectionBody`) — a plain
    block, not a grid item — where these two properties are simply ignored. */
+/* Values wrap — they are what the user came to read — and `anywhere` breaks
+   unbroken strings (serials, part codes, URLs) inside the cell instead of
+   letting them spill past it, where the card's `overflow: hidden` clipped
+   them. `min-width: 0` lets the item shrink to its track. */
 .datafieldValue {
     grid-column: value / history-chevron;
     grid-row: 1;
     color: var(--text-secondary);
+    min-width: 0;
+    overflow-wrap: anywhere;
 }
 
 /* external-link at rest: the value surface and the open-link target side by side
@@ -354,6 +360,7 @@ textarea.datafieldTextarea {
 
 .linkResult {
     min-height: var(--tap-target-min);
+    overflow-wrap: anywhere;
     display: flex;
     flex-direction: column;
     align-items: flex-start;

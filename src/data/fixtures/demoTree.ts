@@ -33,7 +33,7 @@ import type { DataFieldValue, Kind } from '../models';
 /** One field to mint: the Definition it instantiates and the value it lands with. */
 type DemoField = { definitionId: string; value: DataFieldValue };
 
-type DemoNode = {
+export type DemoNode = {
     id: string;
     name: string;
     subtitle?: string;
@@ -46,7 +46,7 @@ type DemoNode = {
     children?: DemoNode[];
 };
 
-const f = (definitionId: string, value: DataFieldValue): DemoField => ({ definitionId, value });
+export const f = (definitionId: string, value: DataFieldValue): DemoField => ({ definitionId, value });
 
 const DEMO_TREE: DemoNode[] = [
     {
@@ -183,7 +183,7 @@ const DEMO_TREE: DemoNode[] = [
 /** The row whose presence means the tree is already here. */
 const SENTINEL_ID = DEMO_TREE[0].id;
 
-async function mintNode(node: DemoNode, parentId: string | null, siblingOrder?: number): Promise<number> {
+export async function mintNode(node: DemoNode, parentId: string | null, siblingOrder?: number): Promise<number> {
     const bus = getCommandBus();
     await bus.execute({
         type: 'CREATE_ELEMENT',

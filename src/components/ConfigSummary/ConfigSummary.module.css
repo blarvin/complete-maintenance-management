@@ -21,7 +21,9 @@
 }
 
 .value {
+    min-width: 0;
     color: var(--text-metadata);
+    overflow-wrap: anywhere;
 }
 
 /* Provenance, and the ways to the Library: these values belong to the Kind and

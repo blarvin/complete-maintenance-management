@@ -87,6 +87,8 @@
 .name {
     composes: tapTarget from '../../styles/touch.module.css';
     color: var(--text-primary);
+    min-width: 0;
+    overflow-wrap: anywhere;
     cursor: pointer;
     user-select: none;
     -webkit-user-select: none;

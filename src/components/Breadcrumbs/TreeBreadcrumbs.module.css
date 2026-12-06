@@ -16,9 +16,15 @@
     gap: var(--space-1);
 }
 
+/* Navigation, so a long name ellipsizes rather than wraps: the trail stays a
+   trail, and the full name is in the node header once you're there. */
 .label {
     font: inherit;
     color: inherit;
+    max-width: 10em;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
 }
 
 .ancestor {

@@ -46,6 +46,7 @@
 /* Metadata: a compact block rather than a row per fact. Same muted, small
    treatment the placeholder it replaced carried inline. */
 .metaBlock {
+    overflow-wrap: anywhere;
     color: var(--text-muted);
     font-size: var(--fs-meta);
 }
@@ -258,6 +259,7 @@
     color: var(--accent);
     font: inherit;
     text-align: left;
+    overflow-wrap: anywhere;
     cursor: pointer;
 }
 
