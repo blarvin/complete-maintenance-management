@@ -11,7 +11,7 @@
     gap: var(--space-1);
     /* One height for every control, so a checkbox row is exactly as tall as a
        text row. Resolved against each control's own font-size, which is
-       `--text-sm` for all of them. */
+       `--fs-body` for all of them. */
     --entry-height: 1.45em;
 }
 
@@ -24,7 +24,7 @@
     display: flex;
     align-items: center;
     gap: var(--space-2);
-    font-size: var(--text-sm);
+    font-size: var(--fs-body);
     min-height: 1.6em;
 }
 
@@ -55,7 +55,7 @@
     max-width: 24ch;
     height: var(--entry-height);
     font: inherit;
-    font-size: var(--text-sm);
+    font-size: var(--fs-body);
     color: var(--text-primary);
     background: var(--bg-surface);
     border: none;
@@ -151,7 +151,7 @@
 .remove {
     flex: none;
     font-family: inherit;
-    font-size: var(--text-sm);
+    font-size: var(--fs-body);
     line-height: 1;
     color: var(--text-muted);
     background: none;
@@ -166,7 +166,7 @@
 
 .addItem {
     font-family: inherit;
-    font-size: var(--text-sm);
+    font-size: var(--fs-body);
     color: var(--accent);
     background: none;
     border: none;

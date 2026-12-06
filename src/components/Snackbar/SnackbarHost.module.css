@@ -14,7 +14,7 @@
     background: var(--color-gray-900);
     color: var(--color-white);
     font-family: var(--font-family);
-    font-size: var(--text-base);
+    font-size: var(--fs-body);
     box-shadow: var(--shadow-dropdown);
     animation: snackbar-enter var(--duration-normal) var(--ease-default);
 }

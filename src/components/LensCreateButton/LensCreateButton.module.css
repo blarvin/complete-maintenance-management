@@ -6,7 +6,7 @@
 
 .addButton {
     justify-self: start;
-    font-size: var(--text-sm);
+    font-size: var(--fs-body);
     font-weight: 600;
     color: var(--text-secondary);
     background: none;

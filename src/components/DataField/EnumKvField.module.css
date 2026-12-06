@@ -28,7 +28,7 @@
     border-top: var(--border-width-thin) solid var(--border-muted);
     background: transparent;
     font: inherit;
-    font-size: var(--text-sm);
+    font-size: var(--fs-body);
     color: var(--text-primary);
 }
 

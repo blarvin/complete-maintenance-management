@@ -25,7 +25,7 @@
     color: var(--text-primary);
 
     font-family: var(--font-family);
-    font-size: var(--text-sm);
+    font-size: var(--fs-body);
     font-weight: 600;
     line-height: 1;
     white-space: nowrap;
@@ -96,7 +96,7 @@
 .panelTitle {
     padding: var(--space-2) var(--space-4) var(--space-4);
     color: var(--text-muted);
-    font-size: var(--text-xs);
+    font-size: var(--fs-meta);
     font-weight: 600;
     letter-spacing: 0.08em;
     text-transform: uppercase;
@@ -117,7 +117,7 @@
     background: none;
     color: var(--text-primary);
     font: inherit;
-    font-size: var(--text-base);
+    font-size: var(--fs-body);
     text-align: left;
     cursor: pointer;
 }
@@ -144,5 +144,5 @@
     margin: 0;
     padding: var(--space-4);
     color: var(--text-muted);
-    font-size: var(--text-sm);
+    font-size: var(--fs-body);
 }

@@ -12,7 +12,7 @@
 .row {
     display: flex;
     gap: var(--space-2);
-    font-size: var(--text-xs);
+    font-size: var(--fs-meta);
 }
 
 .label {
@@ -40,7 +40,7 @@
    spaces, which is the right break for a line that can outrun a deeply nested
    Config band at phone width (ISSUES #38). */
 .provenance {
-    font-size: var(--text-xs);
+    font-size: var(--fs-meta);
     color: var(--text-placeholder);
     font-style: italic;
     margin-top: var(--space-1);
@@ -71,7 +71,7 @@
 }
 
 .empty {
-    font-size: var(--text-xs);
+    font-size: var(--fs-meta);
     color: var(--text-placeholder);
     font-style: italic;
 }

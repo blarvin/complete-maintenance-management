@@ -9,7 +9,7 @@
     grid-template-columns: subgrid;
     grid-column: details-chevron / end;
     align-items: baseline;
-    font-size: var(--text-sm);
+    font-size: var(--fs-body);
     position: relative;
     /* Caret handling via .no-caret class in JSX */
 }
@@ -64,7 +64,7 @@
 .constructionField {
     display: grid;
     grid-template-columns: var(--label-width) 1fr;
-    font-size: var(--text-sm);
+    font-size: var(--fs-body);
     gap: var(--space-2);
     align-items: baseline;
 }
@@ -212,8 +212,8 @@
     border: none;
     font: inherit;
     /* Deliberately larger and heavier than the row's text: it is a target, not a
-       word, and at `--text-sm` regular weight the glyph read as punctuation. */
-    font-size: var(--text-base);
+       word, and at body size and regular weight the glyph read as punctuation. */
+    font-size: var(--fs-glyph);
     font-weight: 700;
     cursor: pointer;
 }
@@ -285,7 +285,7 @@ textarea.datafieldTextarea {
     /* `field-sizing: content` (Chromium 123+) auto-grows to fit content; the
        min-height fallback keeps multi-line feel on browsers without it. */
     field-sizing: content;
-    min-height: calc(var(--text-sm) * 1.4 * 4);
+    min-height: calc(var(--fs-body) * 1.4 * 4);
     line-height: 1.4;
 }
 
@@ -354,16 +354,16 @@ textarea.datafieldTextarea {
 }
 
 .linkResultName {
-    font-size: var(--text-base);
+    font-size: var(--fs-body);
 }
 
 .linkResultPath {
     color: var(--text-muted);
-    font-size: var(--text-sm);
+    font-size: var(--fs-secondary);
 }
 
 .linkResultEmpty {
     padding: var(--space-4) var(--space-6);
     color: var(--text-muted);
-    font-size: var(--text-sm);
+    font-size: var(--fs-body);
 }

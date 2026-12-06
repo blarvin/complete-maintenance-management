@@ -19,7 +19,7 @@
 }
 
 .sectionLabel {
-    font-size: var(--text-xs);
+    font-size: var(--fs-meta);
     font-weight: 600;
     text-transform: uppercase;
     color: var(--text-secondary);
@@ -36,7 +36,7 @@
 
 .segment {
     font-family: inherit;
-    font-size: var(--text-sm);
+    font-size: var(--fs-body);
     padding: var(--space-1) var(--space-3);
     background: var(--bg-base);
     border: none;
@@ -55,7 +55,7 @@
 
 .labelInput {
     font-family: inherit;
-    font-size: var(--text-sm);
+    font-size: var(--fs-body);
     padding: var(--space-1);
     border: var(--border-width-thin) solid var(--border-default);
     border-radius: var(--radius-sm);
@@ -68,7 +68,7 @@
 
 .error {
     color: var(--color-error, #d33);
-    font-size: var(--text-sm);
+    font-size: var(--fs-body);
 }
 
 .actions {
@@ -81,7 +81,7 @@
 .saveBtn,
 .cancelBtn {
     font-family: inherit;
-    font-size: var(--text-sm);
+    font-size: var(--fs-body);
     padding: var(--space-1) var(--space-3);
     border: var(--border-width-thin) solid var(--border-default);
     background: var(--bg-base);

@@ -2,7 +2,7 @@
     display: flex;
     flex-wrap: wrap;
     gap: var(--space-1);
-    font-size: var(--text-sm);
+    font-size: var(--fs-secondary);
     color: var(--text-muted);
     margin-bottom: var(--space-2);
 }

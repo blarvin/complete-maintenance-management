@@ -16,8 +16,8 @@
 .kindPicker {
     flex: 0 0 auto;
     font-family: inherit;
-    font-size: var(--text-sm);
-    padding: 2px 6px;
+    font-size: var(--fs-body);
+    padding: var(--space-1) var(--space-3);
     border: var(--border-width) solid var(--border-default);
     background: var(--bg-surface);
     color: var(--text-muted);
@@ -40,7 +40,7 @@
     height: var(--node-min-height);
     display: grid;
     place-items: center;
-    font-size: var(--text-xl);
+    font-size: var(--fs-title);
     color: var(--border-default);
     cursor: pointer;
     font-family: inherit;
@@ -65,7 +65,7 @@
 /* Child variant */
 .createNodeChild {
     height: var(--node-child-height);
-    font-size: var(--text-base);
+    font-size: var(--fs-body);
     border-style: dashed;
     color: var(--text-muted);
 }

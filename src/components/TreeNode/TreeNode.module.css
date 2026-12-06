@@ -50,23 +50,34 @@
 
 .nodeHeaderExpanded {}
 
+/* `minmax(0, 1fr)`, not `1fr`: a bare `1fr` track's minimum is its content, so
+   one unbroken title (a serial number, a pasted URL) widened the whole page and
+   pushed the ⋮ and chevron off-screen. No padding on the right or block edges:
+   the button column runs edge to edge so each stacked button gets the full
+   half-height as its tap area. The text gets its own block padding below. */
 .nodeHeaderContent {
     display: grid;
-    grid-template-columns: 1fr auto;
+    grid-template-columns: minmax(0, 1fr) auto;
     align-items: center;
-    padding: 3px 3px 3px var(--space-4);
+    padding: 0 0 0 var(--space-4);
     min-height: var(--node-min-height);
+}
+
+.nodeText {
+    min-width: 0;
+    padding-block: var(--space-4);
 }
 
 /* Parent node specific layout */
 .nodeHeaderParent .nodeHeaderContent {
-    grid-template-columns: auto 1fr auto;
+    grid-template-columns: auto minmax(0, 1fr) auto;
     /* Adjust padding if needed since UpButton is flush left */
     padding-left: 0; 
 }
 
 .upButtonWrapper {
     /* Container for UpButton to align it properly */
+    align-self: stretch;
     display: flex;
     align-items: center;
     justify-content: center;
@@ -78,25 +89,30 @@
     cursor: pointer;
 }
 
+/* Titles and subtitles wrap rather than ellipsize: they are the asset's name
+   and the only place it is shown in full. `anywhere` also breaks unbroken
+   strings, so a long serial can't overflow the header. */
 .nodeTitle {
     font-weight: 700;
-    font-size: var(--text-base);
-    line-height: 1;
-    margin: 0 0 var(--space-3) 0;
+    font-size: var(--fs-title);
+    line-height: var(--lh-tight);
+    margin: 0 0 var(--space-2) 0;
+    overflow-wrap: anywhere;
 }
 
 /* Reset h2 defaults when used as node title */
 h2.nodeTitle {
     font-weight: 700;
-    font-size: var(--text-base);
-    line-height: 1;
-    margin: 0 0 var(--space-3) 0;
+    font-size: var(--fs-title);
+    line-height: var(--lh-tight);
+    margin: 0 0 var(--space-2) 0;
 }
 
 .nodeSubtitle {
-    font-size: var(--text-sm);
+    font-size: var(--fs-secondary);
     color: var(--text-muted);
-    line-height: 1;
+    line-height: var(--lh-meta);
+    overflow-wrap: anywhere;
 }
 
 /* Under-construction: ensure header inputs stack vertically and fill width */
@@ -125,11 +141,19 @@ input.nodeSubtitle {
     gap: 0;
 }
 
+/* Stacked ⋮ over chevron: each takes half the column's height and the full
+   tap-target width, so the two hit areas meet but never overlap. */
+.nodeButtons > * {
+    flex: 1 1 0;
+    width: var(--tap-target-min);
+}
+
 .nodeChevron {
+    display: grid;
+    place-items: center;
     font-size: var(--node-chevron-size);
     color: var(--border-default);
-    /* Horizontal padding only - vertical distribution handled by space-between */
-    padding: 0 var(--space-3);
+    padding: 0;
     cursor: pointer;
     /* Reset button defaults */
     background: none;
@@ -140,7 +164,8 @@ input.nodeSubtitle {
 
 /* Under-construction mode add field button */
 .addFieldButton {
-    font-size: var(--text-sm);
+    min-height: var(--tap-target-min);
+    font-size: var(--fs-body);
     font-weight: 600;
     color: var(--text-secondary);
     /* Reset button defaults */

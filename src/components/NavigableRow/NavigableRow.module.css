@@ -4,7 +4,7 @@
    clickable name, laid out with flex (no subgrid — these rows stand alone). */
 
 .rowWrapper {
-    font-size: var(--text-sm);
+    font-size: var(--fs-body);
 }
 
 .row {

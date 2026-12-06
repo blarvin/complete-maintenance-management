@@ -66,7 +66,7 @@ export function defaultConfigFor(kind: Kind): DefinitionConfig {
  *
  * Not the same number as `--label-width`: the column is a width and this is a
  * character count, and the two only coincide for one string. 40 M's render ~370px
- * at `--text-sm`, 40 spaces ~120px.
+ * at 11px, 40 spaces ~120px — and proportionally more at `--fs-body`.
  */
 const LABEL_MAX = 40;
 
