@@ -146,8 +146,12 @@
   --tap-target-min: 2.75rem; /* 44px */
   /* A field row's height, and the vertical padding that centres one line of
      body text in it. The padding is an em calc, so it resolves against the
-     row's own font-size where it is used. */
-  --row-min-height: var(--tap-target-min);
+     row's own font-size where it is used.
+     40px is the "normal" density: rows abut, so each row is its own 40px tap
+     area (WCAG 2.5.8 AA asks 24px). A later density setting is one override
+     of this token — roughly 2.25rem compact, 3rem large. Hit areas that sit
+     in stacked rows follow it through `--tap-target-block` (touch.module.css). */
+  --row-min-height: 2.5rem; /* 40px */
   --row-pad-block: calc((var(--row-min-height) - var(--lh-body) * 1em) / 2);
   /* Room kept clear at the bottom of every view for the fixed bottom-right
      overlays (person badge, sync badge, snackbar), so the last row can always
@@ -177,12 +181,13 @@
   /* The label column, fixed. It was `minmax(50px, auto)` in the track list
      below, which sized to the widest label in the card — so typing a field name
      shoved every other row's value across, live, per keystroke. 7.5rem is
-     ~14 characters at `--fs-body` (it was ~20 at the old 11px), and still
+     ~16 characters at `--fs-body` (it was ~20 at the old 11px), and still
      leaves ~150px of value run in a child card on a 411px phone. Labels past
-     it ellipsize. Deliberately *not* the same number as the
+     it ellipsize. Widened from 7.5rem (2026-12-06) so a ~15-character name
+     like "Loaves Capacity" fits; the value run still gets ~147px. Deliberately *not* the same number as the
      40-character name limit (AddFieldSurface `NAME_MAX`): 40 M's is ~370px and
      40 spaces ~120px, so a character count cannot double as a width. */
-  --label-width: 7.5rem; /* 120px */
+  --label-width: 8.5rem; /* 136px */
   /* The field-row track contract, named grid lines included. A DataField row is
      `grid-template-columns: subgrid`, so it collapses (label overlapping value)
      unless the container it mounts in restates these tracks — which three of

@@ -11,7 +11,7 @@
     align-items: baseline;
     font-size: var(--fs-body);
     line-height: var(--lh-body);
-    /* One line of body text centred in --row-min-height (44px): the row is the
+    /* One line of body text centred in --row-min-height (40px): the row is the
        tap target's height without the text growing. Wrapped values and expanded
        details just make the row taller. */
     padding-block: var(--row-pad-block);

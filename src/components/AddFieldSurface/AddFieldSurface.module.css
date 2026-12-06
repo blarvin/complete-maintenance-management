@@ -134,10 +134,11 @@
     padding-bottom: var(--space-2);
 }
 
-/* No gaps between rows: each head pads itself to --row-min-height, so the
-   disclosure chevrons' 44px hit areas (touch.module.css) meet without
-   overlapping the row above or below. */
+/* No gaps between rows: each head pads itself to --row-min-height, and the
+   disclosure chevrons' hit areas take that height (`--tap-target-block`,
+   touch.module.css), so they meet without overlapping the row above or below. */
 .kindRows {
+    --tap-target-block: var(--row-min-height);
     display: flex;
     flex-direction: column;
 }

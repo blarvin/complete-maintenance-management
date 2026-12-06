@@ -36,6 +36,9 @@
    up the same value | spacer | metadata triplet so entry value sits
    under live value and entry metadata sits under live metadata. */
 .fieldList {
+    /* In-row hit areas (link ↗, revert) take the row's height, so they meet
+       the rows above and below instead of overlapping them (touch.module.css). */
+    --tap-target-block: var(--row-min-height);
     display: grid;
     grid-template-columns: var(--field-grid-tracks);
     /* No row gap: each row carries its own block padding up to

@@ -7,8 +7,10 @@
     font-size: var(--fs-body);
 }
 
-/* Row height = tap target, as for field rows (`--row-pad-block`). */
+/* Row height = tap target, as for field rows (`--row-pad-block`); the name's
+   hit area takes the row's height so stacked rows' areas meet, not overlap. */
 .rowWrapper {
+    --tap-target-block: var(--row-min-height);
     line-height: var(--lh-body);
 }
 

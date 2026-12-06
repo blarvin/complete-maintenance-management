@@ -11,6 +11,9 @@
    - The `position: relative` sits in `:where()` (zero specificity), so a host
      that is already positioned (`absolute`, `fixed`) keeps its own.
    - Not for a host whose own `::after` draws something.
+   - Its height is `--tap-target-block` where a container sets one: stacked
+     rows set it to `--row-min-height`, so neighbouring hit areas meet instead
+     of overlapping when rows are shorter than 44px.
    - Centred means it spills equally on every side. Where that would cover a
      neighbour with a *different* action, the host draws its own one-sided hit
      area instead (see `.datafieldChevron::after`). */
@@ -25,6 +28,6 @@
     left: 50%;
     top: 50%;
     width: max(100%, var(--tap-target-min));
-    height: max(100%, var(--tap-target-min));
+    height: max(100%, var(--tap-target-block, var(--tap-target-min)));
     transform: translate(-50%, -50%);
 }
