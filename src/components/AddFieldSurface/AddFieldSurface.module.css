@@ -134,22 +134,25 @@
     padding-bottom: var(--space-2);
 }
 
+/* No gaps between rows: each head pads itself to --row-min-height, so the
+   disclosure chevrons' 44px hit areas (touch.module.css) meet without
+   overlapping the row above or below. */
 .kindRows {
     display: flex;
     flex-direction: column;
-    gap: var(--space-1);
 }
 
 .row {
     display: flex;
     flex-direction: column;
-    gap: var(--space-1);
 }
 
 .rowHead {
     display: flex;
     align-items: baseline;
     gap: var(--space-2);
+    line-height: var(--lh-body);
+    padding-block: var(--row-pad-block);
 }
 
 .rowName {
@@ -227,7 +230,6 @@
 .nested {
     display: flex;
     flex-direction: column;
-    gap: var(--space-1);
     padding-left: var(--chevron-col-width);
 }
 

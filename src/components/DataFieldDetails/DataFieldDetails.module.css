@@ -107,21 +107,7 @@
     margin: 0;
     color: var(--border-default);
     cursor: pointer;
-    position: relative;
     transform: translateY(0.15em);
-}
-
-/* Tap area, one-sided like `.datafieldChevron::after` but mirrored: right into
-   the card's padding and left across the column gap, stopping short of the
-   value it sits beside. Full row height. */
-.historyChevron::after {
-    content: '';
-    position: absolute;
-    top: 50%;
-    right: calc(var(--space-3) * -1);
-    width: calc(var(--space-2) + var(--chevron-col-width) + var(--space-3));
-    height: var(--row-min-height);
-    transform: translateY(-50%);
 }
 
 .historyChevron::before {

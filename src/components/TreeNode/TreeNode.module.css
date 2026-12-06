@@ -193,6 +193,12 @@ input.nodeSubtitle {
     margin-top: var(--space-3);
 }
 
+.constructionActions button {
+    min-height: var(--tap-target-min);
+    padding-inline: var(--space-6);
+    font: inherit;
+}
+
 .constructionActions button:disabled {
     opacity: 0.5;
     cursor: not-allowed;

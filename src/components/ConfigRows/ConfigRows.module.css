@@ -8,7 +8,8 @@
 .rows {
     display: flex;
     flex-direction: column;
-    gap: var(--space-1);
+    /* No gap: rows are --tap-target-min tall, so their chevrons' hit areas
+       meet without overlapping. */
     /* One height for every control, so a checkbox row is exactly as tall as a
        text row. Resolved against each control's own font-size, which is
        `--fs-body` for all of them. */
