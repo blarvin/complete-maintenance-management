@@ -32,7 +32,7 @@ number present, and stops being that the moment the top item is resolved. So
 
 64.) **Common field labels ellipsize at body size** — the label column stayed 120px (`--label-width`) when body text went 11→16px, so it holds ~14 characters: *Operating Pre…*, *Filter Part Nu…*, *Service Interv…*, *Last Service …* in the demo tree. Chosen over a narrower value column; the full name is still the row's `title`. If it grates on the phone: widen the column, or stack label over value below some width. Readability pass, 2026-12-06.
 
-65.) **Field values keep a text-height tap area (22px, not 44)** — the value carries `touch-action: none` (the Android double-tap fix), so a hit area grown to the row's height would also stop the page scrolling from most of the card. 22px tall at 44px row pitch passes WCAG 2.5.8 (AA) by spacing. A taller target needs a gesture approach that doesn't disable panning. Readability pass, 2026-12-06.
+65.) **Field values keep a text-height tap area (22px, not 44)** — passes WCAG 2.5.8 (AA) by spacing at 44px row pitch. The old blocker is gone: the value now carries `touch-action: manipulation` and judges taps on completion (`useTap`), so a hit area grown to the row's height would no longer stop the page scrolling. Growing it is now a sizing-only change, pending a phone check of the B+A gesture work. Readability pass, 2026-12-06.
 
 66.) **Node ⋮ and chevron are 44×30 each** — kept stacked by decision, in a 60px header, so each gets half the height. Passes WCAG 2.5.8 (24px), not 44. Readability pass, 2026-12-06.
 

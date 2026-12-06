@@ -266,12 +266,20 @@ input.datafieldValue:focus {
 /* Non-button focusable element - caret handled via .no-caret class in JSX */
 .datafieldValueEditable {
     cursor: pointer;
-    /* `none` (not `manipulation`) is required: Android Chrome interprets
-       double-tap on long text as a word-selection gesture even with
-       user-select: none, and the resulting selection focus dismisses the
-       just-opened keyboard. `none` disables every native touch gesture on this
-       element; the page still scrolls fine when touched outside the value. */
-    touch-action: none;
+    /* As wide as its text, not the whole value column: the box is a tap target
+       for editing, so empty column beside a short value ("Empty", "2.4 L")
+       shouldn't be one. Long values still wrap at the column edge. */
+    justify-self: start;
+    /* `manipulation`: the page can pan from here, double-tap zoom is off.
+       This was `none`, because Android Chrome treated a double-tap on long text
+       as word selection (even with user-select: none) and the selection's focus
+       dismissed the just-opened keyboard — but `none` also meant no scroll could
+       start on a value, which in an expanded card is most of the screen. The
+       Android guard now lives in the gesture: edits fire on a *completed* tap
+       and the second tap's touchend is `preventDefault`ed (hooks/useDoubleTap.ts
+       → `useTap`), so a scroll never edits and the selection default is
+       cancelled. */
+    touch-action: manipulation;
     user-select: none;
     -webkit-user-select: none;
     -webkit-tap-highlight-color: transparent;

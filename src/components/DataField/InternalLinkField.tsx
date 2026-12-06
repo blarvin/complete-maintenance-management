@@ -74,7 +74,7 @@ export const InternalLinkField = (props: InternalLinkFieldProps) => {
         hasValue,
         editValue,
         setEditInputRef,
-        valuePointerDown,
+        valueTap,
         valueKeyDown,
         inputPointerDown,
         inputKeyDown,
@@ -211,7 +211,9 @@ export const InternalLinkField = (props: InternalLinkFieldProps) => {
                             [styles.datafieldValueEditable]: true,
                             'no-caret': true,
                         }}
-                        onPointerDown={valuePointerDown}
+                        onTouchStart={valueTap.onTouchStart}
+                        onTouchEnd={valueTap.onTouchEnd}
+                        onClick={valueTap.onClick}
                         onKeyDown={valueKeyDown}
                         tabIndex={0}
                         role="button"

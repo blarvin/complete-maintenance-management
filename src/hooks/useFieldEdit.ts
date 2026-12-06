@@ -26,7 +26,7 @@
 import { onMount, onCleanup, createMemo, type Accessor } from 'solid-js';
 import { getSnackbarService } from '../services/snackbar';
 import { commitFieldValue } from '../data/services/commitFieldValue';
-import { useDoubleTap } from './useDoubleTap';
+import { useDoubleTap, useTap, type TapHandlers } from './useDoubleTap';
 import { useFocusManager, BLUR_SUPPRESS_WINDOW_MS } from './useFocusManager';
 import { useAppState, useAppTransitions, selectors } from '../state/appState';
 import { useEditableValue } from './useEditableValue';
@@ -67,7 +67,8 @@ export type UseFieldEditResult<T extends DataFieldValue> = {
     beginEdit: () => void;
     save: () => Promise<void>;
     cancel: () => void;
-    valuePointerDown: (ev: PointerEvent | MouseEvent) => void;
+    /** Tap handlers for the display value: wire all three (see `useTap`). */
+    valueTap: TapHandlers;
     valueKeyDown: (e: KeyboardEvent) => void;
     inputPointerDown: (ev: PointerEvent | MouseEvent) => void;
     inputBlur: () => void;
@@ -269,20 +270,22 @@ export function useFieldEdit<T extends DataFieldValue>(options: UseFieldEditOpti
      *
      * `checkDoubleTap` is skipped rather than ignored: its tap state feeds only
      * this decision, and nothing else reads it.
+     *
+     * Judged on a *completed* tap (`useTap`), not on pointerdown, so a touch
+     * that becomes a scroll never opens the editor and the value can let the
+     * page pan from it.
      */
-    const valuePointerDown = (ev: PointerEvent | MouseEvent) => {
+    const valueTap = useTap((x, y, ev) => {
         if (appState.editingElementId === options.fieldId) return;
-        const x = ev.clientX ?? 0;
-        const y = ev.clientY ?? 0;
         if (options.pendingMode || checkDoubleTap(x, y)) {
-            // Cancel the compatibility mousedown: beginEdit swaps the display
-            // element for the input synchronously, so the browser's post-
-            // pointerdown focus action would target a stale hit-test and steal
-            // focus from the just-focused input (killing the edit via blur).
+            // On a touchend this cancels the synthesised mouse events and click
+            // (which would land on the input that has just replaced the display
+            // element) and the second tap's default action — on Android, a word
+            // selection that steals focus from the editor and drops the keyboard.
             ev.preventDefault();
             beginEdit();
         }
-    };
+    });
 
     const valueKeyDown = (e: KeyboardEvent) => {
         if (appState.editingElementId === options.fieldId) return;
@@ -303,7 +306,7 @@ export function useFieldEdit<T extends DataFieldValue>(options: UseFieldEditOpti
         beginEdit,
         save,
         cancel,
-        valuePointerDown,
+        valueTap,
         valueKeyDown,
         inputPointerDown,
         inputBlur,

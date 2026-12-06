@@ -41,7 +41,9 @@
     text-align: left;
     cursor: pointer;
     font-family: inherit;
-    touch-action: none;
+    /* Pan allowed (it was `none`, which stopped a scroll starting on any
+       history entry); selection is on click, which a scroll never produces. */
+    touch-action: manipulation;
     user-select: none;
     -webkit-user-select: none;
     -webkit-tap-highlight-color: transparent;

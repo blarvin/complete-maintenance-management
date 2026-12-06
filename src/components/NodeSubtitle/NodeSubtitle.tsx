@@ -27,7 +27,9 @@ export const NodeSubtitle = (props: NodeSubtitleProps) => {
             fallback={
                 <div
                     class={styles.nodeSubtitle}
-                    onPointerDown={rename.displayPointerDown}
+                    onTouchStart={rename.displayTap.onTouchStart}
+                    onTouchEnd={rename.displayTap.onTouchEnd}
+                    onClick={rename.displayTap.onClick}
                     title={props.rename ? 'Double-tap to edit' : undefined}
                 >
                     {props.subtitle}

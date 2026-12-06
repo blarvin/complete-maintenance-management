@@ -72,3 +72,60 @@ export function useDoubleTap(options: UseDoubleTapOptions = {}) {
 
     return { checkDoubleTap };
 }
+
+/** How long after a touchend the browser's synthesised click is ignored. */
+export const GHOST_CLICK_MS = 800;
+
+export type TapHandlers = {
+    onTouchStart: (ev: TouchEvent) => void;
+    onTouchEnd: (ev: TouchEvent) => void;
+    onClick: (ev: MouseEvent) => void;
+};
+
+/**
+ * Fire `onTap` on a **completed** tap — never on a touch that turned into a
+ * scroll. Gestures used to act on `pointerdown`, the moment a finger lands,
+ * before the browser knows whether it is a tap or the start of a scroll; that
+ * forced `touch-action: none` onto every value (so a scroll could not start
+ * there) and still let two quick flicks read as a double-tap.
+ *
+ * - **Touch** is judged on `touchend`. A touch that scrolled is not a tap: the
+ *   browser makes its `touchend` uncancelable once panning starts, and one
+ *   that moved past the slop is rejected too. The element can therefore keep
+ *   `touch-action: manipulation` — panning allowed, double-tap zoom off.
+ * - **Mouse** (and Cypress) is judged on `click`. The click a touch synthesises
+ *   is dropped for `GHOST_CLICK_MS`, so one touch is one tap.
+ *
+ * `onTap` receives the ending event. Calling `preventDefault()` on it when it
+ * acts (a touchend) cancels the synthesised mouse events and click, and any
+ * default the browser would attach to the second tap of a double — the word
+ * selection that used to steal focus from a just-opened editor on Android.
+ */
+export function useTap(
+    onTap: (x: number, y: number, ev: TouchEvent | MouseEvent) => void,
+    slopPx = DOUBLE_TAP_SLOP_PX * 2,
+): TapHandlers {
+    let startX = 0;
+    let startY = 0;
+    let lastTouchEndAt = 0;
+
+    return {
+        onTouchStart: (ev) => {
+            const t = ev.touches[0];
+            if (!t) return;
+            startX = t.clientX;
+            startY = t.clientY;
+        },
+        onTouchEnd: (ev) => {
+            lastTouchEndAt = Date.now();
+            const t = ev.changedTouches[0];
+            if (!t || !ev.cancelable) return; // scrolled: not a tap
+            if (Math.abs(t.clientX - startX) > slopPx || Math.abs(t.clientY - startY) > slopPx) return;
+            onTap(t.clientX, t.clientY, ev);
+        },
+        onClick: (ev) => {
+            if (Date.now() - lastTouchEndAt < GHOST_CLICK_MS) return; // a touch's own click
+            onTap(ev.clientX, ev.clientY, ev);
+        },
+    };
+}

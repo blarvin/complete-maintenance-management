@@ -94,7 +94,7 @@ const TextKvBody = (props: TextKvFieldProps & { config: TextKvConfig }) => {
         hasValue,
         editValue,
         setEditInputRef,
-        valuePointerDown,
+        valueTap,
         valueKeyDown,
         inputPointerDown,
         inputBlur,
@@ -120,7 +120,9 @@ const TextKvBody = (props: TextKvFieldProps & { config: TextKvConfig }) => {
                         [styles.datafieldValueEditable]: true,
                         'no-caret': true,
                     }}
-                    onPointerDown={valuePointerDown}
+                    onTouchStart={valueTap.onTouchStart}
+                    onTouchEnd={valueTap.onTouchEnd}
+                    onClick={valueTap.onClick}
                     onKeyDown={valueKeyDown}
                     tabIndex={0}
                     role="button"
