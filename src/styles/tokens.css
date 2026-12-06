@@ -149,6 +149,10 @@
      row's own font-size where it is used. */
   --row-min-height: var(--tap-target-min);
   --row-pad-block: calc((var(--row-min-height) - var(--lh-body) * 1em) / 2);
+  /* Room kept clear at the bottom of every view for the fixed bottom-right
+     overlays (person badge, sync badge, snackbar), so the last row can always
+     sit — or be scrolled — above them instead of under them. */
+  --overlay-clearance: 6rem; /* 96px */
   /* The disclosure column: every tree row's chevron box, the matching spacer on
      rows that can't expand, and one level of indent. Sized to the widest glyph
      it holds (the ~12px expanded triangle) plus a little air. The *tap* area is

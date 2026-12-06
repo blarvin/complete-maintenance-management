@@ -40,8 +40,6 @@ number present, and stops being that the moment the top item is resolved. So
 
 68.) **A deep breadcrumb trail is tall** — each crumb line is a 44px tap target, so the 7-deep stress chain's trail is ~180px at the top of node details (crumbs ellipsize at 10em, two per line at 411px). Fine for now; a collapsed middle (`A / … / F / G`) would cap it. Stress fixture, readability pass, 2026-12-06.
 
-69.) **The EMULATOR badge and the person badge sit over content** — both are `position: fixed` bottom-right and cover the last row's value and the create row at phone height; the snackbar does the same while it shows. Seen in every readability-pass screenshot at 411×923, 2026-12-06.
-
 ## Features
 
 10.) **Copy-As-Template** — node-details affordance cloning skeleton-only (no history/readings/memberships), org-scoped, persisted on demonstrated reuse.
@@ -109,4 +107,4 @@ The registry/manifest model is decided (SPECIFICATION.md → Data Model; per-kin
 
 71.) **Disclosure triangle math still copied in four modules** — `DataField`, `NavigableRow`, `LensCreate` and `DataFieldDetails` restate the border-trick widths instead of reading `--chevron-glyph-right` / `--chevron-glyph-down`, so a per-user glyph override would miss them. Read in the readability pass, 2026-12-06.
 
-72.) **Two Cypress specs flake on a full run** — `core-loop` (the ⋮ detaches mid-`trigger`) and `create-from-type-of` (the snackbar covers the kind picker at 375×667) failed once each in a full headless run on 2026-12-06 and passed on an immediate re-run alone. The bigger layout pushes the create row under the snackbar more often; whether either flaked before the readability pass is unknown.
+72.) **`core-loop` flaked once on a full run** — the ⋮ detached mid-`trigger` (Enter to open node details) in one full headless run on 2026-12-06, and passed on the immediate re-run alone and on the next full run. Readability pass; not reproduced since.

@@ -167,7 +167,7 @@ button {
     width: 100%;
     max-width: var(--container-max);
     min-height: 35rem;
-    padding: var(--space-3) var(--space-3) var(--space-3);
+    padding: var(--space-3) var(--space-3) var(--overlay-clearance);
     /* Parent-only vertical spacing between children */
     display: flex;
     flex-direction: column;
@@ -182,7 +182,7 @@ button {
     width: 100%;
     max-width: var(--container-max);
     min-height: 35rem;
-    padding: var(--space-3) var(--space-3) var(--space-3);
+    padding: var(--space-3) var(--space-3) var(--overlay-clearance);
     display: flex;
     flex-direction: column;
     /* No gap at view level - children container handles its own spacing */
