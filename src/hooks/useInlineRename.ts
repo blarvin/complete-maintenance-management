@@ -47,7 +47,6 @@ export type UseInlineRenameResult = {
     draft: Accessor<string>;
     /** JSX `ref=` for the edit input; focus lands on it, caret at the end. */
     setInputRef: (el: HTMLInputElement) => void;
-    /** `onPointerDown` for the display element. */
     /** Tap handlers for the display text: wire all three (see `useTap`). */
     displayTap: TapHandlers;
     inputChange: (value: string) => void;
