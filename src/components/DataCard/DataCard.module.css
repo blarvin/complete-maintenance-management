@@ -8,8 +8,8 @@
     transition: grid-template-rows var(--duration-fast) var(--ease-default);
     
     /* Variable indent driven by parent node state */
-    margin-left: var(--datacard-indent, 40px);
-    margin-top: -1.5px; /* Tuck under node border */
+    margin-left: var(--datacard-indent);
+    margin-top: calc(var(--border-width) * -1); /* Tuck under node border */
     z-index: var(--z-base); /* Behind parent node */
     
     /* Ensure content doesn't spill during animation */

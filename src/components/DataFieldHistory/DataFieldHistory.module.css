@@ -92,7 +92,7 @@
     top: 50%;
     right: 103%;
     transform: translateY(-50%);
-    margin-right: 4px;
+    margin-right: var(--space-2);
     appearance: none;
     background: var(--bg-surface);
     /* Was `--border-strong`, which is defined nowhere — an invalid `var()`

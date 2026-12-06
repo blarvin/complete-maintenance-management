@@ -30,7 +30,7 @@
 
 .label {
     flex: 0 0 auto;
-    min-width: 118px;
+    min-width: var(--label-width);
     color: var(--text-muted);
     cursor: pointer;
 }

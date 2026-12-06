@@ -307,8 +307,8 @@ textarea.datafieldTextarea {
     /* `field-sizing: content` (Chromium 123+) auto-grows to fit content; the
        min-height fallback keeps multi-line feel on browsers without it. */
     field-sizing: content;
-    min-height: calc(var(--fs-body) * 1.4 * 4);
-    line-height: 1.4;
+    min-height: calc(var(--lh-body) * 1em * 4);
+    line-height: var(--lh-body);
 }
 
 .datafieldPlaceholder {

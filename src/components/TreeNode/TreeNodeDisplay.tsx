@@ -166,7 +166,7 @@ export const TreeNodeDisplay = (props: TreeNodeDisplayProps) => {
     const isClickable = () => !!props.onNodeClick;
     const isParent = () => props.nodeState === 'PARENT';
     const isChild = () => props.nodeState === 'CHILD';
-    const indentVar = () => (isChild() ? '18px' : '50px');
+    const indentVar = () => (isChild() ? 'var(--datacard-indent-child)' : 'var(--datacard-indent-root)');
 
     // Manifest-aware shell (#5): the DataCard is *display chrome*, orthogonal to
     // physical ownership. It renders for a kind that owns children (Children →

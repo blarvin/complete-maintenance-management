@@ -23,7 +23,7 @@
 .id {
     flex: 1 1 auto;
     min-width: 0;
-    font-family: var(--font-mono, ui-monospace, monospace);
+    font-family: var(--font-mono);
     color: var(--text-secondary);
     overflow-wrap: anywhere;
     user-select: all;
@@ -33,7 +33,7 @@
 .version {
     flex: none;
     color: var(--text-muted);
-    font-family: var(--font-mono, ui-monospace, monospace);
+    font-family: var(--font-mono);
 }
 
 .copyButton {

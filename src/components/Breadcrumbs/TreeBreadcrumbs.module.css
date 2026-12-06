@@ -32,13 +32,13 @@
 
 .ancestor:hover,
 .ancestor:focus-visible {
-    color: var(--text-default);
+    color: var(--text-primary);
     outline: none;
 }
 
 .current {
     font-weight: 600;
-    color: var(--text-default);
+    color: var(--text-primary);
 }
 
 .separator {

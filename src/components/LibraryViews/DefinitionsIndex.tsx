@@ -47,7 +47,7 @@ const DefinitionNode = (props: { def: Definition }) => {
                 [nodeStyles.nodeWrapper]: true,
                 [nodeStyles.nodeWrapperRevealed]: isRevealed(),
             }}
-            style={{ '--datacard-indent': '18px' }}
+            style={{ '--datacard-indent': 'var(--datacard-indent-child)' }}
         >
             <NodeHeader
                 id={props.def.id}

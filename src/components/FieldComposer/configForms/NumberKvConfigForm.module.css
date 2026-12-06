@@ -77,7 +77,7 @@
     display: flex;
     flex-direction: column;
     align-items: center;
-    gap: 2px;
+    gap: var(--space-1);
 }
 
 .thresholdLabel {
@@ -93,7 +93,7 @@
     padding: var(--space-1);
     border: var(--border-width-thin) solid var(--border-default);
     border-radius: var(--radius-sm);
-    background: var(--bg-base);
+    background: var(--bg-surface);
     text-align: right;
 }
 
@@ -113,7 +113,7 @@
 }
 
 .invariantError {
-    color: var(--color-error, #d33);
+    color: var(--destructive);
     font-size: var(--fs-body);
     padding: var(--space-1) 0;
 }
@@ -129,7 +129,7 @@
     font-family: inherit;
     font-size: var(--fs-body);
     padding: var(--space-1) var(--space-2);
-    background: var(--bg-base);
+    background: var(--bg-surface);
     border: none;
     border-right: var(--border-width-thin) solid var(--border-default);
     cursor: pointer;

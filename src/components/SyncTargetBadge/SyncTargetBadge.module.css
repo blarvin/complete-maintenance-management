@@ -14,10 +14,10 @@
     z-index: var(--z-dropdown);
 
     padding: var(--space-2) var(--space-6);
-    border: var(--border-width-thin) solid var(--color-white);
+    border: var(--border-width-thin) solid var(--text-inverse);
     border-radius: var(--radius-md);
     background: var(--destructive);
-    color: var(--color-white);
+    color: var(--text-inverse);
 
     font-family: var(--font-family);
     font-size: var(--fs-meta);
