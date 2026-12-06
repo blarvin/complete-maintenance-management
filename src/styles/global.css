@@ -152,26 +152,6 @@ button {
     border-bottom-color: var(--accent);
 }
 
-/* Tap target: grows a small control's *hit area* to --tap-target-min without
-   growing its box, so a compact glyph stays compact on screen. The pseudo is
-   centred on the control and transparent; taps on it land on the control.
-   `:where` keeps the `position` at zero specificity so a module that already
-   positions the host (e.g. `absolute`) wins. Don't use it on an element whose
-   own `::after` draws something. */
-:where(.tap-target) {
-    position: relative;
-}
-
-.tap-target::after {
-    content: '';
-    position: absolute;
-    left: 50%;
-    top: 50%;
-    width: max(100%, var(--tap-target-min));
-    height: max(100%, var(--tap-target-min));
-    transform: translate(-50%, -50%);
-}
-
 /* Legacy utility class - kept for backwards compatibility */
 .interactive {
     user-select: none;

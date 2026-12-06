@@ -7,9 +7,12 @@
     margin-bottom: var(--space-2);
 }
 
+/* Each crumb line is a tap target's height; a deep trail wraps onto more
+   lines rather than shrinking them. */
 .segment {
     display: flex;
     align-items: center;
+    min-height: var(--tap-target-min);
     gap: var(--space-1);
 }
 
@@ -19,6 +22,7 @@
 }
 
 .ancestor {
+    align-self: stretch;
     border: none;
     background: none;
     padding: 0;

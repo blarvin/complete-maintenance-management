@@ -52,6 +52,9 @@
     color: inherit;
     caret-color: auto;
     touch-action: manipulation;
+    /* Full-row hit area, layout unchanged (see AddFieldSurface `.nameInput`). */
+    padding-block: var(--row-pad-block);
+    margin-block: calc(var(--row-pad-block) * -1);
 }
 
 .nameInput:focus {

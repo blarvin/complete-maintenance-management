@@ -5,6 +5,7 @@
    in FieldList's subgrid; this one sits in the plain children area of a lens view. */
 
 .addButton {
+    composes: tapTarget from '../../styles/touch.module.css';
     justify-self: start;
     font-size: var(--fs-body);
     font-weight: 600;

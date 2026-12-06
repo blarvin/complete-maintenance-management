@@ -121,6 +121,8 @@
     gap: var(--space-2);
     align-items: baseline;
     position: relative;
+    align-content: center;
+    min-height: var(--tap-target-min);
     padding: var(--space-1) 0;
     font-size: var(--fs-meta);
     border-top: var(--border-width-thin) solid var(--border-subtle);
@@ -159,6 +161,7 @@
    appears and no column has to be reserved for it — `.revertButton`'s trick in
    DataFieldHistory, and deliberately the same circle. */
 .restoreButton {
+    composes: tapTarget from '../../styles/touch.module.css';
     position: absolute;
     top: 50%;
     right: 100%;
@@ -191,6 +194,7 @@
 }
 
 .deleteButton {
+    composes: tapTarget from '../../styles/touch.module.css';
     background: none;
     border: var(--border-width-thin) solid var(--destructive);
     color: var(--destructive);
@@ -248,6 +252,7 @@
 }
 
 .backlinkOwner {
+    composes: tapTarget from '../../styles/touch.module.css';
     padding: 0;
     border: none;
     background: none;

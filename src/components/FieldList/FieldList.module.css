@@ -38,7 +38,10 @@
 .fieldList {
     display: grid;
     grid-template-columns: var(--field-grid-tracks);
-    row-gap: var(--space-3);
+    /* No row gap: each row carries its own block padding up to
+       --row-min-height (DataField.module.css → .datafieldWrapper), so the gap
+       is already inside the row and part of its tap area. */
+    row-gap: 0;
     column-gap: var(--space-2);
     align-items: baseline;
 }

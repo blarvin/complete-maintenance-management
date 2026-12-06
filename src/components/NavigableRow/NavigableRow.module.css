@@ -7,10 +7,16 @@
     font-size: var(--fs-body);
 }
 
+/* Row height = tap target, as for field rows (`--row-pad-block`). */
+.rowWrapper {
+    line-height: var(--lh-body);
+}
+
 .row {
     display: flex;
     align-items: baseline;
     gap: var(--space-1);
+    padding-block: var(--row-pad-block);
 }
 
 /* Disclosure chevron — CSS triangle (border-trick), mirrored from
@@ -28,8 +34,21 @@
     margin: 0;
     color: var(--border-default);
     cursor: pointer;
+    position: relative;
     /* Land triangle-center on the adjacent text's cap-center. */
     transform: translateY(0.15em);
+}
+
+/* Tap area grows leftwards only: rightwards is the name, which re-roots — a
+   different act from expanding. */
+.chevron::after {
+    content: '';
+    position: absolute;
+    top: 50%;
+    right: 0;
+    width: var(--tap-target-min);
+    height: var(--row-min-height);
+    transform: translateY(-50%);
 }
 
 .chevron::before {
@@ -66,6 +85,7 @@
 /* Clickable name — re-roots into the child. Underline only on hover/focus,
    matching the app's no-at-rest-affordance convention. */
 .name {
+    composes: tapTarget from '../../styles/touch.module.css';
     color: var(--text-primary);
     cursor: pointer;
     user-select: none;

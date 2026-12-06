@@ -10,6 +10,11 @@
     grid-column: details-chevron / end;
     align-items: baseline;
     font-size: var(--fs-body);
+    line-height: var(--lh-body);
+    /* One line of body text centred in --row-min-height (44px): the row is the
+       tap target's height without the text growing. Wrapped values and expanded
+       details just make the row taller. */
+    padding-block: var(--row-pad-block);
     position: relative;
     /* Caret handling via .no-caret class in JSX */
 }
@@ -91,9 +96,25 @@
     margin: 0;
     color: var(--border-default);
     cursor: pointer;
+    position: relative;
     /* Box center sits 0.5em above baseline; cap-center sits ~0.35em above
        baseline. Drop 0.15em to land triangle-center on cap-center. */
     transform: translateY(0.15em);
+}
+
+/* The tap area. The column is only --chevron-col-width wide, so the hit area
+   runs one way — right, across the label, which is not itself a control — and
+   left into the card's padding. Tapping a field's name opens its details. It
+   never reaches the value (that's a different act: editing). Full row height,
+   centred on the glyph. Column gap mirrors FieldList's `column-gap`. */
+.datafieldChevron::after {
+    content: '';
+    position: absolute;
+    top: 50%;
+    left: calc(var(--space-3) * -1);
+    width: calc(var(--space-3) + var(--chevron-col-width) + var(--space-2) + var(--label-width));
+    height: var(--row-min-height);
+    transform: translateY(-50%);
 }
 
 .datafieldChevron::before {
@@ -203,6 +224,7 @@
    where it lives). One class because it is one role — the only thing in the row
    that leaves it — so the resets cover both element types. */
 .datafieldLinkOpen {
+    composes: tapTarget from '../../styles/touch.module.css';
     flex: none;
     color: var(--accent);
     text-decoration: none;
@@ -331,6 +353,7 @@ textarea.datafieldTextarea {
 }
 
 .linkResult {
+    min-height: var(--tap-target-min);
     display: flex;
     flex-direction: column;
     align-items: flex-start;

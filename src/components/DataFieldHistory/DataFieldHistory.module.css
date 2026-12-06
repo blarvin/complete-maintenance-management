@@ -31,6 +31,9 @@
     grid-column: value / history-chevron;
     position: relative;
     align-items: baseline;
+    align-content: center;
+    min-height: var(--tap-target-min);
+    padding-block: var(--space-2);
     font-size: var(--fs-secondary);
     border: none;
     border-top: var(--border-width-thin) solid var(--border-subtle);
@@ -84,6 +87,7 @@
    appears, and so no grid column has to be reserved for it. Sits in the left
    gutter (the ::before band) of the selected row, vertically centered. */
 .revertButton {
+    composes: tapTarget from '../../styles/touch.module.css';
     position: absolute;
     top: 50%;
     right: 103%;

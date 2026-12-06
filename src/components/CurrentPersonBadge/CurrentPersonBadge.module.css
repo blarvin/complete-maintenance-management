@@ -9,6 +9,7 @@
  * but it is a control: it takes taps, where the emulator marker never does. */
 
 .badge {
+    composes: tapTarget from '../../styles/touch.module.css';
     position: fixed;
     right: calc(var(--space-4) + env(safe-area-inset-right));
     bottom: calc(var(--space-4) + env(safe-area-inset-bottom) + var(--preview-toolbar-offset, 0px));

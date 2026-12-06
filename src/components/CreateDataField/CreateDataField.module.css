@@ -44,8 +44,10 @@
     overflow-y: auto;
 }
 
+/* Also the option rows of the enum-kv picker (EnumKvField). */
 .dropdownItem {
     display: block;
+    min-height: var(--tap-target-min);
     width: 100%;
     padding: var(--space-2) var(--space-4);
     border: none;

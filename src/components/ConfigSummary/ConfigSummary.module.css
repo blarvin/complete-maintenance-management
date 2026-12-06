@@ -51,6 +51,7 @@
    row's two acts, and colouring them would promote a footnote to a control. The
    underline on hover/focus is the whole affordance. */
 .sourceLink {
+    composes: tapTarget from '../../styles/touch.module.css';
     background: none;
     border: none;
     padding: 0;

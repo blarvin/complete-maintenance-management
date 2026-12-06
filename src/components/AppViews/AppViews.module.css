@@ -43,6 +43,7 @@
 }
 
 .button {
+    min-height: var(--tap-target-min);
     padding: var(--space-4) var(--space-6);
     border: var(--border-width-thin) solid var(--border-default);
     border-radius: var(--radius-md);

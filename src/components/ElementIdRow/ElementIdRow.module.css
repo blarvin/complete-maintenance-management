@@ -37,6 +37,7 @@
 }
 
 .copyButton {
+    composes: tapTarget from '../../styles/touch.module.css';
     flex: none;
     background: none;
     border: none;

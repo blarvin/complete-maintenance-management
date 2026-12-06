@@ -12,7 +12,7 @@
     /* One height for every control, so a checkbox row is exactly as tall as a
        text row. Resolved against each control's own font-size, which is
        `--fs-body` for all of them. */
-    --entry-height: 1.45em;
+    --entry-height: 2.25rem;
 }
 
 /* `center`, not `baseline`. A replaced element takes its bottom margin edge as
@@ -25,7 +25,7 @@
     align-items: center;
     gap: var(--space-2);
     font-size: var(--fs-body);
-    min-height: 1.6em;
+    min-height: var(--tap-target-min);
 }
 
 .label {
@@ -149,6 +149,7 @@
 }
 
 .remove {
+    composes: tapTarget from '../../styles/touch.module.css';
     flex: none;
     font-family: inherit;
     font-size: var(--fs-body);
@@ -165,6 +166,7 @@
 }
 
 .addItem {
+    composes: tapTarget from '../../styles/touch.module.css';
     font-family: inherit;
     font-size: var(--fs-body);
     color: var(--accent);

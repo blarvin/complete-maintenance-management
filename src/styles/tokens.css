@@ -142,7 +142,7 @@
   /* === TOUCH === */
   /* The smallest hit area for anything tappable: Apple HIG 44pt, WCAG 2.5.5
      (AAA) 44px. Where the visible control should stay small, the hit area is
-     extended with padding or a pseudo-element instead (global.css → .tap-target). */
+     extended with padding or a pseudo-element instead (touch.module.css). */
   --tap-target-min: 2.75rem; /* 44px */
   /* A field row's height, and the vertical padding that centres one line of
      body text in it. The padding is an em calc, so it resolves against the
@@ -154,8 +154,9 @@
      it holds (the ~12px expanded triangle) plus a little air. The *tap* area is
      wider than this column — see `.datafieldChevron::after`. */
   --chevron-col-width: 1.25rem; /* 20px */
-  /* The node header's ◀ / ▼, drawn as a text glyph. */
-  --node-chevron-size: var(--font-size-600);
+  /* The node header's ◂ / ▾, drawn as a text glyph. Those are the *small*
+     triangles, so the font-size runs large to give an ~16px mark. */
+  --node-chevron-size: 1.75rem; /* 28px */
   /* Field chevrons are CSS triangles (border-trick). In rem, not px: they were
      px so they'd ignore font scaling, but they now have to scale with the text
      they sit beside when the root size changes. Half the triangle's height. */

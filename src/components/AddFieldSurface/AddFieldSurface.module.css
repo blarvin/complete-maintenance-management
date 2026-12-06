@@ -35,9 +35,23 @@
     margin: 0;
     color: var(--text-secondary);
     cursor: pointer;
+    position: relative;
     /* Same nudge as `.datafieldChevron`: box centre sits 0.5em above baseline,
        cap-centre ~0.35em. */
     transform: translateY(0.15em);
+}
+
+/* Tap area: the ＋'s column plus the card padding to its left, full row height.
+   Unlike `.datafieldChevron::after` it stops at the label track, because here
+   the label is the name input — a different act. */
+.plusGlyph::after {
+    content: '';
+    position: absolute;
+    top: 50%;
+    left: calc(var(--space-3) * -1);
+    width: calc(var(--space-3) + var(--chevron-col-width) + var(--space-2));
+    height: var(--row-min-height);
+    transform: translateY(-50%);
 }
 
 .plusGlyph:hover {
@@ -90,6 +104,10 @@
     margin: 0;
     font: inherit;
     color: var(--text-primary);
+    /* Hit area the row's full height, layout unchanged: the padding grows the
+       input's box and the negative margin takes the same space back. */
+    padding-block: var(--row-pad-block);
+    margin-block: calc(var(--row-pad-block) * -1);
 }
 
 /* Darker than `--text-placeholder`, so the row is legible as an affordance
@@ -135,6 +153,7 @@
 }
 
 .rowName {
+    composes: tapTarget from '../../styles/touch.module.css';
     flex: 0 1 auto;
     font-family: inherit;
     font-size: var(--fs-body);
@@ -222,6 +241,7 @@
 }
 
 .createButton {
+    composes: tapTarget from '../../styles/touch.module.css';
     font-family: inherit;
     font-size: var(--fs-body);
     font-weight: 600;
@@ -239,6 +259,7 @@
 }
 
 .cancelButton {
+    composes: tapTarget from '../../styles/touch.module.css';
     font-family: inherit;
     font-size: var(--fs-body);
     color: var(--text-muted);

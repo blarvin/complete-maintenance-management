@@ -31,6 +31,7 @@
 /* The collapsible variant is a button; strip the chrome so it reads identically
    to the static heading above it. */
 .sectionToggle {
+    min-height: var(--tap-target-min);
     background: none;
     border: none;
     font-family: inherit;

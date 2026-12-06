@@ -39,6 +39,7 @@
 /* ── The box ────────────────────────────────────────────────────────────── */
 
 .chevron {
+    composes: tapTarget from './touch.module.css';
     flex: none;
     align-self: baseline;
     width: var(--chevron-col-width);

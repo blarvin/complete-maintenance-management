@@ -1,0 +1,30 @@
+/* Tap targets — hit areas bigger than what is drawn.
+
+   `.tapTarget` grows a small control's *hit area* to `--tap-target-min`
+   (44px: Apple HIG, WCAG 2.5.5) without growing its box, so a compact glyph or
+   a quiet text button stays compact on screen. The `::after` is transparent and
+   centred on the control; a tap on it lands on the control.
+
+   Pulled in with `composes: tapTarget from '../../styles/touch.module.css';` as
+   the first line of a single-class rule, so no component markup changes.
+
+   - The `position: relative` sits in `:where()` (zero specificity), so a host
+     that is already positioned (`absolute`, `fixed`) keeps its own.
+   - Not for a host whose own `::after` draws something.
+   - Centred means it spills equally on every side. Where that would cover a
+     neighbour with a *different* action, the host draws its own one-sided hit
+     area instead (see `.datafieldChevron::after`). */
+
+:where(.tapTarget) {
+    position: relative;
+}
+
+.tapTarget::after {
+    content: '';
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: max(100%, var(--tap-target-min));
+    height: max(100%, var(--tap-target-min));
+    transform: translate(-50%, -50%);
+}
