@@ -60,6 +60,11 @@ number present, and stops being that the moment the top item is resolved. So
 
 73.) **Is Field Details → Config a view or an editor?** The band shows the Definition's config read-only, with a *from Kind / Definition* line that links to both — so it is a view, though its name says "Config". Making it editable in place would make it an Element surface like any other, and needs the copy / fork / merge decisions (edit the Definition for everyone, or fork a per-Field copy, and how a fork later rejoins) — the same decisions #13 is open on, in a second location. Link fields sharpen it: a good link editor wants the address and the display text edited separately, which is two config-shaped values on one Field, and would naturally live in that band. Until decided, the band stays read-only and the provenance line stays a sentence. Raised in the readability pass's link restyle, 2026-12-07.
 
+74.) **Broken links need a look of their own, and a way to be known broken** — since 2026-12-07 a link value is drawn as a link (accent underline) whenever it has somewhere to go, so a dead one looks exactly like a live one until it is tapped. Two halves:
+- *Display*: a distinct broken style (e.g. muted text, dashed or struck underline, a marker), plus what a tap on it does — still try, or open the editor straight away.
+- *Detection*, which differs by kind. **Internal** is knowable locally: the target id resolves or not. Today only an id that never existed shows `(unresolved: …)`; a soft-deleted target still renders live (#28 — fix that first). **External** cannot be known until something tries the URL, and the browser cannot check it for us (cross-origin requests return opaque responses, so a 404 is invisible). Usual patterns: a server-side checker (scheduled or on save) that records status plus last-checked time; flagging on failure when a user follows it; a user-reported "mark broken"; or showing *last checked* rather than claiming *broken*. Needs a decision on where the status lives (on the Field's value, or beside it as metadata) and whether a server-side check is in Phase 1 scope at all.
+Raised by the user in the link restyle, 2026-12-07.
+
 
 ## Architecture
 
