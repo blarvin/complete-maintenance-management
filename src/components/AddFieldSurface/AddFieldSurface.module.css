@@ -35,9 +35,23 @@
     margin: 0;
     color: var(--text-secondary);
     cursor: pointer;
+    position: relative;
     /* Same nudge as `.datafieldChevron`: box centre sits 0.5em above baseline,
        cap-centre ~0.35em. */
     transform: translateY(0.15em);
+}
+
+/* Tap area: the ＋'s column plus the card padding to its left, full row height.
+   Unlike `.datafieldChevron::after` it stops at the label track, because here
+   the label is the name input — a different act. */
+.plusGlyph::after {
+    content: '';
+    position: absolute;
+    top: 50%;
+    left: calc(var(--space-3) * -1);
+    width: calc(var(--space-3) + var(--chevron-col-width) + var(--space-2));
+    height: var(--row-min-height);
+    transform: translateY(-50%);
 }
 
 .plusGlyph:hover {
@@ -57,7 +71,7 @@
 .plusMark {
     display: block;
     font-family: inherit;
-    font-size: var(--text-lg);
+    font-size: var(--fs-glyph);
     line-height: 0;
     transition: transform var(--duration-fast) var(--ease-default);
 }
@@ -90,6 +104,10 @@
     margin: 0;
     font: inherit;
     color: var(--text-primary);
+    /* Hit area the row's full height, layout unchanged: the padding grows the
+       input's box and the negative margin takes the same space back. */
+    padding-block: var(--row-pad-block);
+    margin-block: calc(var(--row-pad-block) * -1);
 }
 
 /* Darker than `--text-placeholder`, so the row is legible as an affordance
@@ -110,34 +128,39 @@
 /* Prose leading the Config band: what is being created, and where to change it.
    Quiet — it is chrome, not a knob, and nothing about it is stored. */
 .memo {
-    font-size: var(--text-xs);
+    font-size: var(--fs-meta);
     color: var(--text-muted);
     font-style: italic;
     padding-bottom: var(--space-2);
 }
 
+/* No gaps between rows: each head pads itself to --row-min-height, and the
+   disclosure chevrons' hit areas take that height (`--tap-target-block`,
+   touch.module.css), so they meet without overlapping the row above or below. */
 .kindRows {
+    --tap-target-block: var(--row-min-height);
     display: flex;
     flex-direction: column;
-    gap: var(--space-1);
 }
 
 .row {
     display: flex;
     flex-direction: column;
-    gap: var(--space-1);
 }
 
 .rowHead {
     display: flex;
     align-items: baseline;
     gap: var(--space-2);
+    line-height: var(--lh-body);
+    padding-block: var(--row-pad-block);
 }
 
 .rowName {
+    composes: tapTarget from '../../styles/touch.module.css';
     flex: 0 1 auto;
     font-family: inherit;
-    font-size: var(--text-sm);
+    font-size: var(--fs-body);
     color: var(--text-primary);
     background: none;
     border: none;
@@ -164,13 +187,13 @@
 
 .selectedMarker {
     flex: none;
-    font-size: var(--text-xs);
+    font-size: var(--fs-meta);
     line-height: 1;
     color: var(--accent);
 }
 
 .notice {
-    font-size: var(--text-xs);
+    font-size: var(--fs-meta);
     color: var(--text-placeholder);
     font-style: italic;
 }
@@ -194,12 +217,12 @@
     display: flex;
     flex-direction: column;
     padding-left: var(--chevron-col-width);
-    font-size: var(--text-xs);
+    font-size: var(--fs-meta);
     color: var(--text-muted);
 }
 
 .defId {
-    font-family: var(--font-mono, ui-monospace, monospace);
+    font-family: var(--font-mono);
     overflow-wrap: anywhere;
 }
 
@@ -208,7 +231,6 @@
 .nested {
     display: flex;
     flex-direction: column;
-    gap: var(--space-1);
     padding-left: var(--chevron-col-width);
 }
 
@@ -222,8 +244,9 @@
 }
 
 .createButton {
+    composes: tapTarget from '../../styles/touch.module.css';
     font-family: inherit;
-    font-size: var(--text-sm);
+    font-size: var(--fs-body);
     font-weight: 600;
     color: var(--accent);
     background: none;
@@ -239,8 +262,9 @@
 }
 
 .cancelButton {
+    composes: tapTarget from '../../styles/touch.module.css';
     font-family: inherit;
-    font-size: var(--text-sm);
+    font-size: var(--fs-body);
     color: var(--text-muted);
     background: none;
     border: none;
@@ -260,7 +284,7 @@
 }
 
 .error {
-    font-size: var(--text-xs);
+    font-size: var(--fs-meta);
     color: var(--destructive);
     padding-bottom: var(--space-2);
 }

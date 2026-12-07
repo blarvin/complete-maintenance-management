@@ -38,6 +38,9 @@ export type ValueCodec<T extends DataFieldValue> = {
     parse: (raw: string) => T | null;
     /** Optional post-parse validation (throw to reject). Runs before commit. */
     validate?: (value: T | null) => void;
+    /** Link kinds: the travel act, or null when there is nowhere to go
+     *  (see `UseFieldEditOptions.follow`). */
+    follow?: () => (() => void) | null;
 };
 
 export function useValueSlot<T extends DataFieldValue>(
@@ -57,6 +60,7 @@ export function useValueSlot<T extends DataFieldValue>(
         validate: codec.validate,
         rootRef: props.rootRef,
         pendingMode: props.pendingMode,
+        follow: codec.follow,
     });
 
     useFieldValueSync<T>(props.id, edit.setCurrentValue);

@@ -9,7 +9,12 @@
     grid-template-columns: subgrid;
     grid-column: details-chevron / end;
     align-items: baseline;
-    font-size: var(--text-sm);
+    font-size: var(--fs-body);
+    line-height: var(--lh-body);
+    /* One line of body text centred in --row-min-height (40px): the row is the
+       tap target's height without the text growing. Wrapped values and expanded
+       details just make the row taller. */
+    padding-block: var(--row-pad-block);
     position: relative;
     /* Caret handling via .no-caret class in JSX */
 }
@@ -64,7 +69,7 @@
 .constructionField {
     display: grid;
     grid-template-columns: var(--label-width) 1fr;
-    font-size: var(--text-sm);
+    font-size: var(--fs-body);
     gap: var(--space-2);
     align-items: baseline;
 }
@@ -91,9 +96,25 @@
     margin: 0;
     color: var(--border-default);
     cursor: pointer;
+    position: relative;
     /* Box center sits 0.5em above baseline; cap-center sits ~0.35em above
        baseline. Drop 0.15em to land triangle-center on cap-center. */
     transform: translateY(0.15em);
+}
+
+/* The tap area. The column is only --chevron-col-width wide, so the hit area
+   runs one way — right, across the label, which is not itself a control — and
+   left into the card's padding. Tapping a field's name opens its details. It
+   never reaches the value (that's a different act: editing). Full row height,
+   centred on the glyph. Column gap mirrors FieldList's `column-gap`. */
+.datafieldChevron::after {
+    content: '';
+    position: absolute;
+    top: 50%;
+    left: calc(var(--space-3) * -1);
+    width: calc(var(--space-3) + var(--chevron-col-width) + var(--space-2) + var(--label-width));
+    height: var(--row-min-height);
+    transform: translateY(-50%);
 }
 
 .datafieldChevron::before {
@@ -171,61 +192,23 @@
    `.datafieldValue` is also worn by the read-only config renderers, but those
    draw inside a band body (`DetailBands.module.css` → `.sectionBody`) — a plain
    block, not a grid item — where these two properties are simply ignored. */
+/* Values wrap — they are what the user came to read — and `anywhere` breaks
+   unbroken strings (serials, part codes, URLs) inside the cell instead of
+   letting them spill past it, where the card's `overflow: hidden` clipped
+   them. `min-width: 0` lets the item shrink to its track. */
 .datafieldValue {
     grid-column: value / history-chevron;
     grid-row: 1;
     color: var(--text-secondary);
-}
-
-/* external-link at rest: the value surface and the open-link target side by side
-   in the one value cell (see ExternalLinkField — *two targets, two acts*). The
-   row takes the grid placement so the text inside it can be a plain flex child;
-   `.datafieldValue`'s own `grid-column` / `grid-row` are simply ignored there,
-   the same way they are inside a config band body. */
-.datafieldLinkRow {
-    grid-column: value / history-chevron;
-    grid-row: 1;
-    display: flex;
-    align-items: baseline;
-    gap: var(--space-2);
-    min-width: 0;
-}
-
-/* A long URL must wrap inside the cell rather than widen the shared track. */
-.datafieldLinkRow .datafieldValue {
-    flex: 1 1 auto;
     min-width: 0;
     overflow-wrap: anywhere;
 }
 
-/* The travel affordance, worn by both link kinds: `external-link`'s `↗` (an
-   anchor, opens a tab) and `internal-link`'s `→` (a button, reveals the target
-   where it lives). One class because it is one role — the only thing in the row
-   that leaves it — so the resets cover both element types. */
-.datafieldLinkOpen {
-    flex: none;
-    color: var(--accent);
-    text-decoration: none;
-    line-height: 1;
-    padding: 0 var(--space-1);
-    background: none;
-    border: none;
-    font: inherit;
-    /* Deliberately larger and heavier than the row's text: it is a target, not a
-       word, and at `--text-sm` regular weight the glyph read as punctuation. */
-    font-size: var(--text-base);
-    font-weight: 700;
-    cursor: pointer;
-}
-
-.datafieldLinkOpen:hover {
-    text-decoration: underline;
-}
-
-.datafieldLinkOpen:focus-visible {
-    outline: var(--focus-ring);
-    outline-offset: var(--focus-offset);
-    border-radius: var(--radius-sm);
+/* A link kind's value once it has somewhere to go (a resolved target, a safe
+   URL): drawn as a link, because a single tap follows it (useFieldEdit →
+   `follow`). The value keeps its own text colour; the underline says "link". */
+.datafieldLink {
+    composes: link from '../../styles/link.module.css';
 }
 
 /* Underline shows only while focused — both the focusable display element
@@ -238,12 +221,20 @@ input.datafieldValue:focus {
 /* Non-button focusable element - caret handled via .no-caret class in JSX */
 .datafieldValueEditable {
     cursor: pointer;
-    /* `none` (not `manipulation`) is required: Android Chrome interprets
-       double-tap on long text as a word-selection gesture even with
-       user-select: none, and the resulting selection focus dismisses the
-       just-opened keyboard. `none` disables every native touch gesture on this
-       element; the page still scrolls fine when touched outside the value. */
-    touch-action: none;
+    /* As wide as its text, not the whole value column: the box is a tap target
+       for editing, so empty column beside a short value ("Empty", "2.4 L")
+       shouldn't be one. Long values still wrap at the column edge. */
+    justify-self: start;
+    /* `manipulation`: the page can pan from here, double-tap zoom is off.
+       This was `none`, because Android Chrome treated a double-tap on long text
+       as word selection (even with user-select: none) and the selection's focus
+       dismissed the just-opened keyboard — but `none` also meant no scroll could
+       start on a value, which in an expanded card is most of the screen. The
+       Android guard now lives in the gesture: edits fire on a *completed* tap
+       and the second tap's touchend is `preventDefault`ed (hooks/useDoubleTap.ts
+       → `useTap`), so a scroll never edits and the selection default is
+       cancelled. */
+    touch-action: manipulation;
     user-select: none;
     -webkit-user-select: none;
     -webkit-tap-highlight-color: transparent;
@@ -285,8 +276,8 @@ textarea.datafieldTextarea {
     /* `field-sizing: content` (Chromium 123+) auto-grows to fit content; the
        min-height fallback keeps multi-line feel on browsers without it. */
     field-sizing: content;
-    min-height: calc(var(--text-sm) * 1.4 * 4);
-    line-height: 1.4;
+    min-height: calc(var(--lh-body) * 1em * 4);
+    line-height: var(--lh-body);
 }
 
 .datafieldPlaceholder {
@@ -331,6 +322,8 @@ textarea.datafieldTextarea {
 }
 
 .linkResult {
+    min-height: var(--tap-target-min);
+    overflow-wrap: anywhere;
     display: flex;
     flex-direction: column;
     align-items: flex-start;
@@ -354,16 +347,16 @@ textarea.datafieldTextarea {
 }
 
 .linkResultName {
-    font-size: var(--text-base);
+    font-size: var(--fs-body);
 }
 
 .linkResultPath {
     color: var(--text-muted);
-    font-size: var(--text-sm);
+    font-size: var(--fs-secondary);
 }
 
 .linkResultEmpty {
     padding: var(--space-4) var(--space-6);
     color: var(--text-muted);
-    font-size: var(--text-sm);
+    font-size: var(--fs-body);
 }

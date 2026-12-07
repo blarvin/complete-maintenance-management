@@ -83,7 +83,7 @@ describe('committing a field edit', () => {
 
         // A `pendingMode` row opens on a *single* tap — there is no persisted
         // value to protect, so the double-tap guard is skipped (useFieldEdit →
-        // valuePointerDown).
+        // valueTap).
         const slot = () => cy.get(NAME).first().parent().find('div[role="button"]').first();
         slot().click();
         cy.focused().should('have.prop', 'tagName', 'INPUT');

@@ -1,11 +1,12 @@
 /* UpButton component styles */
 
 .upButton {
-    width: var(--child-indent);
-    height: var(--node-min-height);
-    min-width: var(--child-indent);
+    width: var(--tap-target-min);
+    height: 100%;
+    min-height: var(--node-min-height);
+    min-width: var(--tap-target-min);
     background: var(--bg-surface);
-    font-size: var(--text-xl);
+    font-size: var(--fs-glyph);
     cursor: pointer;
     display: grid;
     place-items: center;

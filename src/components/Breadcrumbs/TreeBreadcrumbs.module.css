@@ -2,23 +2,33 @@
     display: flex;
     flex-wrap: wrap;
     gap: var(--space-1);
-    font-size: var(--text-sm);
+    font-size: var(--fs-secondary);
     color: var(--text-muted);
     margin-bottom: var(--space-2);
 }
 
+/* Each crumb line is a tap target's height; a deep trail wraps onto more
+   lines rather than shrinking them. */
 .segment {
     display: flex;
     align-items: center;
+    min-height: var(--tap-target-min);
     gap: var(--space-1);
 }
 
+/* Navigation, so a long name ellipsizes rather than wraps: the trail stays a
+   trail, and the full name is in the node header once you're there. */
 .label {
     font: inherit;
     color: inherit;
+    max-width: 10em;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
 }
 
 .ancestor {
+    align-self: stretch;
     border: none;
     background: none;
     padding: 0;
@@ -28,13 +38,13 @@
 
 .ancestor:hover,
 .ancestor:focus-visible {
-    color: var(--text-default);
+    color: var(--text-primary);
     outline: none;
 }
 
 .current {
     font-weight: 600;
-    color: var(--text-default);
+    color: var(--text-primary);
 }
 
 .separator {

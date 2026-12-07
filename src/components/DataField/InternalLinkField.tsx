@@ -5,18 +5,20 @@
  * display resolves it live (via `resolveEdge`) and shows the target's name. First
  * consumer of the Edges resolver in the capability engine.
  *
- * **Two targets, two acts** (2026-08-16), the same split as `external-link`: the
- * resolved name is the value surface and double-taps into the editor, while the
- * `→` beside it is the only thing that travels. It appears **only once the target
- * resolves** — there is nowhere to go otherwise — which mirrors `external-link`
- * withholding its `↗` from a value that is not a safe URL.
+ * **One tap follows, two edit** (2026-12-07), the same as `external-link`: the
+ * resolved name is drawn as a link and is both targets — a single tap travels,
+ * a double-tap opens the editor (`useFieldEdit` → `follow`). It replaced a
+ * separate `→` beside the value (2026-08-16), which kept the two acts on two
+ * targets but read as one more glyph rather than as a link. The value is drawn
+ * as a link **only once the target resolves** — there is nowhere to go
+ * otherwise — and then a single tap does nothing, as on any other value.
  *
- * The one deliberate asymmetry: **no `→` while drafting.** Opening an external
- * URL puts it in a new tab and leaves the draft standing; leaving the current
- * view would discard an in-memory draft that has not been committed. Leaving is
- * safe, travelling is not.
+ * The one deliberate asymmetry: **no travel while drafting.** Opening an
+ * external URL puts it in a new tab and leaves the draft standing; leaving the
+ * current view would discard an in-memory draft that has not been committed.
+ * Leaving is safe, travelling is not.
  *
- * **`→` reveals, it does not re-root** (2026-08-16). One glyph, one behaviour,
+ * **Travel reveals, it does not re-root** (2026-08-16). One act,
  * whatever the target's kind: `revealElement` brings the *owner* into view, opens
  * its card, and the arriving row centres and flashes itself. A node target is
  * then one tap from being re-rooted, and a Field target works at all — travelling
@@ -74,14 +76,18 @@ export const InternalLinkField = (props: InternalLinkFieldProps) => {
         hasValue,
         editValue,
         setEditInputRef,
-        valuePointerDown,
+        valueTap,
         valueKeyDown,
         inputPointerDown,
         inputKeyDown,
         inputChange,
         save,
         cancel,
-    } = useValueSlot<InternalLinkValue>(props, { format: formatTarget, parse: parseTarget });
+    } = useValueSlot<InternalLinkValue>(props, {
+        format: formatTarget,
+        parse: parseTarget,
+        follow: () => (canTravel() ? travel : null),
+    });
 
     // === Search-to-pick ===
     // The box holds a *query*, never the edit buffer: the buffer only ever
@@ -111,7 +117,7 @@ export const InternalLinkField = (props: InternalLinkFieldProps) => {
     const shortPath = (path: string[]) => path.slice(-3, -1).join(' / ');
 
     /** The whole resolved Element, not just its name: the path needs `parentId`
-     *  and `kind`, and `→` needs `parentId` to know where to stand. */
+     *  and `kind`, and travel needs `parentId` to know where to stand. */
     const [target, setTarget] = createSignal<Element | null>(null);
 
     /**
@@ -129,8 +135,8 @@ export const InternalLinkField = (props: InternalLinkFieldProps) => {
      * **What that does not yet buy** (corrected 2026-08-16). The subscription
      * fires, but `resolveEdge` → `getElementById` is a bare `db.elements.get`,
      * which — unlike `getChildren` beside it — returns soft-deleted rows. A
-     * deleted target therefore keeps resolving and keeps rendering as live, `→`
-     * and all; only an id that never existed reaches `(unresolved: …)`. That is
+     * deleted target therefore keeps resolving and keeps rendering as live,
+     * link and all; only an id that never existed reaches `(unresolved: …)`. That is
      * the resolver-status item in ISSUES → Architecture.
      *
      * The rename half **is** live as of 2026-08-22: inline node rename gave
@@ -187,8 +193,8 @@ export const InternalLinkField = (props: InternalLinkFieldProps) => {
     const pathTitle = () => pathSegments().join(' / ');
 
     /** Travel to the target — a reveal, not a re-root, so it costs you nothing
-     *  if it wasn't what you wanted. An FSM transition, not a URL, hence a
-     *  button. Offered only for a resolved target on a persisted row. */
+     *  if it wasn't what you wanted. Offered only for a resolved target on a
+     *  persisted row. */
     const canTravel = () => !props.pendingMode && !!target();
 
     const travel = () => {
@@ -203,44 +209,29 @@ export const InternalLinkField = (props: InternalLinkFieldProps) => {
         <Show
             when={isEditing()}
             fallback={
-                <div class={styles.datafieldLinkRow}>
-                    <div
-                        classList={{
-                            [styles.datafieldValue]: true,
-                            [styles.datafieldValueUnderlined]: hasValue(),
-                            [styles.datafieldValueEditable]: true,
-                            'no-caret': true,
-                        }}
-                        onPointerDown={valuePointerDown}
-                        onKeyDown={valueKeyDown}
-                        tabIndex={0}
-                        role="button"
-                        aria-labelledby={labelId()}
-                        aria-description="Press Enter to edit"
-                        title={target() ? pathTitle() : displayValue()}
+                <div
+                    classList={{
+                        [styles.datafieldValue]: true,
+                        [styles.datafieldValueUnderlined]: hasValue(),
+                        [styles.datafieldValueEditable]: true,
+                        [styles.datafieldLink]: canTravel(),
+                        'no-caret': true,
+                    }}
+                    onTouchStart={valueTap.onTouchStart}
+                    onTouchEnd={valueTap.onTouchEnd}
+                    onClick={valueTap.onClick}
+                    onKeyDown={valueKeyDown}
+                    tabIndex={0}
+                    role={canTravel() ? 'link' : 'button'}
+                    aria-labelledby={labelId()}
+                    aria-description={canTravel() ? 'Press Enter to show it, Space to edit' : 'Press Enter to edit'}
+                    title={target() ? pathTitle() : displayValue()}
+                >
+                    <Show
+                        when={hasValue()}
+                        fallback={<span class={styles.datafieldPlaceholder}>No link</span>}
                     >
-                        <Show
-                            when={hasValue()}
-                            fallback={<span class={styles.datafieldPlaceholder}>No link</span>}
-                        >
-                            {target() ? pathLabel() : `(unresolved: ${displayValue()})`}
-                        </Show>
-                    </div>
-
-                    <Show when={canTravel()}>
-                        <button
-                            type="button"
-                            class={styles.datafieldLinkOpen}
-                            title={`Show ${pathTitle()}`}
-                            aria-label={`Show ${pathTitle()}`}
-                            onPointerDown={(e) => e.stopPropagation()}
-                            onClick={(e) => {
-                                e.stopPropagation();
-                                travel();
-                            }}
-                        >
-                            →
-                        </button>
+                        {target() ? pathLabel() : `(unresolved: ${displayValue()})`}
                     </Show>
                 </div>
             }

@@ -7,6 +7,7 @@
  * - `await window.__wipeDefinitions()`  — drop the Library and reload; the pack re-seeds
  * - `await window.__wipeLocal()`        — delete the whole local DB and reload
  * - `await window.__mintDemoTree()`     — mint the dev example asset tree
+ * - `await window.__mintStressTree()`   — mint a long-content, 7-deep layout fixture
  * - `await window.__mintDemoPeople()`   — mint the dev example organisation (roles, teams, people)
  *
  * Gated on `DEV_TOOLS_ENABLED` (utils/devMode), so an ordinary visit to the
@@ -22,6 +23,7 @@ import { clearStorage } from '../storage/initStorage';
 import { BOOTSTRAP_POPULATIONS, bootstrapKey } from '../services/bootstrap';
 import { isDefinitionRow } from '../libraryChrome';
 import { mintDemoTree } from '../fixtures/demoTree';
+import { mintStressTree } from '../fixtures/stressTree';
 import { mintDemoPeople } from '../fixtures/demoPeople';
 import { DEV_TOOLS_ENABLED } from '../../utils/devMode';
 
@@ -142,6 +144,22 @@ export function initializeDevTools(): void {
   };
 
   /**
+   * Mint the layout stress fixture (src/data/fixtures/stressTree.ts) — long
+   * titles, unbroken strings, an over-wide label and a 7-deep chain, for
+   * checking wrap / ellipsis / overflow at phone width. Idempotent.
+   */
+  w.__mintStressTree = async () => {
+    try {
+      const result = await mintStressTree();
+      console.log('[DevTools]', result);
+      return result;
+    } catch (err) {
+      console.error('[DevTools] Mint stress tree failed:', err);
+      throw err;
+    }
+  };
+
+  /**
    * Mint the dev example organisation (src/data/fixtures/demoPeople.ts) — roles,
    * teams and people under My Maintenance App → Organisation, through the command
    * bus. Run `__mintDemoTree()` first to include the job-scoped role. Idempotent.
@@ -158,6 +176,6 @@ export function initializeDevTools(): void {
   };
 
   console.log(
-    '[DevTools] Console helpers: window.__sync(), __syncStatus(), __wipeDefinitions(), __wipeLocal(), __mintDemoTree(), __mintDemoPeople()'
+    '[DevTools] Console helpers: window.__sync(), __syncStatus(), __wipeDefinitions(), __wipeLocal(), __mintDemoTree(), __mintStressTree(), __mintDemoPeople()'
   );
 }

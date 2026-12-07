@@ -8,11 +8,12 @@
 .rows {
     display: flex;
     flex-direction: column;
-    gap: var(--space-1);
+    /* No gap: rows are --tap-target-min tall, so their chevrons' hit areas
+       meet without overlapping. */
     /* One height for every control, so a checkbox row is exactly as tall as a
        text row. Resolved against each control's own font-size, which is
-       `--text-sm` for all of them. */
-    --entry-height: 1.45em;
+       `--fs-body` for all of them. */
+    --entry-height: 2.25rem;
 }
 
 /* `center`, not `baseline`. A replaced element takes its bottom margin edge as
@@ -24,13 +25,13 @@
     display: flex;
     align-items: center;
     gap: var(--space-2);
-    font-size: var(--text-sm);
-    min-height: 1.6em;
+    font-size: var(--fs-body);
+    min-height: var(--tap-target-min);
 }
 
 .label {
     flex: 0 0 auto;
-    min-width: 118px;
+    min-width: var(--label-width);
     color: var(--text-muted);
     cursor: pointer;
 }
@@ -55,7 +56,7 @@
     max-width: 24ch;
     height: var(--entry-height);
     font: inherit;
-    font-size: var(--text-sm);
+    font-size: var(--fs-body);
     color: var(--text-primary);
     background: var(--bg-surface);
     border: none;
@@ -149,9 +150,10 @@
 }
 
 .remove {
+    composes: tapTarget from '../../styles/touch.module.css';
     flex: none;
     font-family: inherit;
-    font-size: var(--text-sm);
+    font-size: var(--fs-body);
     line-height: 1;
     color: var(--text-muted);
     background: none;
@@ -165,8 +167,9 @@
 }
 
 .addItem {
+    composes: tapTarget from '../../styles/touch.module.css';
     font-family: inherit;
-    font-size: var(--text-sm);
+    font-size: var(--fs-body);
     color: var(--accent);
     background: none;
     border: none;

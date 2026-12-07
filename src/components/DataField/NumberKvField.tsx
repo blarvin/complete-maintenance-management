@@ -126,7 +126,7 @@ const NumberKvBody = (props: NumberKvFieldProps & { config: NumberKvConfig }) =>
         editValue,
         currentValue,
         setEditInputRef,
-        valuePointerDown,
+        valueTap,
         valueKeyDown,
         inputPointerDown,
         inputBlur,
@@ -163,7 +163,9 @@ const NumberKvBody = (props: NumberKvFieldProps & { config: NumberKvConfig }) =>
                         'no-caret': true,
                     }}
                     data-state={state()}
-                    onPointerDown={valuePointerDown}
+                    onTouchStart={valueTap.onTouchStart}
+                    onTouchEnd={valueTap.onTouchEnd}
+                    onClick={valueTap.onClick}
                     onKeyDown={valueKeyDown}
                     tabIndex={0}
                     role="button"

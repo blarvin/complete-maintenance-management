@@ -31,14 +31,19 @@
     grid-column: value / history-chevron;
     position: relative;
     align-items: baseline;
-    font-size: var(--text-sm);
+    align-content: center;
+    min-height: var(--tap-target-min);
+    padding-block: var(--space-2);
+    font-size: var(--fs-secondary);
     border: none;
     border-top: var(--border-width-thin) solid var(--border-subtle);
     background: var(--bg-surface);
     text-align: left;
     cursor: pointer;
     font-family: inherit;
-    touch-action: none;
+    /* Pan allowed (it was `none`, which stopped a scroll starting on any
+       history entry); selection is on click, which a scroll never produces. */
+    touch-action: manipulation;
     user-select: none;
     -webkit-user-select: none;
     -webkit-tap-highlight-color: transparent;
@@ -84,11 +89,12 @@
    appears, and so no grid column has to be reserved for it. Sits in the left
    gutter (the ::before band) of the selected row, vertically centered. */
 .revertButton {
+    composes: tapTarget from '../../styles/touch.module.css';
     position: absolute;
     top: 50%;
     right: 103%;
     transform: translateY(-50%);
-    margin-right: 4px;
+    margin-right: var(--space-2);
     appearance: none;
     background: var(--bg-surface);
     /* Was `--border-strong`, which is defined nowhere — an invalid `var()`
@@ -101,7 +107,7 @@
     height: 1rem;
     line-height: 1;
     padding: 0;
-    font-size: 0.7rem;
+    font-size: var(--fs-meta);
     color: var(--text-primary);
     cursor: pointer;
     display: inline-flex;
@@ -120,7 +126,7 @@
 .historyValue {
     grid-column: value;     /* aligns with outer `value` */
     color: var(--text-secondary);
-    overflow-wrap: break-word;
+    overflow-wrap: anywhere;
     min-width: 0;
 }
 
@@ -134,8 +140,8 @@
     justify-self: end;
     text-align: right;
     color: var(--text-metadata);
-    font-size: var(--text-sm); /* match .metadata above for visual alignment */
-    overflow-wrap: break-word;
+    font-size: var(--fs-meta); /* match the live row's .metadata */
+    overflow-wrap: anywhere;
     min-width: 0;
 }
 

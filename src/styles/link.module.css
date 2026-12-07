@@ -1,0 +1,14 @@
+/* Links — anything whose tap takes you somewhere.
+
+   A fine accent underline under text that keeps its own colour: the web's
+   signal, in the one hue the Style Guide reserves for links and focus. Worn by
+   the link kinds' values and by Field Details' provenance line. Pulled in with
+   `composes: link from '…/styles/link.module.css';`. */
+
+.link {
+    text-decoration-line: underline;
+    text-decoration-color: var(--link-underline-color);
+    text-decoration-thickness: var(--link-underline-thickness);
+    text-underline-offset: var(--link-underline-offset);
+    cursor: pointer;
+}

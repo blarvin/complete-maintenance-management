@@ -26,7 +26,7 @@
 import { onMount, onCleanup, createMemo, type Accessor } from 'solid-js';
 import { getSnackbarService } from '../services/snackbar';
 import { commitFieldValue } from '../data/services/commitFieldValue';
-import { useDoubleTap } from './useDoubleTap';
+import { useDoubleTap, useTap, DOUBLE_TAP_THRESHOLD_MS, type TapHandlers } from './useDoubleTap';
 import { useFocusManager, BLUR_SUPPRESS_WINDOW_MS } from './useFocusManager';
 import { useAppState, useAppTransitions, selectors } from '../state/appState';
 import { useEditableValue } from './useEditableValue';
@@ -51,6 +51,14 @@ export type UseFieldEditOptions<T extends DataFieldValue> = {
      * additionally auto-enters edit mode and focuses the input on mount.
      */
     pendingMode?: PendingMode<T>;
+    /**
+     * A link kind's travel act. When it returns an action, a *single* tap on the
+     * display value follows the link and a double-tap still edits — the web's
+     * look, with the accidental-brush guard kept (see `valueTap`). Returning
+     * null (nothing to go to: unresolved target, unsafe URL, a draft row) leaves
+     * the value as an ordinary double-tap-to-edit surface with no delay.
+     */
+    follow?: () => (() => void) | null;
 };
 
 export type UseFieldEditResult<T extends DataFieldValue> = {
@@ -67,7 +75,8 @@ export type UseFieldEditResult<T extends DataFieldValue> = {
     beginEdit: () => void;
     save: () => Promise<void>;
     cancel: () => void;
-    valuePointerDown: (ev: PointerEvent | MouseEvent) => void;
+    /** Tap handlers for the display value: wire all three (see `useTap`). */
+    valueTap: TapHandlers;
     valueKeyDown: (e: KeyboardEvent) => void;
     inputPointerDown: (ev: PointerEvent | MouseEvent) => void;
     inputBlur: () => void;
@@ -269,23 +278,56 @@ export function useFieldEdit<T extends DataFieldValue>(options: UseFieldEditOpti
      *
      * `checkDoubleTap` is skipped rather than ignored: its tap state feeds only
      * this decision, and nothing else reads it.
+     *
+     * Judged on a *completed* tap (`useTap`), not on pointerdown, so a touch
+     * that becomes a scroll never opens the editor and the value can let the
+     * page pan from it.
+     *
+     * **Links: one tap follows, two edit.** A single tap can only be told from
+     * the first half of a double once the double-tap window has passed, so the
+     * follow waits `DOUBLE_TAP_THRESHOLD_MS` and a second tap inside it cancels
+     * the wait and edits instead. That wait is the whole cost: the follow lands
+     * ~0.3s after the finger lifts.
      */
-    const valuePointerDown = (ev: PointerEvent | MouseEvent) => {
+    let followTimer: ReturnType<typeof setTimeout> | undefined;
+    const clearFollow = () => {
+        if (followTimer !== undefined) clearTimeout(followTimer);
+        followTimer = undefined;
+    };
+    onCleanup(clearFollow);
+
+    const valueTap = useTap((x, y, ev) => {
         if (appState.editingElementId === options.fieldId) return;
-        const x = ev.clientX ?? 0;
-        const y = ev.clientY ?? 0;
-        if (options.pendingMode || checkDoubleTap(x, y)) {
-            // Cancel the compatibility mousedown: beginEdit swaps the display
-            // element for the input synchronously, so the browser's post-
-            // pointerdown focus action would target a stale hit-test and steal
-            // focus from the just-focused input (killing the edit via blur).
+        const isDouble = options.pendingMode ? false : checkDoubleTap(x, y);
+        const go = options.pendingMode ? null : options.follow?.() ?? null;
+        if (go && !isDouble) {
+            clearFollow();
+            followTimer = setTimeout(() => {
+                followTimer = undefined;
+                go();
+            }, DOUBLE_TAP_THRESHOLD_MS);
+            return;
+        }
+        if (options.pendingMode || isDouble) {
+            clearFollow();
+            // On a touchend this cancels the synthesised mouse events and click
+            // (which would land on the input that has just replaced the display
+            // element) and the second tap's default action — on Android, a word
+            // selection that steals focus from the editor and drops the keyboard.
             ev.preventDefault();
             beginEdit();
         }
-    };
+    });
 
     const valueKeyDown = (e: KeyboardEvent) => {
         if (appState.editingElementId === options.fieldId) return;
+        // On a link, Enter follows (as on the web) and Space edits.
+        const go = options.pendingMode ? null : options.follow?.() ?? null;
+        if (go && e.key === 'Enter') {
+            e.preventDefault();
+            go();
+            return;
+        }
         if (e.key === 'Enter' || e.key === ' ') {
             e.preventDefault();
             beginEdit();
@@ -303,7 +345,7 @@ export function useFieldEdit<T extends DataFieldValue>(options: UseFieldEditOpti
         beginEdit,
         save,
         cancel,
-        valuePointerDown,
+        valueTap,
         valueKeyDown,
         inputPointerDown,
         inputBlur,

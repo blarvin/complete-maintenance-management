@@ -83,7 +83,7 @@ export const rename = (from: string, to: string) => {
 
 /** The value cell of the nth field labelled `label` (0-based). */
 export const fieldValue = (label: string, nth = 0) =>
-    cy.get('label').filter((_, el) => el.textContent === `${label}:`).eq(nth).parent().find('div[role="button"]').first();
+    cy.get('label').filter((_, el) => el.textContent === `${label}:`).eq(nth).parent().find('div[role="button"], div[role="link"]').first();
 
 /** Edit a text field by keyboard (Enter opens, Enter saves), as core-loop does. */
 export const editText = (label: string, value: string) => {

@@ -75,7 +75,7 @@ export const TreeNodeConstruction = (props: TreeNodeConstructionProps) => {
     };
 
     const titleId = () => `node-title-${props.id}`;
-    const indentVar = () => props.isChildConstruction ? '18px' : '50px';
+    const indentVar = () => props.isChildConstruction ? 'var(--datacard-indent-child)' : 'var(--datacard-indent-root)';
 
     return (
         <div class={styles.nodeWrapper} style={{ '--datacard-indent': indentVar() }}>

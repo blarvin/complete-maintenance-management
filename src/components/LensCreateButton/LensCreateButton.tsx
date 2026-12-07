@@ -2,7 +2,7 @@
  * LensCreateButton — the quiet create affordance for a lens surface (#5 container
  * half). A `Jobs` lens is the place you create jobs, the same way the "+ Add Fields"
  * trigger is the place you add fields — so this borrows that trigger's skin
- * (`--text-sm`, weight 600, secondary, underline-on-hover) rather than the prominent
+ * (`--fs-body`, weight 600, secondary, underline-on-hover) rather than the prominent
  * `CreateNodeButton`.
  *
  * It always **names its target** ("Create New Job on Compressor #3") so where the

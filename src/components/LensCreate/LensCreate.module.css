@@ -6,7 +6,7 @@
     display: flex;
     align-items: baseline;
     gap: var(--space-1);
-    font-size: var(--text-sm);
+    font-size: var(--fs-body);
     margin-top: var(--space-1);
 }
 
@@ -52,6 +52,9 @@
     color: inherit;
     caret-color: auto;
     touch-action: manipulation;
+    /* Full-row hit area, layout unchanged (see AddFieldSurface `.nameInput`). */
+    padding-block: var(--row-pad-block);
+    margin-block: calc(var(--row-pad-block) * -1);
 }
 
 .nameInput:focus {

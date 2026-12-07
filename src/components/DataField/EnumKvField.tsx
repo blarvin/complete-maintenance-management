@@ -18,7 +18,7 @@
 import { Show, For, createSignal, createEffect, createMemo, createResource, onMount, onCleanup, type Accessor } from 'solid-js';
 import { getDefinitionQueries } from '../../data/queries';
 import { commitFieldValue } from '../../data/services/commitFieldValue';
-import { useDoubleTap } from '../../hooks/useDoubleTap';
+import { useDoubleTap, useTap } from '../../hooks/useDoubleTap';
 import { useFieldValueSync } from '../../hooks/useFieldValueSync';
 import { useAppState, useAppTransitions, selectors } from '../../state/appState';
 import type { EnumKvConfig } from '../../data/models';
@@ -221,20 +221,18 @@ export const EnumKvField = (props: EnumKvFieldProps) => {
         otherInputEl?.focus();
     });
 
-    // One tap in pendingMode, double-tap once persisted — see the note on
-    // `useFieldEdit`'s `valuePointerDown`, which this mirrors for the popover.
-    const handleTriggerPointerDown = (ev: PointerEvent | MouseEvent) => {
+    // One tap in pendingMode, double-tap once persisted, judged on a completed
+    // tap — see the note on `useFieldEdit`'s `valueTap`, which this mirrors for
+    // the popover.
+    const triggerTap = useTap((x, y, ev) => {
         if (isOpen()) return;
-        const x = ev.clientX ?? 0;
-        const y = ev.clientY ?? 0;
         if (props.pendingMode || checkDoubleTap(x, y)) {
-            // Cancel the compatibility mousedown: its focus default action runs
-            // after the open-transition effect focused the first option and
-            // would otherwise steal focus back to the trigger.
+            // On a touchend: cancel the synthesised mouse events, whose focus
+            // default would steal focus back from the first option.
             ev.preventDefault();
             open();
         }
-    };
+    });
 
     const handleTriggerKeyDown = (e: KeyboardEvent) => {
         if (e.key === 'Enter' || e.key === ' ' || e.key === 'ArrowDown') {
@@ -281,7 +279,9 @@ export const EnumKvField = (props: EnumKvFieldProps) => {
                     [styles.datafieldValueEditable]: true,
                     'no-caret': true,
                 }}
-                onPointerDown={handleTriggerPointerDown}
+                onTouchStart={triggerTap.onTouchStart}
+                onTouchEnd={triggerTap.onTouchEnd}
+                onClick={triggerTap.onClick}
                 onKeyDown={handleTriggerKeyDown}
                 tabIndex={0}
                 role="button"

@@ -12,7 +12,7 @@
 .row {
     display: flex;
     gap: var(--space-2);
-    font-size: var(--text-xs);
+    font-size: var(--fs-meta);
 }
 
 .label {
@@ -21,7 +21,9 @@
 }
 
 .value {
+    min-width: 0;
     color: var(--text-metadata);
+    overflow-wrap: anywhere;
 }
 
 /* Provenance, and the ways to the Library: these values belong to the Kind and
@@ -40,28 +42,33 @@
    spaces, which is the right break for a line that can outrun a deeply nested
    Config band at phone width (ISSUES #38). */
 .provenance {
-    font-size: var(--text-xs);
+    font-size: var(--fs-secondary);
     color: var(--text-placeholder);
     font-style: italic;
     margin-top: var(--space-1);
 }
 
-/* Deliberately keeps the aside's weight rather than wearing `--accent` like the
-   link kinds' `↗` / `→` glyphs: these are *places to go back to*, not one of the
-   row's two acts, and colouring them would promote a footnote to a control. The
-   underline on hover/focus is the whole affordance. */
+/* The two names are links and look it (2026-12-07): body-coloured upright text
+   with the shared accent underline. Until then they kept the aside's muted
+   italic, on the reasoning that colour would promote a footnote to a control —
+   but a link that looks like prose is not found, and these *are* controls.
+
+   Vertical padding grows the visible box toward the hit area; the separator's
+   margins keep the two names' hit areas (each ≥44px wide, touch.module.css)
+   from meeting over the `/`. */
 .sourceLink {
+    composes: tapTarget from '../../styles/touch.module.css';
+    composes: link from '../../styles/link.module.css';
     background: none;
     border: none;
-    padding: 0;
+    padding: var(--space-2) 0;
     font: inherit;
-    color: inherit;
-    cursor: pointer;
+    font-style: normal;
+    color: var(--text-primary);
 }
 
-.sourceLink:hover {
-    color: var(--text-metadata);
-    text-decoration: underline;
+.separator {
+    margin-inline: var(--space-6);
 }
 
 .sourceLink:focus-visible {
@@ -71,7 +78,7 @@
 }
 
 .empty {
-    font-size: var(--text-xs);
+    font-size: var(--fs-meta);
     color: var(--text-placeholder);
     font-style: italic;
 }

@@ -9,7 +9,7 @@
     padding: var(--space-2);
     border: var(--border-width-thin) solid var(--border-default);
     border-radius: var(--radius-sm);
-    background: var(--bg-expanded, var(--bg-base));
+    background: var(--bg-expanded);
 }
 
 .section {
@@ -19,7 +19,7 @@
 }
 
 .sectionLabel {
-    font-size: var(--text-xs);
+    font-size: var(--fs-meta);
     font-weight: 600;
     text-transform: uppercase;
     color: var(--text-secondary);
@@ -36,9 +36,9 @@
 
 .segment {
     font-family: inherit;
-    font-size: var(--text-sm);
+    font-size: var(--fs-body);
     padding: var(--space-1) var(--space-3);
-    background: var(--bg-base);
+    background: var(--bg-surface);
     border: none;
     border-right: var(--border-width-thin) solid var(--border-default);
     cursor: pointer;
@@ -55,11 +55,11 @@
 
 .labelInput {
     font-family: inherit;
-    font-size: var(--text-sm);
+    font-size: var(--fs-body);
     padding: var(--space-1);
     border: var(--border-width-thin) solid var(--border-default);
     border-radius: var(--radius-sm);
-    background: var(--bg-base);
+    background: var(--bg-surface);
 }
 
 .configHost {
@@ -67,8 +67,8 @@
 }
 
 .error {
-    color: var(--color-error, #d33);
-    font-size: var(--text-sm);
+    color: var(--destructive);
+    font-size: var(--fs-body);
 }
 
 .actions {
@@ -81,10 +81,10 @@
 .saveBtn,
 .cancelBtn {
     font-family: inherit;
-    font-size: var(--text-sm);
+    font-size: var(--fs-body);
     padding: var(--space-1) var(--space-3);
     border: var(--border-width-thin) solid var(--border-default);
-    background: var(--bg-base);
+    background: var(--bg-surface);
     border-radius: var(--radius-sm);
     cursor: pointer;
 }

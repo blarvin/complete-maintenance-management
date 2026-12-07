@@ -37,7 +37,9 @@ export const NodeTitle = (props: NodeTitleProps) => {
                 <h2
                     class={styles.nodeTitle}
                     id={props.id}
-                    onPointerDown={rename.displayPointerDown}
+                    onTouchStart={rename.displayTap.onTouchStart}
+                    onTouchEnd={rename.displayTap.onTouchEnd}
+                    onClick={rename.displayTap.onClick}
                     title={props.rename ? 'Double-tap to rename' : undefined}
                 >
                     {props.name}

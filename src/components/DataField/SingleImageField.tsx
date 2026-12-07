@@ -62,7 +62,7 @@ export const SingleImageField = (props: SingleImageFieldProps) => {
         hasValue,
         editValue,
         setEditInputRef,
-        valuePointerDown,
+        valueTap,
         valueKeyDown,
         inputPointerDown,
         inputBlur,
@@ -107,7 +107,9 @@ export const SingleImageField = (props: SingleImageFieldProps) => {
                                 [styles.datafieldValueUnderlined]: hasValue(),
                                 'no-caret': true,
                             }}
-                            onPointerDown={valuePointerDown}
+                            onTouchStart={valueTap.onTouchStart}
+                            onTouchEnd={valueTap.onTouchEnd}
+                            onClick={valueTap.onClick}
                             onKeyDown={valueKeyDown}
                             tabIndex={0}
                             role="button"

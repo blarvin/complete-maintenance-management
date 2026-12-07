@@ -29,6 +29,10 @@ body {
     background: var(--bg-surface);
     color: var(--text-primary);
     font-family: var(--font-family);
+    /* No font-size on html: 1rem stays whatever the browser/OS text-size
+       setting makes it, and every token is rem (tokens.css). */
+    font-size: var(--fs-body);
+    line-height: var(--lh-body);
 }
 
 /* Center the main container from the parent (body) instead of using child margins */
@@ -162,8 +166,8 @@ button {
 .view-root {
     width: 100%;
     max-width: var(--container-max);
-    min-height: 560px;
-    padding: var(--space-3) var(--space-3) var(--space-3);
+    min-height: 35rem;
+    padding: var(--space-3) var(--space-3) var(--overlay-clearance);
     /* Parent-only vertical spacing between children */
     display: flex;
     flex-direction: column;
@@ -177,8 +181,8 @@ button {
 .view-branch {
     width: 100%;
     max-width: var(--container-max);
-    min-height: 560px;
-    padding: var(--space-3) var(--space-3) var(--space-3);
+    min-height: 35rem;
+    padding: var(--space-3) var(--space-3) var(--overlay-clearance);
     display: flex;
     flex-direction: column;
     /* No gap at view level - children container handles its own spacing */

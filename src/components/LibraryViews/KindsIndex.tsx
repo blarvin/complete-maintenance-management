@@ -72,7 +72,7 @@ const KindNode = (props: { kind: Kind }) => {
                 [nodeStyles.nodeWrapper]: true,
                 [nodeStyles.nodeWrapperRevealed]: isRevealed(),
             }}
-            style={{ '--datacard-indent': '18px' }}
+            style={{ '--datacard-indent': 'var(--datacard-indent-child)' }}
         >
             <NodeHeader
                 id={rowId()}

@@ -21,7 +21,7 @@
 
 import { createSignal, onCleanup, type Accessor } from 'solid-js';
 import { useAppState, useAppTransitions } from '../state/appState';
-import { useDoubleTap } from './useDoubleTap';
+import { useDoubleTap, useTap, type TapHandlers } from './useDoubleTap';
 import { useFocusManager } from './useFocusManager';
 
 export type UseInlineRenameOptions = {
@@ -47,8 +47,8 @@ export type UseInlineRenameResult = {
     draft: Accessor<string>;
     /** JSX `ref=` for the edit input; focus lands on it, caret at the end. */
     setInputRef: (el: HTMLInputElement) => void;
-    /** `onPointerDown` for the display element. */
-    displayPointerDown: (ev: PointerEvent | MouseEvent) => void;
+    /** Tap handlers for the display text: wire all three (see `useTap`). */
+    displayTap: TapHandlers;
     inputChange: (value: string) => void;
     inputBlur: () => void;
     inputKeyDown: (e: KeyboardEvent) => void;
@@ -100,17 +100,18 @@ export function useInlineRename(options: UseInlineRenameOptions): UseInlineRenam
         }
     };
 
-    const displayPointerDown = (ev: PointerEvent | MouseEvent) => {
+    // Judged on a completed tap, so a scroll that starts on the title never
+    // counts (see `useTap`).
+    const displayTap = useTap((x, y, ev) => {
         if (!options.enabled()) return;
         if (isEditing()) return;
-        if (!checkDoubleTap(ev.clientX ?? 0, ev.clientY ?? 0)) return;
-        // The display element is swapped for the input synchronously, so the
-        // browser's post-pointerdown focus would aim at a stale hit-test and
-        // steal focus straight back off the input (same reason as DataField).
+        if (!checkDoubleTap(x, y)) return;
+        // On a touchend: cancel the synthesised mouse events, which would land
+        // on the input that just replaced the display text (same as DataField).
         ev.preventDefault();
         setDraft(options.current());
         startFieldEdit(options.editKey());
-    };
+    });
 
     // Tapping outside cancels. `pointerdown` lands before `blur`, so this closes
     // the FSM first and `inputBlur`'s guard then fails — which is the whole
@@ -145,7 +146,7 @@ export function useInlineRename(options: UseInlineRenameOptions): UseInlineRenam
         isEditing,
         draft,
         setInputRef,
-        displayPointerDown,
+        displayTap,
         inputChange,
         inputBlur,
         inputKeyDown,

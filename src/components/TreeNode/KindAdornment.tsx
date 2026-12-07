@@ -75,8 +75,8 @@ export const KindAdornment = (props: KindAdornmentProps) => {
     });
 
     const chipStyle =
-        'display:inline-block;margin:2px 0 0 0;padding:1px 8px;border-radius:10px;' +
-        'background:var(--surface-2,#eee);color:var(--text-muted);font-size:var(--text-sm);';
+        'display:inline-block;margin:var(--space-1) 0 0 0;padding:0 var(--space-4);border-radius:0.625rem;' +
+        'background:var(--bg-hover);color:var(--text-muted);font-size:var(--fs-secondary);';
 
     return (
         <Show when={element() && nodeRenderMode(element()!.kind).mode === 'derivation-chip'}>

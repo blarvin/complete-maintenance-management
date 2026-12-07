@@ -109,7 +109,7 @@ export const NodeHeader = (props: NodeHeaderProps) => {
                         />
                     </div>
                 </Show>
-                <div>
+                <div class={styles.nodeText}>
                     <Show
                         when={props.isConstruction}
                         fallback={

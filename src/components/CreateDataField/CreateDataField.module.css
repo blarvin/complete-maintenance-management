@@ -12,7 +12,7 @@
 .addButton {
     justify-self: start;
     align-self: flex-start;
-    font-size: var(--text-sm);
+    font-size: var(--fs-body);
     font-weight: 600;
     color: var(--text-secondary);
     background: none;
@@ -39,20 +39,22 @@
     border-radius: var(--radius-sm);
     box-shadow: var(--shadow-dropdown);
     z-index: var(--z-dropdown);
-    min-width: 200px;
-    max-height: 200px;
+    min-width: 12.5rem;
+    max-height: 12.5rem;
     overflow-y: auto;
 }
 
+/* Also the option rows of the enum-kv picker (EnumKvField). */
 .dropdownItem {
     display: block;
+    min-height: var(--tap-target-min);
     width: 100%;
     padding: var(--space-2) var(--space-4);
     border: none;
     background: transparent;
     text-align: left;
     font: inherit;
-    font-size: var(--text-sm);
+    font-size: var(--fs-body);
     color: var(--text-secondary);
     cursor: pointer;
 }

@@ -26,8 +26,8 @@
 
 .imageBox {
     width: 100%;
-    height: 120px;
-    margin-top: 9px;
+    height: 7.5rem;
+    margin-top: var(--space-4);
     background: var(--bg-expanded, #f3f3f3);
     border: var(--border-width-thin) dashed var(--border-default);
     border-radius: var(--radius-sm);
@@ -49,7 +49,7 @@
 
 .uploadLink {
     color: var(--text-secondary);
-    font-size: var(--text-sm);
+    font-size: var(--fs-body);
     font-weight: 500;
     text-decoration: underline;
     transition: font-weight 60ms ease;
@@ -61,7 +61,7 @@
 }
 
 .caption {
-    font-size: var(--text-sm);
+    font-size: var(--fs-body);
     font-style: italic;
     cursor: pointer;
     min-height: 1.4em;
@@ -73,7 +73,7 @@
 }
 
 .captionInput {
-    font-size: var(--text-sm);
+    font-size: var(--fs-body);
     font-style: italic;
     width: 100%;
 }

@@ -1,10 +1,13 @@
 /* EllipsisButton component styles */
 
 .ellipsisButton {
-    font-size: var(--text-lg);
+    font-size: var(--fs-glyph);
     color: var(--border-default);
-    /* Minimal padding - buttons are stacked vertically */
-    padding: 0 var(--space-3);
+    /* Fills its half of NodeHeader's button column (TreeNode.module.css →
+       `.nodeButtons > *`), so no padding of its own. */
+    display: grid;
+    place-items: center;
+    padding: 0;
     cursor: pointer;
     /* Reset button defaults */
     background: none;

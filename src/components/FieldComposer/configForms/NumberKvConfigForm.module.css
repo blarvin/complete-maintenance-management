@@ -11,7 +11,7 @@
 
 .sectionHeader {
     font-family: inherit;
-    font-size: var(--text-xs);
+    font-size: var(--fs-meta);
     font-weight: 600;
     text-transform: uppercase;
     letter-spacing: 0.04em;
@@ -60,7 +60,7 @@
     display: inline-flex;
     align-items: center;
     gap: var(--space-1);
-    font-size: var(--text-sm);
+    font-size: var(--fs-body);
     cursor: pointer;
 }
 
@@ -77,11 +77,11 @@
     display: flex;
     flex-direction: column;
     align-items: center;
-    gap: 2px;
+    gap: var(--space-1);
 }
 
 .thresholdLabel {
-    font-size: var(--text-xs);
+    font-size: var(--fs-meta);
     color: var(--text-secondary);
     font-weight: 600;
 }
@@ -89,11 +89,11 @@
 .thresholdInput {
     width: 7ch;
     font-family: inherit;
-    font-size: var(--text-sm);
+    font-size: var(--fs-body);
     padding: var(--space-1);
     border: var(--border-width-thin) solid var(--border-default);
     border-radius: var(--radius-sm);
-    background: var(--bg-base);
+    background: var(--bg-surface);
     text-align: right;
 }
 
@@ -113,8 +113,8 @@
 }
 
 .invariantError {
-    color: var(--color-error, #d33);
-    font-size: var(--text-sm);
+    color: var(--destructive);
+    font-size: var(--fs-body);
     padding: var(--space-1) 0;
 }
 
@@ -127,9 +127,9 @@
 
 .precisionBtn {
     font-family: inherit;
-    font-size: var(--text-sm);
+    font-size: var(--fs-body);
     padding: var(--space-1) var(--space-2);
-    background: var(--bg-base);
+    background: var(--bg-surface);
     border: none;
     border-right: var(--border-width-thin) solid var(--border-default);
     cursor: pointer;

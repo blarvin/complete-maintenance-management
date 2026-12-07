@@ -9,7 +9,7 @@
     align-items: baseline;
     gap: var(--space-2);
     min-width: 0;
-    font-size: var(--text-xs);
+    font-size: var(--fs-meta);
 }
 
 .label {
@@ -23,7 +23,7 @@
 .id {
     flex: 1 1 auto;
     min-width: 0;
-    font-family: var(--font-mono, ui-monospace, monospace);
+    font-family: var(--font-mono);
     color: var(--text-secondary);
     overflow-wrap: anywhere;
     user-select: all;
@@ -33,16 +33,17 @@
 .version {
     flex: none;
     color: var(--text-muted);
-    font-family: var(--font-mono, ui-monospace, monospace);
+    font-family: var(--font-mono);
 }
 
 .copyButton {
+    composes: tapTarget from '../../styles/touch.module.css';
     flex: none;
     background: none;
     border: none;
     padding: 0 var(--space-1);
     font: inherit;
-    font-size: var(--text-sm);
+    font-size: var(--fs-body);
     line-height: 1;
     color: var(--text-muted);
     cursor: pointer;

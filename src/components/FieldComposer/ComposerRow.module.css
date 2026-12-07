@@ -7,7 +7,7 @@
     grid-template-columns: subgrid;
     grid-column: 1 / -1;
     align-items: baseline;
-    font-size: var(--text-sm);
+    font-size: var(--fs-body);
     overflow-anchor: auto;
 }
 
@@ -45,5 +45,5 @@
 .requiredTag {
     justify-self: start;
     color: var(--text-secondary);
-    font-size: var(--text-xs);
+    font-size: var(--fs-meta);
 }

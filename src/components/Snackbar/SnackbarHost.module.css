@@ -3,18 +3,18 @@
     left: 50%;
     bottom: calc(var(--space-8) + env(safe-area-inset-bottom));
     transform: translateX(-50%);
-    min-width: 280px;
-    max-width: 480px;
+    min-width: 17.5rem;
+    max-width: 30rem;
     z-index: var(--z-dropdown);
     display: flex;
     align-items: center;
     gap: var(--space-6);
     padding: var(--space-6) var(--space-8);
     border-radius: var(--radius-md);
-    background: var(--color-gray-900);
-    color: var(--color-white);
+    background: var(--bg-inverse);
+    color: var(--text-inverse);
     font-family: var(--font-family);
-    font-size: var(--text-base);
+    font-size: var(--fs-body);
     box-shadow: var(--shadow-dropdown);
     animation: snackbar-enter var(--duration-normal) var(--ease-default);
 }
@@ -25,13 +25,13 @@
 
 .message {
     flex: 1 1 auto;
-    line-height: 1.4;
+    line-height: var(--lh-body);
 }
 
 .action {
     flex: 0 0 auto;
     background: transparent;
-    color: var(--color-white);
+    color: var(--text-inverse);
     border: var(--border-width-thin) solid rgba(255, 255, 255, 0.5);
     border-radius: var(--radius-sm);
     padding: var(--space-2) var(--space-6);
@@ -48,7 +48,7 @@
 }
 
 .action:focus-visible {
-    outline: 2px solid var(--color-white);
+    outline: 2px solid var(--text-inverse);
     outline-offset: 2px;
 }
 

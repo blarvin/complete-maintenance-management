@@ -1,12 +1,41 @@
 /**
  * Design Tokens
- * 
+ *
  * Three-layer architecture:
- * 1. Primitives - raw color/size values
- * 2. Semantic tokens - purpose-mapped references to primitives
- * 3. Component tokens - specific overrides (defined in component CSS)
- * 
- * Future theming: Override semantic tokens in media query or .dark class
+ * 1. Primitives - raw colour/size values. Components never read these.
+ * 2. Semantic tokens - purpose-mapped references to primitives (`--fs-body`,
+ *    `--text-muted`, `--tap-target-min`). This is the layer components read
+ *    and the layer an override replaces.
+ * 3. Component tokens - local values in a CSS module, built from semantic ones.
+ *
+ * Sizes are in `rem`, so the root font-size scales the whole UI evenly: type,
+ * spacing, rows, indents and tap targets together. `html` deliberately sets no
+ * font-size of its own (global.css) — the browser/OS text-size setting already
+ * flows through, and a future in-app "text size" setting is one value on the
+ * root.
+ *
+ * Override cascade (planned, not built). Three layers of values, later wins:
+ *
+ *   1. App defaults  — this file, on `:root`.
+ *   2. Org overrides — e.g. `:root[data-org-theme] { --fs-body: ... }`, or the
+ *      same properties set inline on <html> from stored org settings.
+ *   3. User overrides — e.g. `:root[data-user-theme] { ... }` / inline, applied
+ *      after the org layer.
+ *
+ * Only semantic tokens are meant to be overridden; primitives are the palette
+ * the defaults are drawn from. Note `:root` and `[data-x]` have equal
+ * specificity, so attribute-hooked layers must either be written as
+ * `:root[data-…]` (higher specificity) or load after this file. Inline custom
+ * properties on <html> beat both. Who may change a layer is the permission
+ * system's business, not this file's.
+ *
+ * Awkward to override today (see docs/ISSUES.md for the follow-ups):
+ * - `--field-grid-tracks` is a whole track list; changing one column means
+ *   restating it.
+ * - The chevron glyph shapes (`--chevron-glyph-*`) are calc()s of
+ *   `--field-chevron-size`; override the size, not the shape.
+ * - Row padding is derived (`--row-pad-block`), so overriding `--lh-body`
+ *   alone keeps rows at `--row-min-height`; override both to change density.
  */
 
 :root {
@@ -38,6 +67,9 @@
   --text-placeholder: var(--color-gray-500);
 
   --bg-surface: var(--color-white);
+  /* Dark-on-light inverted: the snackbar. */
+  --bg-inverse: var(--color-gray-900);
+  --text-inverse: var(--color-white);
   --bg-muted: var(--color-gray-100);
   --bg-hover: var(--color-gray-200);
   --bg-hover-subtle: rgba(0, 0, 0, 0.03);
@@ -58,13 +90,13 @@
   --accent: var(--color-blue-500);
   --destructive: var(--color-red-500);
 
-  /* === SPACING SCALE (4px base) === */
-  --space-1: 2px;
-  --space-2: 4px;
-  --space-3: 6px;
-  --space-4: 8px;
-  --space-6: 12px;
-  --space-8: 16px;
+  /* === SPACING SCALE (2px steps at the default 16px root) === */
+  --space-1: 0.125rem; /*  2px */
+  --space-2: 0.25rem;  /*  4px */
+  --space-3: 0.375rem; /*  6px */
+  --space-4: 0.5rem;   /*  8px */
+  --space-6: 0.75rem;  /* 12px */
+  --space-8: 1rem;     /* 16px */
 
   /* === BORDER === */
   --border-width: 1.5px;
@@ -74,25 +106,69 @@
 
   /* === TYPOGRAPHY === */
   --font-family: Inter, Arial, sans-serif;
-  --text-xs: 10px;
-  --text-sm: 11px;
-  --text-base: 14px;
-  --text-lg: 16px;
-  --text-xl: 18px;
-  --text-2xl: 20px;
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+
+  /* Primitive size steps. Not for components — read the semantic sizes below. */
+  --font-size-100: 0.8125rem; /* 13px */
+  --font-size-200: 0.875rem;  /* 14px */
+  --font-size-300: 1rem;      /* 16px */
+  --font-size-400: 1.125rem;  /* 18px */
+  --font-size-500: 1.25rem;   /* 20px */
+  --font-size-600: 1.375rem;  /* 22px */
+
+  /* Semantic sizes, named for what the text is. `--fs-*` rather than
+     `--text-*` because the `--text-*` names above are colours.
+     - meta: timestamps, authors, ids, band headings, badges, hints
+     - secondary: node subtitles, breadcrumbs, history entries
+     - body: field labels and values, inputs, buttons. 16px is also the size
+       below which iOS Safari zooms into a focused input.
+     - title: node titles
+     - glyph: icon characters drawn as text (up arrow, ⋮, +, link arrows) */
+  --fs-meta: var(--font-size-100);
+  --fs-secondary: var(--font-size-200);
+  --fs-body: var(--font-size-300);
+  --fs-title: var(--font-size-400);
+  --fs-glyph: var(--font-size-500);
+
+  /* Line-heights (unitless, so they follow each element's own font-size). */
+  --lh-tight: 1.25;  /* titles, single-line chrome */
+  --lh-meta: 1.3;
+  --lh-body: 1.375;  /* 22px at 16px */
 
   /* === LAYOUT CONSTANTS === */
-  --container-max: 650px;
-  --container-min: 240px;
+  --container-max: 40.625rem; /* 650px */
+  --container-min: 15rem;     /* 240px */
+
+  /* === TOUCH === */
+  /* The smallest hit area for anything tappable: Apple HIG 44pt, WCAG 2.5.5
+     (AAA) 44px. Where the visible control should stay small, the hit area is
+     extended with padding or a pseudo-element instead (touch.module.css). */
+  --tap-target-min: 2.75rem; /* 44px */
+  /* A field row's height, and the vertical padding that centres one line of
+     body text in it. The padding is an em calc, so it resolves against the
+     row's own font-size where it is used.
+     40px is the "normal" density: rows abut, so each row is its own 40px tap
+     area (WCAG 2.5.8 AA asks 24px). A later density setting is one override
+     of this token — roughly 2.25rem compact, 3rem large. Hit areas that sit
+     in stacked rows follow it through `--tap-target-block` (touch.module.css). */
+  --row-min-height: 2.5rem; /* 40px */
+  --row-pad-block: calc((var(--row-min-height) - var(--lh-body) * 1em) / 2);
+  /* Room kept clear at the bottom of every view for the fixed bottom-right
+     overlays (person badge, sync badge, snackbar), so the last row can always
+     sit — or be scrolled — above them instead of under them. */
+  --overlay-clearance: 6rem; /* 96px */
   /* The disclosure column: every tree row's chevron box, the matching spacer on
      rows that can't expand, and one level of indent. Sized to the widest glyph
-     it holds (the 10px expanded triangle) plus a little air — it was 24px, which
-     left ~17px of dead space before the label on every row and every level. */
-  --chevron-col-width: 14px;
-  --node-chevron-size: 28px;
-  /* Field chevrons are CSS triangles (border-trick), sized in px so the
-     visual size is independent of font scaling. */
-  --field-chevron-size: 5px;
+     it holds (the ~12px expanded triangle) plus a little air. The *tap* area is
+     wider than this column — see `.datafieldChevron::after`. */
+  --chevron-col-width: 1.25rem; /* 20px */
+  /* The node header's ◂ / ▾, drawn as a text glyph. Those are the *small*
+     triangles, so the font-size runs large to give an ~16px mark. */
+  --node-chevron-size: 1.75rem; /* 28px */
+  /* Field chevrons are CSS triangles (border-trick). In rem, not px: they were
+     px so they'd ignore font scaling, but they now have to scale with the text
+     they sit beside when the root size changes. Half the triangle's height. */
+  --field-chevron-size: 0.375rem; /* 6px -> a 12px-tall triangle */
   /* The triangle itself, as `border-width` shorthands. Tokens rather than a
      shared rule because the glyph is drawn two ways — on a `::before`
      (disclosure.module.css) and on a real element (DetailBands) — and a
@@ -104,13 +180,14 @@
       var(--field-chevron-size);
   /* The label column, fixed. It was `minmax(50px, auto)` in the track list
      below, which sized to the widest label in the card — so typing a field name
-     shoved every other row's value across, live, per keystroke. 120px is ~20
-     characters at `--text-sm`, wider than the ~93px the auto track picked for
-     `Filter Part Number:`, and still leaves ~160px of value run on a 375px
-     phone. Labels past it ellipsize. Deliberately *not* the same number as the
+     shoved every other row's value across, live, per keystroke. 7.5rem is
+     ~16 characters at `--fs-body` (it was ~20 at the old 11px), and still
+     leaves ~150px of value run in a child card on a 411px phone. Labels past
+     it ellipsize. Widened from 7.5rem (2026-12-06) so a ~15-character name
+     like "Loaves Capacity" fits; the value run still gets ~147px. Deliberately *not* the same number as the
      40-character name limit (AddFieldSurface `NAME_MAX`): 40 M's is ~370px and
      40 spaces ~120px, so a character count cannot double as a width. */
-  --label-width: 120px;
+  --label-width: 8.5rem; /* 136px */
   /* The field-row track contract, named grid lines included. A DataField row is
      `grid-template-columns: subgrid`, so it collapses (label overlapping value)
      unless the container it mounts in restates these tracks — which three of
@@ -128,10 +205,23 @@
       [metadata]        auto
       [history-chevron] var(--chevron-col-width)
       [end];
-  --child-indent: 32px;
-  --datacard-indent: 30px;
-  --node-min-height: 45px;
-  --node-child-height: 28px;
+  --child-indent: 2rem; /* 32px */
+  /* How far a DataCard sits in from its node header's left edge. Root-level
+     cards clear the header's title inset; child cards sit closer. Set per node
+     by TreeNodeDisplay / TreeNodeConstruction / the Library indexes. */
+  --datacard-indent-root: 3.125rem;  /* 50px */
+  --datacard-indent-child: 1.125rem; /* 18px */
+  --datacard-indent: var(--datacard-indent-root);
+  /* Title + subtitle + padding. The ⋮ and the chevron stack in this height, so
+     each gets half of it. */
+  --node-min-height: 3.75rem; /* 60px */
+  /* The kind picker and the dashed "+ Add …" child button. */
+  --node-child-height: var(--tap-target-min);
+
+  /* === LINKS === (styles/link.module.css) */
+  --link-underline-color: var(--accent);
+  --link-underline-thickness: 1px;
+  --link-underline-offset: 0.2em;
 
   /* === FOCUS === */
   --focus-ring: 2px solid var(--accent);
