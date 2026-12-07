@@ -6,18 +6,22 @@
  * new tab (`rel="noopener noreferrer"`, since `target="_blank"` otherwise hands the
  * opened page a reference back to this one).
  *
- * **Two targets, two acts** (2026-08-16, the same split `AddFieldSurface.KindRow`
- * uses for its chevron and its name). The URL *text* is the field's value surface
- * and double-taps into the editor like every other kind; the `↗` beside it is the
- * only thing that navigates. Until this split the value **was** the anchor, so the
- * first tap left the app — which meant a saved URL could never be edited, and a
- * wrong one could not even be inspected without visiting it. Rejected alternative:
+ * **One tap follows, two edit** (2026-12-07). The URL text is drawn as a link
+ * and a single tap opens it in a new tab; a double-tap opens the editor like
+ * every other kind (`useFieldEdit` → `follow`, which waits out the double-tap
+ * window before following). History: the value was first the anchor itself,
+ * so the first tap left the app — a saved URL could never be edited, nor a
+ * wrong one inspected without visiting it. The 2026-08-16 fix split the acts
+ * onto two targets, the text (edit) and a `↗` beside it (travel); that read as
+ * a glyph rather than a link, and the timed single tap now does the same job
+ * on one target. `window.open` runs inside the tap's user activation, which
+ * outlasts the wait, so it is not popup-blocked. Rejected alternative:
  * gating edit on Field Details being open, which would couple the row's affordance
  * to another region's state, make this the one kind with a bespoke interaction
  * rule, and say nothing about the Add Surface's draft row, where there is no
  * Details.
  *
- * A value that isn't an http(s) URL renders as plain text and grows no `↗` —
+ * A value that isn't an http(s) URL renders as plain text and does not follow —
  * `safeHttpUrl` is what stops a typed `javascript:` from becoming a live link.
  */
 
@@ -57,11 +61,18 @@ export const ExternalLinkField = (props: ExternalLinkFieldProps) => {
         inputBlur,
         inputKeyDown,
         inputChange,
-    } = useValueSlot<ExternalLinkValue>(props, { format: formatUrl, parse: parseUrl });
+    } = useValueSlot<ExternalLinkValue>(props, {
+        format: formatUrl,
+        parse: parseUrl,
+        follow: (): (() => void) | null => {
+            const url: string | null = href();
+            return url ? () => window.open(url, '_blank', 'noopener,noreferrer') : null;
+        },
+    });
 
-    // Derived from the live edit state, not `props.value`, so the `↗` follows an
-    // edit the moment it commits.
-    const href = createMemo(() => safeHttpUrl(displayValue()));
+    // Derived from the live edit state, not `props.value`, so the link follows
+    // an edit the moment it commits.
+    const href = createMemo((): string | null => safeHttpUrl(displayValue()));
 
     const labelId = () => `field-label-${props.id}`;
 
@@ -69,49 +80,29 @@ export const ExternalLinkField = (props: ExternalLinkFieldProps) => {
         <Show
             when={isEditing()}
             fallback={
-                <div class={styles.datafieldLinkRow}>
-                    <div
-                        classList={{
-                            [styles.datafieldValue]: true,
-                            [styles.datafieldValueUnderlined]: hasValue(),
-                            [styles.datafieldValueEditable]: true,
-                            'no-caret': true,
-                        }}
-                        onTouchStart={valueTap.onTouchStart}
-                        onTouchEnd={valueTap.onTouchEnd}
-                        onClick={valueTap.onClick}
-                        onKeyDown={valueKeyDown}
-                        tabIndex={0}
-                        role="button"
-                        aria-labelledby={labelId()}
-                        aria-description="Press Enter to edit"
-                        title={displayValue()}
+                <div
+                    classList={{
+                        [styles.datafieldValue]: true,
+                        [styles.datafieldValueUnderlined]: hasValue(),
+                        [styles.datafieldValueEditable]: true,
+                        [styles.datafieldLink]: !props.pendingMode && !!href(),
+                        'no-caret': true,
+                    }}
+                    onTouchStart={valueTap.onTouchStart}
+                    onTouchEnd={valueTap.onTouchEnd}
+                    onClick={valueTap.onClick}
+                    onKeyDown={valueKeyDown}
+                    tabIndex={0}
+                    role={href() ? 'link' : 'button'}
+                    aria-labelledby={labelId()}
+                    aria-description={href() ? 'Press Enter to open in a new tab, Space to edit' : 'Press Enter to edit'}
+                    title={displayValue()}
+                >
+                    <Show
+                        when={hasValue()}
+                        fallback={<span class={styles.datafieldPlaceholder}>No link</span>}
                     >
-                        <Show
-                            when={hasValue()}
-                            fallback={<span class={styles.datafieldPlaceholder}>No link</span>}
-                        >
-                            {displayUrl(displayValue())}
-                        </Show>
-                    </div>
-
-                    {/* The only navigating target. Its own hit area, and it stops
-                        propagation so the row's expand/re-root handlers stay out
-                        of it. Absent for a value that is not a safe http(s) URL —
-                        there is nothing to open. */}
-                    <Show when={href()}>
-                        <a
-                            class={styles.datafieldLinkOpen}
-                            href={href()!}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            title={`Open ${href()!}`}
-                            aria-label="Open link in a new tab"
-                            onPointerDown={(e) => e.stopPropagation()}
-                            onClick={(e) => e.stopPropagation()}
-                        >
-                            ↗
-                        </a>
+                        {displayUrl(displayValue())}
                     </Show>
                 </div>
             }

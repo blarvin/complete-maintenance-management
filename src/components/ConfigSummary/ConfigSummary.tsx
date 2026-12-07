@@ -157,7 +157,7 @@ export const ConfigSummary = (props: ConfigSummaryProps) => {
                 <Show when={props.source}>
                     {(source) => (
                         <>
-                            {' / '}
+                            <span class={styles.separator}>{' / '}</span>
                             <button
                                 type="button"
                                 class={styles.sourceLink}

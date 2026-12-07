@@ -58,6 +58,8 @@ number present, and stops being that the moment the top item is resolved. So
 
 62.) **Drop "act as nobody": every write should have a person** — user decision 2026-12-03 (answering the people-slice test run's "should there be a way back to Local user?": no, and acting as no one is no longer needed). Today `localUser` is the state before anyone is chosen and the fallback when the acting person is deleted, directly or under a deleted ancestor (#58's fix kept that fallback). Removing it needs three answers first: what a fresh device with no person chosen shows (a forced pick? the first person?); what happens when the acting person is deleted (pick again? block deleting yourself?); and what a brand-new app with no people yet does (Account → create yourself?). Existing `Local user` history stays as it is.
 
+73.) **Is Field Details → Config a view or an editor?** The band shows the Definition's config read-only, with a *from Kind / Definition* line that links to both — so it is a view, though its name says "Config". Making it editable in place would make it an Element surface like any other, and needs the copy / fork / merge decisions (edit the Definition for everyone, or fork a per-Field copy, and how a fork later rejoins) — the same decisions #13 is open on, in a second location. Link fields sharpen it: a good link editor wants the address and the display text edited separately, which is two config-shaped values on one Field, and would naturally live in that band. Until decided, the band stays read-only and the provenance line stays a sentence. Raised in the readability pass's link restyle, 2026-12-07.
+
 
 ## Architecture
 

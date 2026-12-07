@@ -59,7 +59,7 @@ describe('people: link target picker', () => {
         search().should('be.focused');
     });
 
-    it('commits a tapped result, travels with →, and attributes the change', () => {
+    it('commits a tapped result, travels on a single tap, and attributes the change', () => {
         fieldValue('Role').dblclick();
         search().type('mana');
         results().contains('button', 'Maintenance Manager').click();
@@ -69,7 +69,9 @@ describe('people: link target picker', () => {
         fieldDetailsText('Role').should('contain', 'Dana Okafor').and('contain', '→ Roles / Supervisor')
             .and('not.contain', 'demo_role_supervisor');
 
-        cy.get('[aria-label^="Show "][aria-label$="Roles / Maintenance Manager"]').first().click();
+        // One tap on the value follows the link (two would edit — every
+        // `dblclick` above is that case, and none of them travelled).
+        fieldValue('Role').should('have.attr', 'role', 'link').click();
         cy.contains('article h2', /^Roles$/).should('be.visible');
         cy.contains('article h2', /^Maintenance Manager$/).should('be.visible');
     });

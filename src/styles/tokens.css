@@ -218,6 +218,11 @@
   /* The kind picker and the dashed "+ Add …" child button. */
   --node-child-height: var(--tap-target-min);
 
+  /* === LINKS === (styles/link.module.css) */
+  --link-underline-color: var(--accent);
+  --link-underline-thickness: 1px;
+  --link-underline-offset: 0.2em;
+
   /* === FOCUS === */
   --focus-ring: 2px solid var(--accent);
   --focus-offset: 2px;
