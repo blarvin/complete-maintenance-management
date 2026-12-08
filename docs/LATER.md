@@ -209,13 +209,22 @@ Deferred from the People slice (2026-11-30; SPEC → *My Maintenance App & Peopl
 
 Auth is design-only: the Account page draws a sign-in method and a disabled Sign out. Real sign-in needs Firebase Auth (or similar), a mapping from an account to its `person` Element (deterministic id from the account, per *Seeded roots, provisioned subtrees* above), and Firestore security rules that require it. **The current `firestore.rules` is the open starter rule and expires on 2027-01-31**, after which every sync is refused, so the rules need replacing before then whether or not sign-in lands.
 
-### Teams and roles are not settings layers
+### Teams, positions and roles are not settings layers
 
-Settings are held by the organisation (vocabulary) or the person (views, display style); the chain is product → organisation → person. A role or team layer (one sharing an arrangement or defaults among its members) was considered and decided against: teams 2026-11-30, roles 2026-12-08. A role decides who may change an organisation setting, not what it is.
+Settings are held by the organisation (vocabulary) or the person (views, display style); the chain is product → organisation → person. A team, role or position layer (one sharing an arrangement or defaults among its members) was considered and decided against: teams 2026-11-30, the rest 2026-12-08. Who may change an organisation setting is a matter of access level, not of where the setting lives.
 
-### Approval and permissions held by roles
+### Positions, access and approval
 
-Approval is groundwork only: an `Approver` link on a role names who approves its holders' edits, and nothing resolves or enforces it. Resolution (supervisor, two levels up, a named approver for some work) is the organisation's arrangement, never hardcoded. Permissions held by roles come with it, along the direction in PRD §13.7: a small app-owned set of edit permissions, granted to roles only, assigning a role itself gated, and the last owner unremovable.
+Decided 2026-12-08 (chat): what the People slice called a "role" was three things. **Positions** are seats in the org with a reporting line; **roles** in the loose sense (duties, qualifications, appointments) are ordinary content; **access** is what a person may do in the app. SPEC → *People, positions and access → Next* holds the shape. The work, roughly in order:
+
+1. **Org-only people and positions.** `org` admits `person`, `position`, `org` (sub-organisations such as a contractor firm), plain nodes and fields; `node` stops admitting `org`. A person admits fields and plain nodes (qualifications and so on), not `person`, `org` or `job`, and loses its provisioned Jobs and Logbook. Each lens kind names the node kinds it goes on.
+2. **People and Positions lenses on `org`**: two flat lists, with people addable from inside the box.
+3. **The `position` kind**, `Reports To` (position → position) and `Held by` (→ person) as pack link Definitions; rework the demo's Roles node, `fd_role` and the `Role` links.
+4. **The org chart**: a list/chart toggle on the Positions box, an indented outline on phones.
+5. **Team membership**: a Team link on the person for now, other-end portal membership later. "+ Add Person" on a team creates the person in their org and adds the membership in one step.
+6. **Access level** on the person (Viewer, Contributor, Librarian, People admin, Owner; default Contributor), changeable only by People admin, last Owner protected. Later a position may imply a default level.
+7. **Enforcement**, a separate slice: Firestore rules, and what happens when an offline edit is rejected.
+8. **Approval routing** up the position line, `Approver` as an override; nothing resolves it until then.
 
 ### Per-person settings that sync
 
@@ -236,7 +245,7 @@ Per-person view state (`uiPrefs`, keyed by person) is device-local. Syncing a pe
 ### Linked from, next steps
 
 - **On Fields** — the band is node-details only; a Field can be a link target too.
-- **Who holds this role, as a lens** — a `Derivation` reading `edges` in reverse would make "Held by" a rollup like Jobs and Logbook, rather than a details band.
+- **Who holds this position, as a lens** — a `Derivation` reading `edges` in reverse would make "Held by" a rollup like Jobs and Logbook, rather than a details band.
 
 ## DataField Components & FieldDefinition Library
 

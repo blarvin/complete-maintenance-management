@@ -107,7 +107,7 @@ The `treeType` axis is widened from the minimal `business | library` to the full
 
 **`effectiveChildren` is the per-viewer read chokepoint (`src/data/effectiveChildren.ts`), pass-through for now.** `effectiveChildren(canonical, viewer)` returns the canonical children unchanged (the adapter already deleted-filters + `siblingOrder`-sorts). It is wired into both branches of `useElementChildren` (THE view read model) so every viewer-facing tree read funnels through one place — the future per-viewer `config`/`view-state` overlay merge (incl. personal `siblingOrder`) lands by replacing this body, no caller changes. The signature takes already-fetched children rather than the work map's `(node, viewer)` to avoid a re-fetch. `viewer` is `getCurrentUserId()` (the constant `"localUser"` until auth). Identity contract pinned by `effectiveChildren.test.ts`.
 
-**Deferred (LATER.md):** the real overlay merge, personal `siblingOrder` overlay, moving view-state out of `uiPrefs` into Elements, the `config` tree (org/role/user prefs) + arbiter wiring, and viewer/auth plumbing.
+**Deferred (LATER.md):** the real overlay merge, personal `siblingOrder` overlay, moving view-state out of `uiPrefs` into Elements, the `config` tree (org/person settings) + arbiter wiring, and viewer/auth plumbing.
 
 ---
 
@@ -650,7 +650,7 @@ The first staged step of LATER → *Definition Packs*: the starter Definitions a
 
 **`app_org` seeds in `ensure` mode, as its own population.** Organisation is the organisation's own from the moment it exists (renamed, filled), so an `upsert` re-run would overwrite it. It is split from `app-chrome` because a population has one mode. It is the first `ensure` population; the known consequence is that a deleted Organisation does not come back on its own (a soft-deleted row still exists, so `ensure` sees it).
 
-**`person` is a kind; roles and teams are not.** The app must find people reliably — the switcher lists them, `updatedBy` names one, per-person view state is keyed by one — and identity keys on `kind`. Nothing in the app needs to know what a role or a team *means*, so they are plain nodes: holding a role is a `Role` link field (one per role), a role's approver an `Approver` link field.
+**`person` is a kind; roles and teams are not.** The app must find people reliably — the switcher lists them, `updatedBy` names one, per-person view state is keyed by one — and identity keys on `kind`. Nothing in the app needs to know what a role or a team *means*, so they are plain nodes: holding a role is a `Role` link field (one per role), a role's approver an `Approver` link field. (2026-12-08: "role" turned out to be three things — a position, a loose duty or qualification, and app access. Positions will earn a kind on the same grounds as `person`; see SPEC → *People, positions and access*.)
 
 **Identity is a signal, read untracked by storage.** `currentPersonId()` is a Solid signal remembered in localStorage (`cmm:currentPerson`), valid only while the person is live in the roster (`src/data/people.ts`) — including under a deleted ancestor, which the roster finds by walking up, since soft delete does not cascade. Storage stamps `updatedBy` through `getCurrentUserId()`, which reads it with `untrack`: a write must never subscribe whatever reactive scope it happens to run in. `localUser` remains the fallback (ISSUES #62 is about removing it).
 

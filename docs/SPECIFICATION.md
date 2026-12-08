@@ -29,7 +29,7 @@ This spec speaks in two registers, and keeping them distinct is the whole game. 
 | **Field Details**                                        | A Field's metadata (context) and management actions.                                                                                                                                                                                                                                                  |
 | **Field History**                                        | A Field's append-only value audit.                                                                                                                                                                                                                                                                    |
 | **Person**                                               | Someone who uses the app. Every edit is attributed to the current person, and the badge at the bottom of the screen says who that is and switches between people (see *My Maintenance App & People*). |
-| **My Maintenance App**                                   | The pinned area above the Library for the app itself: settings, the account, and the Organisation tree of people, teams and roles.                                                                                                                         |
+| **My Maintenance App**                                   | The pinned area above the Library for the app itself: settings, the account, and the Organisation tree of people, teams and positions.                                                                                                                         |
 | *(future)* **Job, Logbook, Log Entry, Setting…**         | New surfaces, added as the product grows — each introduced as a new **kind** composing the six capabilities (see *One substrate, a spectrum of kinds*), never as a free-standing primitive beside them.                                                                                                         |
 
 
@@ -687,13 +687,19 @@ The pack is **bundled into the app build** (`src/data/packs/defaultPack.ts`) —
 
 The three chrome rows (`app`, `app-section`, `account`) cannot be renamed or deleted, and grow no Data Card or provisioned lenses, by the same chrome entailment as the Library's.
 
-### People, teams and roles
+### People, positions and access
 
 - **A person is a `person` Element**, the one new kind here. It is the identity anchor: what the switcher lists, whose id stamps `updatedBy`, and who owns a personal view. Identity keys on `kind`, so the app can always find people. Everything else about a person (email, roles, team) is ordinary fields and position.
 - **A team is a node.** It is wherever the organisation puts it, and needs nothing the tree doesn't already do.
-- **A role is a node.** Roles are the organisation's own content, like assets and Field Definitions: created by users, named by them, put wherever they belong. A role places people in the organisation's structure and is, once permissions land, what edit permissions are granted to (LATER → *Approval and permissions held by roles*). **A role holds no settings.** Until permissions land the app never needs to know what a role means.
-- **Holding a role is a link.** A person carries one `Role` field (an `internal-link`) per role, pointing at the role's node wherever it lives. A person may hold any number.
-- **Approval is groundwork only.** The starter pack ships an `Approver` link Definition that a role (or anything else) can carry as an ordinary field. Who approves what is the organisation's arrangement, never hardcoded; nothing resolves or enforces it yet.
+- **Roles, in the loose sense, are content.** Duties, qualifications and appointments (technician, first aider, authorised person for a job) are ordinary nodes, fields and links the organisation creates for itself. The app never needs to know what one means, and none earns a kind. Today the pack ships a `Role` link Definition and the demo has a Roles node with `Role` links from people; both are reworked when positions land.
+- **Approval is groundwork only.** The starter pack ships an `Approver` link Definition that anything can carry as an ordinary field. Nothing resolves or enforces it yet.
+- **Nothing holds settings but the organisation and the person.** Not a position, a team or a role (see *The cascade*).
+
+**Next** (LATER → *Positions, access and approval*):
+
+- **A position is a `position` Element**, a new kind: a seat in the org that reports to another position, is held by a person and can be vacant. It earns a kind as `person` did: the app must find positions reliably for the Positions box, the chart and approval routing. `Reports To` (position → position) and `Held by` (→ person) are links. One holder is usual, not enforced: acting-up and job-shares are real, and the chart shows a person in two boxes.
+- **Access is a field on the person**: one level from a small, app-owned set (Viewer, Contributor, Librarian, People admin, Owner), default Contributor. It is separate from position. Changing it is a People admin act, and the last Owner cannot be removed. Enforcement is its own slice.
+- **Approval follows the seat**: an edit routes to whoever holds the position above the editor's. `Approver` stays, as an optional override on a position.
 
 ### Who you are
 
@@ -833,7 +839,7 @@ A field's secondary values — units, quantity-kind, decimals, ranges, alert poi
 
 1. **Business value inheritance** down the asset tree (criticality, rated pressure) until a node sets its own.
 2. **Definition specificity** — general → narrow → instance; a narrow Definition stores only overrides and delegates the rest (config-as-Elements + inherit-unless-override *is* the specificity spectrum).
-3. **App → org → person settings** — the pack, then the organisation's (vocabulary), then the person's (views, display style), each layer's settings being Fields on a Node. Roles and teams hold none.
+3. **App → org → person settings** — the pack, then the organisation's (vocabulary), then the person's (views, display style), each layer's settings being Fields on a Node. Positions, teams and roles hold none.
 
 **Audit-safe by construction:** config and prefs file in **Library / overlay** history, not business history, so delegating them touches no business audit. A Definition is **forked, never mutated** (editing one mints a new id; existing instances stay bound to the one they were minted from); `definitionId` *is* the version, so there is no `componentVersion` and no migration runner. `disposition: owned` is the encoded, unwired per-sub-field copy-at-mint pin — inert today, since a Definition that never changes makes live-read and copy indistinguishable.
 

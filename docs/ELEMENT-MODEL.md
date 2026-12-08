@@ -33,7 +33,8 @@ This catalogues every **kind** the framework is meant to reach — one self-cont
 | job                           | `Children(open)`                                                  | Replace bearing (Open→Done)    | re-root          | current  |
 | jobs                          | `Derivation(children/transitive → job) + Provision` (lens)       | all jobs below here            | re-root          | current  |
 | org                           | `Children(open) + Derivation(children/transitive)`               | Maintenance Dept (12)          | re-root          | current  |
-| person                        | `Children(open)` + identity anchor                               | Dana (her fields, her roles)   | re-root          | current  |
+| person                        | `Children(open)` + identity anchor                               | Dana (her fields, her access)  | re-root          | current  |
+| position                      | `Children(open)` + reporting anchor                              | Team leader, Mechanical        | re-root          | describe |
 | logical-container             | `Edges(members, multi) + Reads.resolver`                         | Spare Parts (hand-picked)      | re-root          | describe |
 | cross-tree action             | `Action(cross-tree)`                                             | "close all child jobs"         | inline           | open     |
 | saved view                    | view-state overlay                                               | "my open jobs"                 | re-root          | open     |
@@ -361,7 +362,7 @@ The target kind is the only parameter — an org that works in "work orders," "t
 
 ## org
 
-**Purpose**: A people/role container with engineered aggregation (a `children/transitive` rollup of its members).
+**Purpose**: An organisation: the container for its people, positions and teams, with engineered aggregation (a `children/transitive` rollup of its members).
 
 **Composition**: `Children(open) + Derivation(children/transitive)`. **Placement**: re-root. (Concrete sub-specs design-pending — see Open Questions.)
 
@@ -375,6 +376,14 @@ The target kind is the only parameter — an org that works in "work orders," "t
 
 **Status: current** (v1, 2026-11-30, the People slice). Behaves exactly like `node` (same allowlist, same provisioned lenses); the kind is what the switcher lists (`listPeople()`), what `updatedBy` names, and what a per-person view is keyed by. The node's `name` is the person's name. Everything else a person has is ordinary fields: `Email`, one `Role` link per role held, and whatever the organisation adds. An `internal-link` may target a `person`. Not yet: real accounts (auth is design-only), and the reverse lookup "who holds this role", which needs the edge inverse (LATER → *Edges have no inverse*).
 
+## position
+
+**Purpose**: A seat in the organisation, the node the reporting line and approval routing run through (SPEC → *People, positions and access → Next*).
+
+**Composition**: `Children(open)` over fields, plus the reporting anchor. **Placement**: re-root. Earns its kind as `person` does, on being found reliably (the Positions box, the chart, approval routing), not on new capabilities. `Reports To` (→ `position`) and `Held by` (→ `person`) are ordinary `internal-link` fields from the pack. Admitted only by `org`.
+
+**Status: describe** (2026-12-08). Replaces the People slice's role nodes and `Role` links.
+
 ## My Maintenance App chrome — `app`, `app-section`, `account`
 
 **Purpose**: The area for the app itself (SPEC → *My Maintenance App & People*). Three chrome kinds over three seeded Elements (`treeType: business`, bootstrap population `app-chrome`), plus a fourth seeded row of the ordinary `org` kind.
@@ -382,7 +391,7 @@ The target kind is the only parameter — an org that works in "work orders," "t
 - **`app`** — the `My Maintenance App` root pinned on ROOT (`parentId: null`, `siblingOrder: -2`, above the Library). **Composition**: `Children(template: app-section + account + org)`.
 - **`app-section`** — a plain chrome section. `App Settings` is the only one, and holds nothing yet: the future home of the `config` tree.
 - **`account`** — the current person's account page: signed in as whom, open my record, switch person, and a disabled sign-out / sign-in-method pair (auth is design-only).
-- **`Organisation`** is not chrome: it is an `org` Element seeded once in `ensure` mode, then the organisation's own tree of teams, roles and people.
+- **`Organisation`** is not chrome: it is an `org` Element seeded once in `ensure` mode, then the organisation's own tree of teams, positions and people.
 
 **Placement**: re-root, all three. `mintVia: 'provision'` (seeded). Like the Library chrome they draw no Data Card, no add surface, no rename and no delete, and grow no provisioned lenses: chrome entailment, not permissions.
 
@@ -441,7 +450,7 @@ These are leaves, never new primitives.
 
 - **Domain typology stays soft.** Pump, vessel, relay, road-bridge — and org variants like task or work-order — are user-grown `typeOf` tags on the relevant kind, never kinds and never a schema column. Identity and lens-matching key on `kind` (the one hard discriminant); the soft layer (tags, position, field-presence) feeds search / filter / sort / facet. The behaviour-free domain typology ships as **forkable seed `typeOf` data** (tag + default field bundle), read by one generic service that suggests fields from a node's `typeOf`.
 - **A field Definition is not its own kind.** It is an Element of the very kind it defines, living in the `library` tree and bound to instances by `definitionId`. The Library is a population, not a kind — its *surface* is the three chrome kinds (`library` / `definitions` / `kinds`), never a kind per Definition. (This holds for re-root policy Definitions too: `fd_logbook_policy` is a `library`-tree Element of kind `logbook`.)
-- **A role is not a kind, and neither is a team.** Both are ordinary nodes the organisation creates, names and places for itself (under Organisation, inside a job or project, temporarily). Holding a role is a `Role` link field on the person, one per role; a role's approver is an `Approver` link field on the role. The app never needs to know what a role means, so nothing about one earns the registry.
+- **A role is not a kind, and neither is a team.** Roles in the loose sense (duties, qualifications, appointments) and teams are ordinary nodes, fields and links the organisation creates, names and places for itself. The app never needs to know what one means, so nothing about one earns the registry. A *position* is different and does earn one (see `position`). Today's `Role` link fields and role nodes are the People slice's stand-in for positions.
 - **The Add Surface is not a kind.** It renders as a Field row and shares that row's shell, but nothing about it is ever stored, so it has no manifest, no placement and no entry in `FIELD_KINDS` — a phantom kind would need excluding from `allowedChildKinds`, sibling ordering and every storage query in turn. What varies between it and a persisted row (glyph, name slot, value slot, which bands) is a **role** on the shared shell. See `SPECIFICATION.md → The Add Surface`.
 
 ---

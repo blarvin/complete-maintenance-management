@@ -105,8 +105,9 @@ set of **alternative names** an organisation can choose (see §9, Vocabulary).
 | **Work** | Something to be done to or about a thing. Recorded like a thing: named, with whatever facts the organisation wants on it. | Job | Task, Work order, Ticket, Action, Project |
 | **Log** | Time-stamped notes about a thing and everything under it — the running diary. | Logbook | Daybook, Diary, Shift log, Notes |
 | **Link** | A pointer from one thing (or fact) to another, anywhere — "spare is stored *here*", "fed from *that* breaker". | Link | Reference, Related |
-| **Person** | Someone who uses the product, with their own preferences and their own view. | Person | User, Member, Staff |
-| **Role** | A position in the organisation: technician, supervisor, approver, owner. The organisation creates its own and a person can hold several. Roles organise people into the organisation's structure and are what edit permissions are granted to. They hold no settings. | Role | Position, Duty, Responsibility |
+| **Person** | Someone who uses the product, with their own preferences and their own view. Their duties, qualifications and appointments (technician, first aider, authorised person) are ordinary facts and things the organisation records; the product needs no notion of them. | Person | User, Member, Staff |
+| **Position** | A seat in the organisation: "Team leader, Mechanical". Reports to another position, is usually held by one person, and can be vacant. When someone leaves, the structure stays and shows the gap. | Position | Post, Seat, Job |
+| **Access** | What a person may do in the product: one level each, from a small set the product defines. Separate from their position. | Access | Permissions |
 | **View** | A person's arrangement of the record: order, grouping, what's hidden, what's pinned. | View | Layout, Perspective |
 | **Pack** | A ready-made starting point for a sector: fact types, the facts every new thing starts with, and the vocabulary. | Starter pack | Template set, Sector pack |
 
@@ -228,8 +229,8 @@ Some things are the organisation's to decide, once, for everyone: the words it
 uses (§9) and the house order of things and facts (§10.1). Everything else
 about how the record looks (order, grouping, what's hidden, display style) is
 each person's own (§7.6). Settings are held by the organisation or by the
-person, never by a role; a role decides only who may change the
-organisation's ones.
+person, never by a position or a team; a person's access level decides who
+may change the organisation's ones.
 
 Which facts every new thing is born with comes from the starter pack today.
 Whether an organisation can change that, and what else becomes a setting, is
@@ -279,10 +280,12 @@ is direction, not commitment.
 
 The coherent next step: the product stops being single-user.
 
-- **People and roles.** Every change is attributed to a real person. People
-  live in the organisation's own tree and hold roles the organisation creates
-  for itself; roles are, later, what edit permissions are granted to. Teams
-  are simply groups in that tree.
+- **People and positions.** Every change is attributed to a real person.
+  People live in the organisation's own tree. Positions are the seats in it:
+  each reports to another, so the org chart, and later approvals, follow the
+  seat rather than whoever sits in it. Teams are simply groups in that tree.
+- **Access levels.** Every person has one, set directly on them, defaulting to
+  one that lets them edit freely.
 - **Personal views.** Reorder, group, hide, and pin — personally, without
   changing the shared record (see §10.1 for the ordering rule).
 - **Two kinds of setting.** Per person: views and display style. Per
@@ -303,7 +306,8 @@ The coherent next step: the product stops being single-user.
 - **One thing, many places** (§6.2), exposed in the interface.
 - **Recurring and scheduled work**; reminders when readings go stale.
 - **Approvals and sign-off** that remember exactly what was approved and show
-  when it has since changed.
+  when it has since changed, routed up the reporting line of positions unless
+  the organisation names a different approver.
 - **Charts** of a reading over time; **galleries** of every photo below a thing.
 - **Values that flow down** — a criticality or rating set on a system and
   inherited by its parts unless they say otherwise.
@@ -401,8 +405,8 @@ does not specify them; it records that the core must not close them off.
 These need a decision before or during the next tier. Each is a product
 question, not an engineering one.
 
-1. **Who may change the house order?** Anyone, or only holders of a role
-   granted it? Is changing it immediate or proposed-then-accepted? (§10.1)
+1. **Who may change the house order?** Anyone, or only access levels that
+   allow it? Is changing it immediate or proposed-then-accepted? (§10.1)
 2. **How far does the Library reach?** One Library per organisation, per site,
    or shared across all customers? The current prototype has one global
    Library; that is unlikely to survive contact with a second customer.
@@ -413,11 +417,13 @@ question, not an engineering one.
    change creates a new version; existing facts stay as they were until moved.)
 5. **Renaming a fact on one thing vs everywhere.**
 6. **Personal vocabulary** — can individuals rename nouns for themselves? (§9)
-7. **Permissions.** Direction: a small, product-defined set of edit
-   permissions, granted to roles and never directly to people; assigning a
-   role is itself a permission; the organisation always keeps at least one
-   owner. Open: which permissions the set holds, and what a visitor, a
-   technician, a supervisor and a librarian each get.
+7. **Permissions.** Direction: a small, product-defined set of access levels
+   (for example Viewer, Contributor, Librarian, People admin, Owner), one per
+   person, set directly on them and defaulting to Contributor, because the
+   people who use it grow it (§4.8). Access is separate from position.
+   Changing someone's access is itself a People admin act, and the last
+   Owner cannot be removed. Later a position may imply a default level.
+   Open: the exact levels and what each allows.
 8. **How visible is the web?** When a thing appears in several places, how much
    do we show, and where? (§6.2)
 9. **Facts on a thing vs parts of a thing.** Some knowledge is ambiguous —
@@ -464,6 +470,7 @@ comparing it with `SPECIFICATION.md`, the rough correspondence is:
 | Fact type | FieldDefinition |
 | The Library | the `library` tree and its lens |
 | Work, Log | `job` / `jobs`, `log-entry` / `logbook` |
+| Position, Access | `position` kind, an access field on `person` (both planned) |
 | Gathered view | lens |
 | Pack | Definition Pack |
 | Appears in several places | `virtualParents` / `other-end` |
