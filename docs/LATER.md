@@ -58,7 +58,7 @@ The seam landed 2026-07-01 (full `fieldDefinitionId → definitionId` type-famil
 
 Decided in discussion 2026-08-14; supersedes the old ISSUES Tech Debt #7 ("are the dev seeds product content?"), which could not be answered as posed. The seeded Definitions were never the load-bearing thing — the **bindings** are. Three populations sat in one `SEEDS` array and differed only in what selected them: *nothing* selected `Status` / `Weight` / `Power Rating` (the user picks them); `CONSTRUCTION_DEFAULT_DEFINITION_IDS` (`definitionIds.ts`) selected the three construction defaults; `LENS_POLICY_DEFINITIONS` (`provisionPolicy.ts`) selected the logbook policy. All three were `const`s in code, and all three are pack data as of 2026-08-21. Now that they are data, "dev seed" vs "product content" is no longer a distinction — there is one population of Definitions and a separate question of what points at them.
 
-**Destination:** bindings live in the `config` tree (SPECIFICATION.md → *Populations are typed trees*; the cascade's job #3, app→org→role→user), resolved by the arbiter (ISSUES Architecture #4). A **pack** is the app-layer end of that cascade, shipped as a file:
+**Destination:** bindings live in the `config` tree (SPECIFICATION.md → *Populations are typed trees*; the cascade's job #3, app→org→person), resolved by the arbiter (ISSUES Architecture #4). A **pack** is the app-layer end of that cascade, shipped as a file:
 
 ```json
 { "definitions": [ /* SeedRow[] */ ],
@@ -181,7 +181,7 @@ Superseded by **typed trees** (SPECIFICATION.md → Data Model → Populations a
 - **Per-viewer overlay merge** — replace the pass-through `effectiveChildren` body so a viewer's `config`/`view-state` layers sparsely onto canonical children. Needs viewer/auth + the cascade arbiter (ISSUES #22).
 - **Personal `siblingOrder` overlay** — the canonical order is the column; a per-viewer reorder is a sparse overlay resolved in `effectiveChildren`.
 - **view-state as Elements** — migrate expansion/ordering out of `uiPrefs` localStorage into `view-state`-tree Elements (currently the only `view-state` "store").
-- **The `config` tree** — org/role/user prefs as `config`-tree Elements + the arbiter that reads them (app→org→role→user cascade). Its first two concrete tenants are the construction-default and lens-policy bindings — see Data Model → *Definition Packs* and UI/UX → *Config-tree UI*.
+- **The `config` tree** — org/person settings as `config`-tree Elements + the arbiter that reads them (app→org→person cascade). Its first two concrete tenants are the construction-default and lens-policy bindings — see Data Model → *Definition Packs* and UI/UX → *Config-tree UI*.
 
   **Seeded roots, provisioned subtrees** (sketched 2026-08-21 while building the per-population bootstrap). The four config trees split cleanly along an axis that already exists in the code, so neither half needs new machinery: the **skeleton roots** are genuine boot-time singletons with fixed ids — a bootstrap *population*, exactly what `services/bootstrap.ts` writes. The **per-person subtrees** (a colleague's profile, their settings) are not singletons and must not carry authored ids: they are *provisioned* at `${userId}::settings`, the existing `ProvisionSpec` id scheme with a trigger other than node-create. The rule that falls out: **fixed ids only for genuine singletons; per-entity ids derive from their owner.** Getting this backwards — seeding a row per user — is what would force the seeder to know the roster.
 - Cross-tree references and moves
@@ -209,13 +209,13 @@ Deferred from the People slice (2026-11-30; SPEC → *My Maintenance App & Peopl
 
 Auth is design-only: the Account page draws a sign-in method and a disabled Sign out. Real sign-in needs Firebase Auth (or similar), a mapping from an account to its `person` Element (deterministic id from the account, per *Seeded roots, provisioned subtrees* above), and Firestore security rules that require it. **The current `firestore.rules` is the open starter rule and expires on 2027-01-31**, after which every sync is refused, so the rules need replacing before then whether or not sign-in lands.
 
-### Teams as a settings layer
+### Teams and roles are not settings layers
 
-The PRD's settings chain is now product → organisation → role → person. A team is a plain node in the org tree and needs nothing more today. A team-level layer in the cascade (a team sharing an arrangement or defaults) is the idea parked here, decided against for now (chat 2026-11-30).
+Settings are held by the organisation (vocabulary) or the person (views, display style); the chain is product → organisation → person. A role or team layer (one sharing an arrangement or defaults among its members) was considered and decided against: teams 2026-11-30, roles 2026-12-08. A role decides who may change an organisation setting, not what it is.
 
 ### Approval and permissions held by roles
 
-Approval is groundwork only: an `Approver` link on a role names who approves its holders' edits, and nothing resolves or enforces it. Resolution (supervisor, two levels up, a named approver for some work) is the organisation's arrangement, never hardcoded. Permissions held by roles — including who may create roles — come with it, and "where a setting lives decides who may change it" (PRD §13.7) is the question to settle first.
+Approval is groundwork only: an `Approver` link on a role names who approves its holders' edits, and nothing resolves or enforces it. Resolution (supervisor, two levels up, a named approver for some work) is the organisation's arrangement, never hardcoded. Permissions held by roles come with it, along the direction in PRD §13.7: a small app-owned set of edit permissions, granted to roles only, assigning a role itself gated, and the last owner unremovable.
 
 ### Per-person settings that sync
 

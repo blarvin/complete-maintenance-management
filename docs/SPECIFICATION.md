@@ -628,7 +628,7 @@ Every new node is born with three DataFields, minted unfilled by the constructio
 
 They are **node-creation policy, not a rendering side effect** — they arrive whether or not any add surface was ever mounted. Once the node exists they are ordinary DataFields: editable, deletable, reorderable like any other. Nothing locks them, because there is no longer a checkbox to lock; a user who deletes "Tags" from one pump has simply decided that pump doesn't need it.
 
-Which three is a **binding**, and it now lives where bindings belong: it is `constructionDefaults` in the active pack, not a constant in code (see *The starter Library* below). The pack is still the app layer of a cascade whose upper layers — org, role, user — are deferred to the `config` tree (LATER.md → *Definition Packs*). The eventual affordance is provenance rather than prohibition: a default field can say *where it came from* and let the user navigate there, which defers permissions to the place they land instead of a role check at the field.
+Which three is a **binding**, and it now lives where bindings belong: it is `constructionDefaults` in the active pack, not a constant in code (see *The starter Library* below). Whether an organisation can override it is unsettled (LATER.md → *Definition Packs*). The eventual affordance is provenance rather than prohibition: a default field can say *where it came from* and let the user navigate there, which defers permissions to the place they land instead of a check at the field.
 
 Node creation reads the binding through `constructionDefaults()` and never by label; the pack names the three by stable ID (`DEFINITION_IDS`).
 
@@ -691,7 +691,7 @@ The three chrome rows (`app`, `app-section`, `account`) cannot be renamed or del
 
 - **A person is a `person` Element**, the one new kind here. It is the identity anchor: what the switcher lists, whose id stamps `updatedBy`, and who owns a personal view. Identity keys on `kind`, so the app can always find people. Everything else about a person (email, roles, team) is ordinary fields and position.
 - **A team is a node.** It is wherever the organisation puts it, and needs nothing the tree doesn't already do.
-- **A role is a node.** Roles are the organisation's own content, like assets and Field Definitions: created by users, named by them, put wherever they belong (under Organisation, inside a job or project, or temporarily). The app never needs to know what a role means.
+- **A role is a node.** Roles are the organisation's own content, like assets and Field Definitions: created by users, named by them, put wherever they belong. A role places people in the organisation's structure and is, once permissions land, what edit permissions are granted to (LATER → *Approval and permissions held by roles*). **A role holds no settings.** Until permissions land the app never needs to know what a role means.
 - **Holding a role is a link.** A person carries one `Role` field (an `internal-link`) per role, pointing at the role's node wherever it lives. A person may hold any number.
 - **Approval is groundwork only.** The starter pack ships an `Approver` link Definition that a role (or anything else) can carry as an ordinary field. Who approves what is the organisation's arrangement, never hardcoded; nothing resolves or enforces it yet.
 
@@ -721,14 +721,14 @@ The data model is a single recursive primitive, the **Element**. A node is an El
 | id                | string (UUID) | Yes      | Unique identifier                                                                                | Generated client-side; canonical ID                                                                                                   |
 | kind              | string        | Yes      | Immutable dispatch discriminant into the registry; the *only* hard discriminant. Behaviour is looked up in the manifest, never stored. | A registry key (`"node"`, `"text-kv"`, `"enum-kv"`, `"number-kv"`, `"image"`, `"job"`, …); `Kind` derives from the registry. Immutable after mint |
 | name              | string        | Yes      | Level-I/II label (the element's Title).                                                          | Max 100 chars; required (empty names not allowed)                                                                                     |
-| subtitle          | string        | null     | No                                                                                               | Description/location (the element's Subtitle).                                                                                        |
-| value             | JSON          | null     | No                                                                                               | Typed value, shape discriminated by `kind`. `null` for pure container (`kind: "node"`) elements.                                      |
-| parentId          | string        | null     | Yes                                                                                              | Canonical ("home") parent element. `null` = tree root.                                                                                |
+| subtitle | string \| null | No | Description/location (the element's Subtitle). | — |
+| value | JSON \| null | No | Typed value, shape discriminated by `kind`. | `null` for pure container (`kind: "node"`) elements. |
+| parentId | string \| null | Yes | Canonical ("home") parent element. | `null` = tree root. |
 | siblingOrder      | number        | Yes      | Order among siblings under the canonical parent, assigned incrementally at mint (every element). | Auto-assigned: next integer after the last sibling; inserting between siblings renumbers the affected run (see Sorting policy)        |
-| definitionId | string (UUID) | null     | No                                                                                               | Set for field-like elements minted from a Library Definition; binds the instance to it (cascade source). `null` for hand-created nodes.|
+| definitionId | string (UUID) \| null | No | Set for field-like elements minted from a Library Definition; binds the instance to it (cascade source). `null` for hand-created nodes. |  |
 | updatedBy         | string        | Yes      | User ID of last editor                                                                           | Valid user ID                                                                                                                         |
 | updatedAt         | timestamp     | Yes      | Last modification time (epoch)                                                                   | Client-assigned; server-assigned [Phase 2+]                                                                                           |
-| deletedAt         | timestamp     | null     | Yes                                                                                              | Soft delete timestamp                                                                                                                 |
+| deletedAt | timestamp \| null | Yes | Soft delete timestamp | `null` = active |
 
 
 > The Phase-1 `Element` is exactly the columns above. `name` and `siblingOrder` are
@@ -833,7 +833,7 @@ A field's secondary values — units, quantity-kind, decimals, ranges, alert poi
 
 1. **Business value inheritance** down the asset tree (criticality, rated pressure) until a node sets its own.
 2. **Definition specificity** — general → narrow → instance; a narrow Definition stores only overrides and delegates the rest (config-as-Elements + inherit-unless-override *is* the specificity spectrum).
-3. **App → org → role → user config** down the authority hierarchy, each layer's prefs being Fields on a Node.
+3. **App → org → person settings** — the pack, then the organisation's (vocabulary), then the person's (views, display style), each layer's settings being Fields on a Node. Roles and teams hold none.
 
 **Audit-safe by construction:** config and prefs file in **Library / overlay** history, not business history, so delegating them touches no business audit. A Definition is **forked, never mutated** (editing one mints a new id; existing instances stay bound to the one they were minted from); `definitionId` *is* the version, so there is no `componentVersion` and no migration runner. `disposition: owned` is the encoded, unwired per-sub-field copy-at-mint pin — inert today, since a Definition that never changes makes live-read and copy indistinguishable.
 
@@ -845,7 +845,7 @@ A field's secondary values — units, quantity-kind, decimals, ranges, alert poi
 | ------------ | ----------------------------------------- | -------- | ------------------------ |
 | `business`   | assets, fields, jobs, logs                | business | shared, LWW              |
 | `library`    | field Definitions + their config subtrees | Library  | shared, LWW              |
-| `config`     | org / role / user prefs                   | overlay  | shared or per-user       |
+| `config`     | org / person settings                     | overlay  | shared or per-user       |
 | `view-state` | expansion, ordering overlays              | none     | device-local, not synced |
 
 Per-viewer resolution layers `config` / `view-state` at read time through a single `effectiveChildren(node, viewer)` chokepoint — never written into the shared Element. (Personal `siblingOrder` is such an overlay: the canonical order is the column; a personal reorder is a sparse per-viewer overlay.) This **supersedes** the old "Tree Partitioning (Multi-Collection)" deferral — populations are typed trees, each with its own root.
@@ -884,18 +884,18 @@ Chrome is always **derived**, **device-local view state**, or **the rendered exp
 | --------- | ------------- | -------- | ---------------------------------- | ------------------------------------------------ |
 | id        | string        | Yes      | Primary key                        | `${elementId}:${rev}:${random}` — unique per append |
 | elementId | string (UUID) | Yes      | Reference to `Element.id`          | Must exist in `elements` table                   |
-| parentId  | string (UUID) | null     | Yes                                | Owning/canonical parent at time of change        |
+| parentId  | string (UUID) \| null | Yes | Owning/canonical parent at time of change | — |
 | kind      | string        | Yes      | Discriminator                      | Matches `Element.kind`                           |
-| action    | enum          | Yes      | `"create"`                         | `"update"`                                       |
-| property  | enum          | Yes      | Which property changed.            | `"value"`                                        |
-| prevValue | JSON          | null     | Cond.                              | Prior value of the changed property              |
-| newValue  | JSON          | null     | Cond.                              | New value of the changed property                |
+| action    | enum | Yes | What happened | `"create"` \| `"update"` \| `"delete"` |
+| property  | enum | Yes | Which property changed | `"value"` \| `"name"` \| `"subtitle"` \| `"parentId"` \| `"siblingOrder"` |
+| prevValue | JSON \| null | Cond. | Prior value of the changed property | Shape per the table below |
+| newValue  | JSON \| null | Cond. | New value of the changed property | Shape per the table below |
 | updatedBy | string        | Yes      | Editor identifier                  | The current person's id (see *My Maintenance App & People*) |
 | updatedAt | timestamp     | Yes      | When the change occurred (epoch)   | Client-assigned; server-assigned [Phase 2+]      |
 | rev       | number        | Yes      | Per-client sequence per `elementId` | Starts at 0 for create; **not** unique across clients |
 
 
-`**prevValue` / `newValue` shapes**:
+**`prevValue` / `newValue` shapes**:
 
 - `property === "name"` or `"subtitle"` → `string | null`
 - `property === "parentId"` → `string | null` (the element id of the old/new parent)
@@ -905,10 +905,10 @@ Chrome is always **derived**, **device-local view state**, or **the rendered exp
 
 | kind           | value shape                                              |
 | -------------- | -------------------------------------------------------- |
-| `text-kv`      | `string                                                  |
-| `enum-kv`      | `string                                                  |
-| `number-kv`    | `number                                                  |
-| `image`        | `{ blobId, mimeType, width, height, byteSize }           |
+| `text-kv` | `string \| null` |
+| `enum-kv` | `string \| null` |
+| `number-kv` | `number \| null` |
+| `image` | `{ blobId, mimeType, width, height, byteSize } \| null` |
 
 
 Reversion and audit are central to the app, so the history record must preserve the typed value exactly as stored on the element at that revision.

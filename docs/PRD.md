@@ -44,10 +44,10 @@ model trustworthy, findable, and theirs, online or off.**
 
 ## 3. Who it is for
 
-The product is sector-agnostic. The roles below recur in every sector, under
+The product is sector-agnostic. The people below recur in every sector, under
 different job titles.
 
-| Role | What they need from the product | What makes them switch off |
+| Who | What they need from the product | What makes them switch off |
 | --- | --- | --- |
 | **The technician** (field user) | Find the thing in front of them in seconds, read and record facts with a thumb, see what's owed and what's been done. Works offline without thinking about it. | Forms, mandatory fields, typing on a phone, losing an entry to a dropped signal. |
 | **The supervisor / planner** | See all the work in an area, what's overdue, what's unrecorded, who did what. Set up how their team's screens look. | Having to ask people what they did; reports that need a spreadsheet to read. |
@@ -102,12 +102,12 @@ set of **alternative names** an organisation can choose (see §9, Vocabulary).
 | **History** | Every value a fact has ever had, who set it, and when. | History | Audit trail, Changes |
 | **Fact type** | A reusable kind of fact — "Discharge Pressure (psi, normal 120–160)" — shared across the organisation so the same fact means the same thing everywhere. | Field definition | Attribute type, Data point, Spec type |
 | **The Library** | The shared collection of fact types: what the organisation knows how to record. | Field Library | Catalogue, Dictionary, Data standards |
-| **Work** | Something to be done to or about a thing. Has its own facts (status, priority, owner, due date) and its own history. | Job | Task, Work order, Ticket, Action, Project |
+| **Work** | Something to be done to or about a thing. Recorded like a thing: named, with whatever facts the organisation wants on it. | Job | Task, Work order, Ticket, Action, Project |
 | **Log** | Time-stamped notes about a thing and everything under it — the running diary. | Logbook | Daybook, Diary, Shift log, Notes |
 | **Link** | A pointer from one thing (or fact) to another, anywhere — "spare is stored *here*", "fed from *that* breaker". | Link | Reference, Related |
 | **Person** | Someone who uses the product, with their own preferences and their own view. | Person | User, Member, Staff |
-| **Role** | Something a person is or does in the organisation: technician, approver, authorised person, app admin. Created by the organisation, wherever it belongs (the organisation, a job, a project); a person can hold several. Roles share defaults and permissions. | Role | Position, Duty, Responsibility |
-| **View** | A person's or role's arrangement of the record: order, grouping, what's hidden, what's pinned. | View | Layout, Perspective |
+| **Role** | A position in the organisation: technician, supervisor, approver, owner. The organisation creates its own and a person can hold several. Roles organise people into the organisation's structure and are what edit permissions are granted to. They hold no settings. | Role | Position, Duty, Responsibility |
+| **View** | A person's arrangement of the record: order, grouping, what's hidden, what's pinned. | View | Layout, Perspective |
 | **Pack** | A ready-made starting point for a sector: fact types, the facts every new thing starts with, and the vocabulary. | Starter pack | Template set, Sector pack |
 
 **What users never see:** that all of these are, underneath, the same kind of
@@ -186,11 +186,11 @@ to see its history; open the gathered work for the area; follow the link.
 
 ### 7.4 Plan and do work
 
-Anyone can raise work against a thing. Work has its own facts (status, owner,
-priority, due date), its own history, and its own notes. Every level of the
-tree shows the work gathered beneath it, so a supervisor sees the building's
-work and a technician sees the machine's. Closing work is recorded like any
-other change.
+Anyone can raise work against a thing. A piece of work is recorded the way
+everything else is: it has a name, carries whatever facts the organisation
+wants on it, and keeps its history. Every level of the tree shows the work
+gathered beneath it, so a supervisor sees the building's work and a technician
+sees the machine's.
 
 *Later:* work that recurs (scheduled maintenance), work that requires sign-off,
 work that spans many things.
@@ -224,14 +224,19 @@ job needs, and neither has disturbed the other.
 
 ### 7.7 Set the house standard
 
-A supervisor or librarian sets what everyone starts with: which facts every new
-machine is born with, the shared order and grouping of facts, the words the
-organisation uses, the fact types that are "official". Defaults flow down —
-product → organisation → role → person — and at every level a person can see
-*where a setting came from* and, if they're allowed, change it there.
+Some things are the organisation's to decide, once, for everyone: the words it
+uses (§9) and the house order of things and facts (§10.1). Everything else
+about how the record looks (order, grouping, what's hidden, display style) is
+each person's own (§7.6). Settings are held by the organisation or by the
+person, never by a role; a role decides only who may change the
+organisation's ones.
 
-*Success:* a new team member's screen looks right on day one, and every
-"why is this here?" has a tappable answer.
+Which facts every new thing is born with comes from the starter pack today.
+Whether an organisation can change that, and what else becomes a setting, is
+decided one setting at a time as each is needed.
+
+*Success:* a new team member's screen reads in the organisation's own words on
+day one, and nobody's personal arrangement has leaked onto it.
 
 ### 7.8 Trust and audit
 
@@ -275,13 +280,13 @@ is direction, not commitment.
 The coherent next step: the product stops being single-user.
 
 - **People and roles.** Every change is attributed to a real person. People
-  hold roles, which the organisation creates for itself. Teams are simply
-  groups in the organisation's own tree.
+  live in the organisation's own tree and hold roles the organisation creates
+  for itself; roles are, later, what edit permissions are granted to. Teams
+  are simply groups in that tree.
 - **Personal views.** Reorder, group, hide, and pin — personally, without
   changing the shared record (see §10.1 for the ordering rule).
-- **Settings that flow down.** Product → organisation → role → person defaults,
-  with "where did this come from?" on every inherited setting.
-- **Vocabulary as a setting** (§9).
+- **Two kinds of setting.** Per person: views and display style. Per
+  organisation: vocabulary (§9). Nothing else is a setting yet.
 - **Search.** Find any thing or fact by name; search the Library before coining
   a new fact type.
 - **Recover anything.** One place to find and restore deleted things and facts.
@@ -346,8 +351,6 @@ Requirements:
   the order for everyone"), available to whoever the organisation allows.
 - A person can always **reset to the house order**.
 - New things appear in a predictable place in every view (by default: last).
-- A role can share an arrangement among its holders without imposing it on
-  everyone.
 
 ### 10.2 Grouping, hiding, pinning
 
@@ -398,8 +401,8 @@ does not specify them; it records that the core must not close them off.
 These need a decision before or during the next tier. Each is a product
 question, not an engineering one.
 
-1. **Who owns the house order?** Anyone, a role, or the team? Is changing it
-   immediate or proposed-then-accepted? (§10.1)
+1. **Who may change the house order?** Anyone, or only holders of a role
+   granted it? Is changing it immediate or proposed-then-accepted? (§10.1)
 2. **How far does the Library reach?** One Library per organisation, per site,
    or shared across all customers? The current prototype has one global
    Library; that is unlikely to survive contact with a second customer.
@@ -410,9 +413,11 @@ question, not an engineering one.
    change creates a new version; existing facts stay as they were until moved.)
 5. **Renaming a fact on one thing vs everywhere.**
 6. **Personal vocabulary** — can individuals rename nouns for themselves? (§9)
-7. **Permissions.** What can a visitor, a technician, a supervisor, a librarian
-   do? Is "where a setting lives decides who may change it" enough, or do we
-   need roles?
+7. **Permissions.** Direction: a small, product-defined set of edit
+   permissions, granted to roles and never directly to people; assigning a
+   role is itself a permission; the organisation always keeps at least one
+   owner. Open: which permissions the set holds, and what a visitor, a
+   technician, a supervisor and a librarian each get.
 8. **How visible is the web?** When a thing appears in several places, how much
    do we show, and where? (§6.2)
 9. **Facts on a thing vs parts of a thing.** Some knowledge is ambiguous —
@@ -463,7 +468,7 @@ comparing it with `SPECIFICATION.md`, the rough correspondence is:
 | Pack | Definition Pack |
 | Appears in several places | `virtualParents` / `other-end` |
 | Personal view, house order | per-viewer overlay, `siblingOrder` |
-| Settings that flow down | the `config` tree and the cascade |
+| Settings (per person, per organisation) | per-person `uiPrefs`; the `config` tree, later |
 
 This table is a translation aid, not a design. A rebuild should start from the
 body of this document and be free to find a different shape underneath.
