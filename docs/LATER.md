@@ -38,7 +38,8 @@ The storage stack is fully unified end-to-end, including the Dexie v8 store-drop
 The blob is retired and config lives as a `library`-tree sub-field subtree (done 2026-06-27, IMPLEMENTATION.md). Deliberately out of scope that cluster:
 
 - **Standalone-row UX for the config-only kinds** — `flag` and `string-list` render read-only one-liners; `compound` is authoring-only. Real editable renderers (a toggle, a chips list) are needed only if these kinds are ever offered as standalone Data-Card rows — see *Config-only kinds excluded from the picker* below. (Briefly un-deferred 2026-08-17 when the rejected Library-as-a-place design made config rows editable; re-deferred 2026-08-20 — the Library lens is read-only.)
-- **Disposition honoring (cascade arbiter)** — `owned`/`delegated`/`pinned` is **encoded** on each `ConfigSubField` but nothing acts on it; everything reads live from the Definition. Copy-at-mint for `owned` and override-disable for `pinned` are the cascade arbiter's job (ISSUES Architecture #4). Edit-is-fork is the safety net meanwhile: a Definition never changes, so the live read is indistinguishable from the copy the disposition will eventually make — an arbiter tidy-up, not a brake anything is waiting on.
+- **Hard config lock** — dropped 2026-12-09 with the `pinned` disposition: units are solved by display conversion, and who may change a value is access and approval. Reconsider only if those prove not enough.
+- **Disposition honoring (cascade arbiter)** — `owned`/`delegated` is **encoded** on each `ConfigSubField` but nothing acts on it; everything reads live from the Definition. Copy-at-mint for `owned` is the cascade arbiter's job (ISSUES Architecture #4). Edit-is-fork is the safety net meanwhile: a Definition never changes, so the live read is indistinguishable from the copy the disposition will eventually make — an arbiter tidy-up, not a brake anything is waiting on.
 - **Per-sub-field reactive signals** — renderers assemble the whole config object on read via `getDefinitionById` keyed on `definitionId`. Under fork-never-mutate nothing propagates into a mounted instance, so per-sub-field signals are an optimisation with no current consumer; whole-config reassembly on read is correct and fast enough.
 - **enum-kv `options` as repeatable child Elements** — modeled as one `string-list` value for now. The SPEC's "repeatable data = many children" (ChildrenSpec cardinality `many`) is the eventual shape; deferred until cardinality machinery exists.
 - **Config-only kinds excluded from the picker via `mintVia`** — `FIELD_KINDS` filters on `mintVia === 'add-surface'`. `flag` and `string-list` are really the **boolean** and **list** field kinds (SPEC → *Phase 1 field kinds*), and `mintVia: 'config-only'` records where they have been used rather than what they are. "Greased ☑" is a fine field on a pump. Opening them up is a small change once they have editable renderers; deferred because the catalogue's shape is a product decision, not a mechanical one.
@@ -48,7 +49,7 @@ The blob is retired and config lives as a `library`-tree sub-field subtree (done
 The seam landed 2026-07-01 (full `fieldDefinitionId → definitionId` type-family rename, placement-agnostic authoring contract, logbook's seeded policy Definition stamped at mint — IMPLEMENTATION.md → *Definition-binding seam*). Deliberately out of scope that cluster:
 
 - **Re-root Definition authoring UI** — `LogbookConfigForm` exists (the lifted contract's first re-root instance) but nothing mounts it; the only logbook policy is the seed. The Add Surface's authoring row is a *field* surface. **Where it mounts is now decided** (2026-08-14): on the lens's own DataCard, which already renders (`TreeNodeDisplay.tsx` — `ownsChildren() || isLens()`) — not in node details, not in a Library view, and deliberately *not* as a step in node creation, since lenses are created rarely and a nag step in the common path is the wrong trade. See UI/UX → *Config-tree UI*.
-- **`definitionId` → internal revision-pinned Edge (the #7 end-state)** — the column stays the binding + version pointer for now; the principled retirement models the instance→Definition link with the `internal-link` Edge machinery (internal scope, revision pin) once the Edges family (#6c) and the arbiter (#7) exist.
+- **`definitionId` → internal Edge (the #7 end-state)** — the column stays the binding + version pointer for now; the principled retirement models the instance→Definition link with the `internal-link` Edge machinery (internal scope, carrying the Definition's version) once the Edges family (#6c) and the arbiter (#7) exist.
 - **A `jobs` policy Definition** — jobs deliberately ships unbound (proving re-root binding is optional). When jobs wants config (child label, priority scheme, job-subtype vocabulary), it binds through the identical seam: a `JOBS_CONFIG_SCHEMA`, a seed row, one `LENS_POLICY_DEFINITIONS` entry.
 - **Per-node policy variation + the config tree** — every `::logbook` lens binds the same seeded Definition today. Per-org/per-node policy (a different staleness on one subtree) is the cascade arbiter's job (#4), resolved through the `config` tree; the stamp-at-mint seam already supports pointing different lenses at different Definitions.
 - **Wall-clock-reactive staleness** — the rollup's stale badge evaluates `Date.now()` at render, so it updates on writes/regathers, not by timer. Add a slow tick (or visibility-change check) only if the lag ever matters.
@@ -224,7 +225,12 @@ Decided 2026-12-08 (chat): what the People slice called a "role" was three thing
 5. **Team membership**: a Team link on the person for now, other-end portal membership later. "+ Add Person" on a team creates the person in their org and adds the membership in one step.
 6. **Access level** on the person (Viewer, Contributor, Librarian, People admin, Owner; default Contributor), changeable only by People admin, last Owner protected. Later a position may imply a default level.
 7. **Enforcement**, a separate slice: Firestore rules, and what happens when an offline edit is rejected.
-8. **Approval routing** up the position line, `Approver` as an override; nothing resolves it until then.
+8. **Change approval** up the position line: an edit waits for the holder of the position yours `Reports To`, if that position holds the approval grant; only the position above grants it, so rearranging the reporting line rearranges the chain. Needs held (pending) edits, a design of its own beside LWW sync. Decide then whether the pack's `Approver` link survives.
+
+### Personal view extras
+
+- **Highlight** (maybe) — a persistent, personal mark that makes an item stand out without moving it. Replaces the idea of pinning.
+- **Personal collections** — gather things from different branches into one personal list ("the three machines on my round"). A saved view, not a pin.
 
 ### Per-person settings that sync
 
@@ -259,6 +265,7 @@ The FieldComponent / FieldDefinition / DataField spine plus the 4 Phase-1 FieldC
 - `image-aggregator` — derived gallery across descendants
 - `composite-kv` — recursive FieldDefinition configs (fields containing fields)
 - **`mirror` — the transclusion twin of `internal-link`** — where `internal-link` renders the target's *name* and offers a way to go there, a mirror renders the target's **value** in place, here. Same Edge, opposite reading: a pointer versus a transclusion. Explicitly out of scope when reveal landed (2026-08-16) because it is not a variation on the link renderer — it needs staleness/pin semantics, a live-vs-snapshot decision, and a cycle guard, which is cascade-arbiter territory (SPEC → *The cascade*).
+- **Freeze on close** — when a job closes, its links record the revision each pointed at, so the record shows which procedure revision the work was done to. Freezing is an event, not a link type; links stay live.
 
 ### Phase-2 FieldComponent features
 

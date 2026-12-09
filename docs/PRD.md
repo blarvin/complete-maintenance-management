@@ -30,8 +30,8 @@ model trustworthy, findable, and theirs, online or off.**
   reads 5 psi low — retires, and the knowledge goes too.
 - **Existing systems impose a shape.** Traditional maintenance software arrives
   with a fixed schema: these asset types, these fields, these screens. Real
-  sites don't fit, so people work around the system and the real record lives
-  elsewhere.
+  sites don't fit, so people work around the system, and most of the real
+  record is never written down at all.
 - **The record is untrusted.** When a value can be overwritten with no trace,
   nobody quite believes it. Audits become archaeology.
 - **The work happens where the signal isn't.** Basements, plant rooms, fields,
@@ -49,8 +49,8 @@ different job titles.
 
 | Who | What they need from the product | What makes them switch off |
 | --- | --- | --- |
-| **The technician** (field user) | Find the thing in front of them in seconds, read and record facts with a thumb, see what's owed and what's been done. Works offline without thinking about it. | Forms, mandatory fields, typing on a phone, losing an entry to a dropped signal. |
-| **The supervisor / planner** | See all the work in an area, what's overdue, what's unrecorded, who did what. Set up how their team's screens look. | Having to ask people what they did; reports that need a spreadsheet to read. |
+| **The technician** (field user) | Find the thing in front of them in seconds, read and record facts with a thumb, see what's owed and what's been done. Works offline without thinking about it. | Forms that won't save until filled in, typing on a phone, losing an entry to a dropped signal. |
+| **The supervisor / planner** | See all the work in an area, what's overdue, what's unrecorded, who did what. See each thing as the people who work on it see it (principle 8). | Having to ask people what they did; reports that need a spreadsheet to read; setting up screens for other people. |
 | **The manager / owner** | Confidence that the record is complete and true; a vocabulary that matches how their organisation talks. | Software that makes their people slower; jargon. |
 | **The librarian** (often the supervisor wearing another hat) | Curate the shared vocabulary — the kinds of facts and work the organisation records — and the starting point every new thing gets. | Duplicates nobody can tidy; changes they can't trace. |
 | **The auditor / inspector** | Who knew what, when; what was approved, and whether it has changed since. | Records that can be silently edited. |
@@ -81,9 +81,11 @@ against them.
 7. **One shared truth, many personal views.** There is one record. How each
    person *arranges* it — what's first, what's hidden, how it's grouped, what
    it's called — is theirs, and never silently changes anyone else's screen.
-8. **The people who use it grow it.** The kinds of facts the organisation
-   records aren't rationed by an administrator. Anyone can coin a new one;
-   reusing an existing one is always the easier path.
+8. **The people who use it grow it.** Whoever stands at a thing can start
+   nearly any record about it; others keep it up to date, and it becomes the
+   common record. Nobody builds it from behind a desk. The kinds of facts the
+   organisation records aren't rationed by an administrator. Anyone can coin a
+   new one; reusing an existing one is always the easier path.
 9. **Words are a setting.** Whether you call it a job, task, work order, ticket,
    or action; an asset, item, location, or equipment — is the organisation's
    choice, not ours.
@@ -108,7 +110,7 @@ set of **alternative names** an organisation can choose (see §9, Vocabulary).
 | **Person** | Someone who uses the product, with their own preferences and their own view. Their duties, qualifications and appointments (technician, first aider, authorised person) are ordinary facts and things the organisation records; the product needs no notion of them. | Person | User, Member, Staff |
 | **Position** | A seat in the organisation: "Team leader, Mechanical". Reports to another position, is usually held by one person, and can be vacant. When someone leaves, the structure stays and shows the gap. | Position | Post, Seat, Job |
 | **Access** | What a person may do in the product: one level each, from a small set the product defines. Separate from their position. | Access | Permissions |
-| **View** | A person's arrangement of the record: order, grouping, what's hidden, what's pinned. | View | Layout, Perspective |
+| **View** | A person's arrangement of the record: order, grouping, what's hidden. | View | Layout, Perspective |
 | **Pack** | A ready-made starting point for a sector: fact types, the facts every new thing starts with, and the vocabulary. | Starter pack | Template set, Sector pack |
 
 **What users never see:** that all of these are, underneath, the same kind of
@@ -216,9 +218,8 @@ means the same thing on every machine.
 
 People rearrange what they see: put the facts they check most at the top,
 group a machine's facts into *Identity / Electrical / Lubrication*, hide what
-they never use, pin the three machines on their round. **This is personal by
-default** — it changes their view, not the record, and never anyone else's
-screen. They can always return to the shared arrangement.
+they never use. **This is personal by default** — it changes their view, not
+the record, and never anyone else's screen. They can always return to the shared arrangement.
 
 *Success:* two people looking at the same pump can each see it the way their
 job needs, and neither has disturbed the other.
@@ -249,6 +250,16 @@ changed since.
 
 *Success:* nobody asks "is this right?" of the record without being able to
 find out.
+
+### 7.9 History
+
+Every fact shows how it has changed: each earlier value, who set it, and when.
+The first use is ordinary: see that the reading was 140 last month, and call
+the person who wrote it to ask. Trust and audit (§7.8) build on the same
+history.
+
+*Success:* anyone can answer "what was it before, and who changed it?" from the
+fact itself.
 
 ## 8. Feature areas and priorities
 
@@ -286,13 +297,14 @@ The coherent next step: the product stops being single-user.
   seat rather than whoever sits in it. Teams are simply groups in that tree.
 - **Access levels.** Every person has one, set directly on them, defaulting to
   one that lets them edit freely.
-- **Personal views.** Reorder, group, hide, and pin — personally, without
+- **Personal views.** Reorder, group, and hide — personally, without
   changing the shared record (see §10.1 for the ordering rule).
 - **Two kinds of setting.** Per person: views and display style. Per
   organisation: vocabulary (§9). Nothing else is a setting yet.
 - **Search.** Find any thing or fact by name; search the Library before coining
   a new fact type.
-- **Recover anything.** One place to find and restore deleted things and facts.
+- **Recover anything.** One place to find and restore deleted or hidden things
+  and facts.
 - **Reorder facts and things**, with a gesture that's learned once and used
   everywhere.
 - **Re-configure a fact type** without breaking the facts already using it
@@ -305,9 +317,12 @@ The coherent next step: the product stops being single-user.
 
 - **One thing, many places** (§6.2), exposed in the interface.
 - **Recurring and scheduled work**; reminders when readings go stale.
-- **Approvals and sign-off** that remember exactly what was approved and show
-  when it has since changed, routed up the reporting line of positions unless
-  the organisation names a different approver.
+- **Change approval.** An edit may need approval before it reaches everyone.
+  The approver is whoever holds the position yours reports to, if that position
+  has been granted approval by the one above it. Rearranging the reporting line
+  rearranges the approval chain.
+- **Sign-off** that records exactly what was signed and shows when it has
+  since changed.
 - **Charts** of a reading over time; **galleries** of every photo below a thing.
 - **Values that flow down** — a criticality or rating set on a system and
   inherited by its parts unless they say otherwise.
@@ -332,7 +347,8 @@ treat its own nouns as configuration.
 - Whether a *person* can override the organisation's words for themselves is
   an open question (§13) — it helps individuals, and hurts shared conversation
   ("open the work order" / "what work order?").
-- The product's own internal terms never appear in the interface or help text.
+- The product's own internal terms (element, kind, manifest) never appear in
+  the interface. Help may explain the ideas behind them in the user's words.
 
 ## 10. Personal views over a shared record
 
@@ -356,10 +372,11 @@ Requirements:
 - A person can always **reset to the house order**.
 - New things appear in a predictable place in every view (by default: last).
 
-### 10.2 Grouping, hiding, pinning
+### 10.2 Grouping and hiding
 
 The same rule applies. Groups (*Identity / Electrical*) can be house-level or
-personal; hiding is always personal; pinned favourites are always personal.
+personal; hiding is always personal. Nothing vanishes from a view unless it was
+deleted or hidden, and anything new appears for everyone until they hide it.
 
 ### 10.3 What is *not* personal
 
@@ -377,8 +394,8 @@ does not specify them; it records that the core must not close them off.
   agriculture, marine, utilities, light manufacturing. Mainly a matter of packs
   and vocabulary.
 - **Quality management**: inspection points as things, checks as facts with
-  pass/fail history, non-conformances as work, approvals that pin exactly what
-  was signed off.
+  pass/fail history, non-conformances as work, sign-offs that record exactly
+  what was signed.
 - **People and organisation**: the organisation itself as a tree (company →
   site → team → person), people as things with facts (certifications, training,
   responsibilities), work assigned across both trees.
@@ -453,8 +470,9 @@ question, not an engineering one.
   doesn't plan the week.
 - **Not a document store.** Photos and links yes; managing PDFs and drawings as
   documents is a later question.
-- **No mandatory fields, no edit modes, no administrator gatekeeping of the
-  vocabulary.**
+- **No forced entry, no edit modes, no administrator gatekeeping of the
+  vocabulary.** A field may be required to be *present* (Type Of, Supplier),
+  but never required to be filled before anything saves.
 
 ---
 

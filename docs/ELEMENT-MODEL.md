@@ -219,7 +219,7 @@ Subtle background colour in Phase 1; no icons.
 
 **Composition**: `Edges(internal, live) + Reads.resolver`. **Placement**: inline.
 
-**Value shape**: an Element `id` (the target). `pin: 'live'` — always resolves the target's current state.
+**Value shape**: an Element `id` (the target), always resolved to the target's current state.
 
 **Named for its composition, not its use** (renamed from `asset-doc`, 2026-08-12). "Linked Doc" is the *Definition* label in the seeded library; "O&M Manual", "Drawing", "Parent Assembly" are others of this same kind. Nothing about the behaviour is document-specific — it is a live internal reference, and that is the whole of it. The internal twin of `external-link`.
 
@@ -260,13 +260,13 @@ One canonical `parentId` with appearances layered on top, so **detach** (remove 
 
 ## approval
 
-**Purpose**: A reference pinned to a *specific revision*, not a live target — answers "what exactly was approved."
+**Purpose**: A sign-off: a reference frozen at a *specific revision*, not a live target — answers "what exactly was signed." Not the change-approval routing of SPEC → *People, positions and access → Next*.
 
 **Composition**: `Edges(internal, revision) + Reads.resolver`. **Placement**: inline.
 
 **Value shape**: `{ targetId, rev }`, resolving to `${targetId}:${rev}` in history. The edge is **immutable once set** — re-approving mints a *new* approval against the new rev rather than repointing.
 
-**UX**: the resolver-aware renderer compares the pinned rev against the target's current rev and draws **valid** vs **stale** ("approved @ rev 4 / target now at rev 7"). It is the first **edge-side** consumer of `ElementHistory` (the mirror of `value-chart`'s stored-side read), and the one kind exercising `TargetSpec.pin: 'revision'` + `ValiditySpec` (`pinned-rev-is-current`).
+**UX**: the resolver-aware renderer compares the frozen rev against the target's current rev and draws **valid** vs **stale** ("approved @ rev 4 / target now at rev 7"). It is the first **edge-side** consumer of `ElementHistory` (the mirror of `value-chart`'s stored-side read), and the only kind holding a revision reference (links are always live) + `ValiditySpec` (`frozen-rev-is-current`).
 
 **Status: describe.** (Whether validity may also gate on target *state* is an open question.)
 
@@ -465,7 +465,7 @@ These are leaves, never new primitives.
 6. **Action exactly-once** — offline-replay idempotency (keys, dedupe window), when Action is built.
 7. **Sub-field granularity** — per cross-field invariant, the line between independent sub-fields and one atomic compound sub-field. (A 2026-08-17 "fully decomposed" resolution rode the rejected place-design and was reversed 2026-08-20 — the compound stands; see SUPERSEDED.)
 12. **`treeType` on a container that holds mixed subtrees** — the tag is stamped per Element, not inherited. The `Field Library` root, its two lens children, and every Definition with its config subtree all carry `library`, so nothing is mixed today. When an app-level Node holds the Library (`library`) beside App Defaults (`config`), that Node is neither. Decide before the second such container exists, not before the first.
-8. **Disposition & pin encoding** — is owned/delegated/pinned an authored flag on the Definition-side sub-field (and where), or entailed by template-vs-open plus a pin boolean? Plus the read-time cost of assembling a Definition's config subtree vs the old blob (memo / materialization — bounded, but measure).
+8. **Disposition encoding** — is owned/delegated an authored flag on the Definition-side sub-field (and where), or entailed by template-vs-open? (`pinned` was dropped 2026-12-09: locking a value is access and approval.) Plus the read-time cost of assembling a Definition's config subtree vs the old blob (memo / materialization — bounded, but measure).
 9. **Canonical classifier tag** — **resolved 2026-11-30 (People slice):** the classifier is the `Type Of` field, named by the pack's `classifier` binding. It stays an ordinary, user-grown, optional field — nothing is required or controlled — but the app reads it (create-picker types today; search, filters and templates next). Identity still stays on `kind`.
 10. **Approval validity predicate** — is `ValiditySpec` only rev-staleness, or also target-*state* predicates (an `approval` valid only while its target Job is in state X)? Scoped to rev-staleness for now.
-11. **`approval` cannot pin by `rev`** — the value shape above (`{ targetId, rev }`, pinning `${targetId}:${rev}`) assumes `rev` names one revision globally. It does not: `rev` is minted from a local-only read, so two clients editing the same element offline both reach rev 5 (ISSUES Tech Debt #4, fixed 2026-08-13 by making the history *id* unique — which repaired convergence but confirmed `rev` is only a per-client sequence). "Approved @ rev 4" therefore promises a precision the storage layer cannot deliver. Two routes when this kind is built: pin the full history row id (unique, immutable, already a stable handle), or drop the pointer entirely and have the approval **snapshot** what it approved into its own child subtree, with staleness read from the target's server-stamped `updatedAt` rather than a revision counter. The second removes `approval`'s dependency on the history log altogether and would leave `rev` with no consumer.
+11. **`approval` cannot freeze by `rev`** — the value shape above (`{ targetId, rev }`, pinning `${targetId}:${rev}`) assumes `rev` names one revision globally. It does not: `rev` is minted from a local-only read, so two clients editing the same element offline both reach rev 5 (ISSUES Tech Debt #4, fixed 2026-08-13 by making the history *id* unique — which repaired convergence but confirmed `rev` is only a per-client sequence). "Approved @ rev 4" therefore promises a precision the storage layer cannot deliver. Two routes when this kind is built: pin the full history row id (unique, immutable, already a stable handle), or drop the pointer entirely and have the approval **snapshot** what it approved into its own child subtree, with staleness read from the target's server-stamped `updatedAt` rather than a revision counter. The second removes `approval`'s dependency on the history log altogether and would leave `rev` with no consumer.

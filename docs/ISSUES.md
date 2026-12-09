@@ -65,6 +65,8 @@ number present, and stops being that the moment the top item is resolved. So
 - *Detection*, which differs by kind. **Internal** is knowable locally: the target id resolves or not. Today only an id that never existed shows `(unresolved: …)`; a soft-deleted target still renders live (#28 — fix that first). **External** cannot be known until something tries the URL, and the browser cannot check it for us (cross-origin requests return opaque responses, so a 404 is invisible). Usual patterns: a server-side checker (scheduled or on save) that records status plus last-checked time; flagging on failure when a user follows it; a user-reported "mark broken"; or showing *last checked* rather than claiming *broken*. Needs a decision on where the status lives (on the Field's value, or beside it as metadata) and whether a server-side check is in Phase 1 scope at all.
 Raised by the user in the link restyle, 2026-12-07.
 
+75.) **Decide required fields and the default set** — a manager may want a field required to be *present* on every new thing of a sort, possibly empty ("all physical things have a Supplier"; Type Of). Today the pack's construction defaults (Type Of, Description, Tags) are seeded on every new node and are removable. Decide who sets them, per kind or per place, and whether presence is locked. Raised by the user in PRD review, 2026-12-09.
+
 
 ## Architecture
 
@@ -76,7 +78,7 @@ The registry/manifest model is decided (SPECIFICATION.md → Data Model; per-kin
 
 21.) **The rest of the catalogue (ELEMENT-MODEL catalogue)** — the `Edges` family (`other-end` / `approval`), `asset-gallery`, `logical-container`. (`person` landed with the People slice, 2026-11-30.) Specs in ELEMENT-MODEL.md. The fourth Edges member landed separately as `external-link` (2026-08-12); these still wait on the overlay (#19) or on `ElementHistory` reads.
 
-22.) **The cascade / arbiter** — `inherit-unless-override` honoring the config-sub-field `disposition` (owned / delegated / pinned), reading `ancestors/transitive` — the traversal itself is built (`gatherAncestors`, nearest-first), so what remains is the arbitration. The disposition vocabulary is already encoded on the schema; this wires it. Identity is no longer a blocker: the People slice (2026-11-30) gave the cascade its user (`currentPersonId()`, `src/context/userContext.ts`) and roles as plain org nodes a person links to, so what remains is the arbitration itself.
+22.) **The cascade / arbiter** — `inherit-unless-override` honoring the config-sub-field `disposition` (owned / delegated), reading `ancestors/transitive` — the traversal itself is built (`gatherAncestors`, nearest-first), so what remains is the arbitration. The disposition vocabulary is already encoded on the schema; this wires it. Identity is no longer a blocker: the People slice (2026-11-30) gave the cascade its user (`currentPersonId()`, `src/context/userContext.ts`) and roles as plain org nodes a person links to, so what remains is the arbitration itself.
 
 23.) **Cross-ancestor rollup duplication (by design)** — the transitive gather shows one job in every ancestor's Jobs rollup. Not a bug; revisit with depth-scoping / de-dup if it bites. The nested-job half is gone (sub-jobs decided against 2026-08-12, ELEMENT-MODEL §job); what remains is one deep job appearing in every ancestor above it.
 
@@ -115,3 +117,5 @@ The registry/manifest model is decided (SPECIFICATION.md → Data Model; per-kin
 71.) **Disclosure triangle math still copied in four modules** — `DataField`, `NavigableRow`, `LensCreate` and `DataFieldDetails` restate the border-trick widths instead of reading `--chevron-glyph-right` / `--chevron-glyph-down`, so a per-user glyph override would miss them. Read in the readability pass, 2026-12-06.
 
 72.) **`core-loop` flaked once on a full run** — the ⋮ detached mid-`trigger` (Enter to open node details) in one full headless run on 2026-12-06, and passed on the immediate re-run alone and on the next full run. Readability pass; not reproduced since.
+
+76.) **Code still carries `pin`** — `Disposition` includes `'pinned'` and `TargetSpec` has `pin?: 'live' | 'revision'` (`src/kinds/types.ts`), and `capabilities.ts` sets `pin: 'live'` on `internal-link`. The docs dropped both 2026-12-09 (links are always live; locking is access and approval). Remove them and their comments.

@@ -160,10 +160,11 @@ built last.
   `cardinality` defaults to `'one'`. `onCreate` provisions a multi-Element draft
   at mint, per sub-field either copying a value (owned) or leaving it absent
   (delegated).
-- **`TargetSpec`** — `{ scope, pin?, appearance?, allowedKinds?, valid? }`.
-  `scope`: `internal` (an Element id) `| external` (`{ url }`). `pin`: `live`
-  `| revision` (`${targetId}:${rev}`, immutable — an approval). `appearance`:
-  `citation` `| portal` (navigable child of a virtual parent; detach ≠ delete).
+- **`TargetSpec`** — `{ scope, appearance?, allowedKinds?, valid? }`.
+  `scope`: `internal` (an Element id) `| external` (`{ url }`). A link is always
+  live and may break. `appearance`: `citation` `| portal` (navigable child of a
+  virtual parent; detach ≠ delete). A reference frozen at a revision is not a
+  link option; it belongs to the `approval` kind (describe).
 - **`SourceSpec`** — `{ relation, reach }`: `children` / `ancestors` / `edges`
   × `direct` / `transitive`. `children/transitive` is a subtree rollup (the
   gather behind a lens); `ancestors/transitive` is inheritance, nearest first.
@@ -173,7 +174,7 @@ built last.
 - **`container`** — `physical` (membership by `parentId`, cascade-delete)
   `| logical` (membership by Edges, many, no cascade).
 - **`ArbiterSpec` / `ValiditySpec`** — resolve a contending capability pair;
-  decide when a pinned edge still counts.
+  decide when a frozen reference still counts.
 
 Node behaviour decomposes into these: aggregation = Derivation over
 `children/transitive`; a **lens** = that gather provisioned at every level;
@@ -214,12 +215,13 @@ its child subtree in the `library` tree.
   `{LL, L, H, HH}` are one atomic `compound` sub-field, because the values
   co-vary and a torn merge (`L > H`) would be dangerous. Everything else is an
   independent scalar.
-- **Locking**, hardest to softest: `kind` immutability; `template` presence
-  (the core minted by `onCreate`, not removable); cascade `pin`.
+- **Locking** is structural only: `kind` immutability, and `template` presence
+  (the core minted by `onCreate`, not removable). Who may change a value is
+  access and approval (*People, positions and access*), not a property of the
+  value.
 - **Disposition** per sub-field: **owned** (copied at mint; Definition edits do
-  not propagate), **delegated** (absent at mint, read live), **pinned**
-  (delegated, override disabled). Every Phase 1 config sub-field is read live
-  from the Definition.
+  not propagate) or **delegated** (absent at mint, read live). Every Phase 1
+  config sub-field is read live from the Definition.
 - **Renderers read sub-fields directly** as reactive signals. No derived
   config object is persisted.
 - **Validation is advisory** for decomposed config: a tear under concurrent
@@ -557,14 +559,13 @@ Config → Tools, open state persisted per person.
 
 **Config is resolved, not owned.** Every Phase 1 config sub-field is delegated,
 so Config shows the Definition's values: a ghosted value plus a source chip
-naming where it came from. That is the first of three states one widget will
+naming where it came from. That is the first of two states one widget will
 draw:
 
 | State | Reads as | Built |
 | --- | --- | --- |
 | **delegated** | ghosted value + source chip | yes |
 | **shadowing** | solid value + `⟨this node⟩` + revert | needs the arbiter |
-| **pinned** | delegated, override suppressed | needs the arbiter |
 
 "This value is delegated" is read from the manifest, never inferred from a
 null.
@@ -846,7 +847,10 @@ Loading packs from a file, an org layer or an upload is deferred (LATER →
 - **Access** — one level per person from an app-owned set (Viewer,
   Contributor, Librarian, People admin, Owner), default Contributor; changing
   it is a People admin act; the last Owner cannot be removed.
-- **Approval follows the seat**, with `Approver` as an override.
+- **Approval follows the seat.** An edit may wait for approval by the holder
+  of the position yours `Reports To`, if that position holds the approval
+  grant, given by the position above it. Holding an edit back is its own
+  design: today every write syncs at once.
 
 ### Who you are
 
