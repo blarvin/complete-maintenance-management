@@ -24,6 +24,8 @@ number present, and stops being that the moment the top item is resolved. So
 
 59.) **The first tap on + Add Field just after committing an edit is ignored — not reproduced** — seen once under Playwright (C9 #3: a tap within ~0.5s of an Enter commit did nothing; a second ~1s later worked). Re-run 2026-12-03 with mouse, touch and offline, tapping 0–1000ms after the commit: the first tap opened the row every time. Its sibling sighting (C2 #12, double-tap on a link value) was the double-tap pairing bug, now fixed. Confirm by hand on a phone; close if it never shows.
 
+80.) **A reading's freshness is measured from any write to the Field, not from when the value was last taken** — `NumberKvField` computes `stale` from the Element's `updatedAt` (`computeNumberKvState(…, props.updatedAt)`), and `updatedAt` moves on every write. Reachable today: `restoreElement` (`IDBAdapter.ts`) stamps `updatedAt: now`, so restoring a deleted, long-stale reading shows it fresh. Reordering (a `siblingOrder` write), a Field rename and a convergence migration will do the same once built. Freshness should read the time of the last value write (the newest `value` history row), or a confirmation once re-affirm lands (LATER → *Re-affirmation*). Read from the code, 2026-12-09, after the user asked for it to be filed.
+
 ## UI, styling, layout
 
 4.) **Left or Right chevrons??** - A/B testing is the only real way to know. Earlier iterations attempted to follow the informational tiers... but who knows?
@@ -64,6 +66,8 @@ Raised by the user in the link restyle, 2026-12-07.
 77.) **Build Convergence** — specced 2026-12-09 (SPEC → *The Library → Convergence*), replacing #11, #13, #29 and #73: the *Similar* lens, *Used by*, Merge into / Rename everywhere / Not the same as, Change… on a Field's Config band, migration history (`definitionId` rows with a `note`), retiring by *Replaced by*. Prerequisite: the pack's Definition population goes `ensure` (LATER → *Definition Packs*). Decided by the user answering PRD §13 Q3–5, 2026-12-09.
 
 79.) **Node convergence** — specced as Next (SPEC → *Convergence → Nodes*): two things with one serial number merged, or kept as one thing with two ends (`other-end`, #21). Raised by the user, 2026-12-09: "two hoses with THE VERY SAME SERIAL NUMBER".
+
+81.) **Deleting and recreating scatters other people's arrangements** — the model makes delete-and-recreate the cheap fix (a kind is immutable; a wrong Field is deleted and re-added), but a recreated element has a new id, so it lands last in the house order and is unknown to every personal order (the per-viewer overlay, keyed by id; SPEC → *Sorting policy*). One person tidying by rebuilding pushes their versions to the bottom of everyone else's carefully ordered cards and lists. Convergence softens it where it keeps ids (a Definition merge rewrites `definitionId` on the same Fields, so nothing moves) but not where it retires one (node merge, a forked Field recreated by hand). Directions to weigh: a successor takes its predecessor's slot, in the house order and in every personal overlay, whenever a *Replaced by* link exists (resolved at read time, so no one else's overlay is written); a "replace" act that recreates in place rather than delete-then-add; and deciding whether an unknown id in a personal order goes last, or next to the item it was created after. Raised by the user, 2026-12-09.
 
 
 ## Architecture
