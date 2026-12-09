@@ -29,6 +29,7 @@ intent use surface words; data-model and runtime prose use storage words.
 | **Person** | Someone who uses the app; every edit is attributed to one. |
 | **My Maintenance App** | The pinned area for the app itself: settings, account, Organisation. |
 | **Library** | The shared Field Definitions, browsed as a pinned Node. |
+| **View** | An arrangement of the record (order, groups, hidden, highlighted) that anyone can make, follow and switch. |
 
 **Storage & runtime**
 
@@ -92,16 +93,11 @@ Every element gets the next integer `siblingOrder` after its last live sibling
 at mint, so new elements append. Child nodes and inline fields each render
 sorted by `siblingOrder` ascending. Gaps left by deletes are tolerated.
 
-**House order and personal order.** `siblingOrder` is the **house order**:
-creation order, unless a Steward changes it (*Make this the order for
-everyone*, immediate and logged). New elements append for everyone, whoever
-creates them. Anyone's reorder is personal: a per-viewer overlay
-(*Populations are typed trees*). A person can always reset to the house
-order.
-
-**Next** (with reordering): **renumber-the-run, never fractional keys.** A
-move reassigns sequential integers across the affected run, compacts gaps on
-the way, and is logged to history.
+**Creation order, and views.** `siblingOrder` is creation order and nothing
+more: written at mint, and when a move to a new parent appends there. Arranging
+never writes it. There is no house order; every arrangement is a view (*My
+Maintenance App & People → Views*), resolved over creation order in
+`effectiveChildren`.
 
 ### The registry & manifest
 
@@ -270,14 +266,12 @@ and one navigation. The tag selects audit log and sync policy:
 | --- | --- | --- | --- |
 | `business` | assets, fields, jobs, logs, the org tree, app chrome | business | shared, LWW |
 | `library` | Definitions + config subtrees, Library chrome | Library | shared, LWW |
-| `config` | org / person settings | overlay | shared or per-user |
-| `view-state` | expansion, ordering overlays | none | device-local |
+| `config` | org / person settings, views | overlay | shared |
+| `view-state` | expansion (`uiPrefs`) | none | device-local |
 
-Per-viewer state layers in at read time through one chokepoint,
-`effectiveChildren(node, viewer)`, and is never written into a shared Element.
-A personal reorder is a sparse per-viewer overlay over the canonical
-`siblingOrder`. **Next:** the overlay merge (ISSUES #19); per-user scoping of
-`config` sync (ISSUES #33).
+Views layer in at read time through one chokepoint,
+`effectiveChildren(node, viewer)`, and are never written into the Elements
+they arrange (*Views*). **Next:** the view resolution (ISSUES #19).
 
 ### ElementHistory Entity
 
@@ -596,10 +590,10 @@ restored there (restored order — ISSUES #56).
 
 ### Field reordering
 
-Not built. **Next:** choose the gesture; it commits by renumber-the-run (see
-*Sorting policy*) and cannot use the row's chevron, which is the Details
-toggle. The same gesture will later order construction defaults in the
-`config` tree.
+Not built. **Next:** choose the gesture. It cannot use the row's chevron,
+which is the Details toggle. It commits as a rule in the viewer's view, never
+as a `siblingOrder` write (*Views → Moving*). The same gesture will later order
+construction defaults in the `config` tree.
 
 ### Phase 1 field kinds
 
@@ -946,6 +940,7 @@ Loading packs from a file, an org layer or an upload is deferred (LATER →
 | **App Settings** | `app-section` | Placeholder; the future home of the `config` tree. |
 | **Account** | `account` | Who you are, a link to your person record, switch person. Sign-in and sign-out are drawn disabled: auth is design-only. |
 | **Organisation** | `org` | Seeded once (`ensure` mode), then the organisation's own tree. |
+| **Views** | `views` | Every view, the current one marked; where views are made, followed and switched (*Views*). Not built. |
 
 ### People, positions and access
 
@@ -980,7 +975,7 @@ includes everything below it.
 
 | Level | Adds |
 | --- | --- |
-| **Viewer** | Reads everything, and every personal act: own order, hide, highlight, own lenses, display style. |
+| **Viewer** | Reads everything, and every personal act: makes, follows and switches views; own lenses; display style. |
 | **Contributor** | Edits the shared record: create, edit, delete, coin Definitions, converge. |
 | **Steward** | Settles house standards (below). |
 | **Owner** | People and access: adds people and their accounts, changes anyone's level, resets sign-in. The last Owner cannot be removed. |
@@ -991,8 +986,7 @@ own arrangement is open to every level.
 **House standards** are the organisation's final say on what is shared, held
 by Stewards. Settling must be one tap where the thing is, or nobody will do it:
 
-- **House order** — *Make this the order for everyone* on any list (*Sorting
-  policy*).
+- **Starting view** — the view a new person starts on (*Views*).
 - **Words** — the organisation's vocabulary (PRD §9). Nobody has personal words.
 - **Positions** — the seats and the reporting lines between them.
 - **Standard** — a mark on a Definition, set and cleared in its Tools. A
@@ -1013,6 +1007,93 @@ instances that can shadow config (LATER → *Standard below the Definition*).
   lists people and switches immediately.
 - Wherever an editor appears (history, deleted-by, "coined by"), the person's
   name is shown, never the id.
+
+### Views
+
+Decided 2026-12-09; not built (PRD §10). A **view** is an arrangement of the
+record: order, groups, hidden and highlighted. Views are shared business data;
+anyone can make several, follow someone else's and override a little, and
+switch.
+
+**A view is an Element**: kind `view`, `treeType: config`, on the shared sync
+lane. `updatedBy` credits its author, and only the author edits it (an Owner
+can hand it to someone else). Its children are config Elements, as everywhere:
+
+- **Note** — a multiline `text-kv`: how it's arranged, who it suits.
+- **Follows** — an `internal-link` to another view; optional. Cycles are
+  refused.
+- **Rules** — one `view-rule` child per rule: a **scope** and a
+  **declaration**.
+
+| Scope | The user's words | Matches by |
+| --- | --- | --- |
+| `element` | just this one | the Element's id |
+| `subtree` | everything under here | a node id; its descendants |
+| `definition` | everywhere this fact appears | `definitionId` |
+| `type` | everything of this type | a `Type Of` value; offered only where one is filled |
+
+`subtree` combines with `definition` or `type` ("Serial Number at the top,
+under Plant Room 2").
+
+| Declaration | Value |
+| --- | --- |
+| `position` | `top`, `bottom`, or a number in the `siblingOrder` space |
+| `group` | a label: the section tag |
+| `hidden` | flag |
+| `highlight` | flag |
+
+**Resolution** happens in `effectiveChildren(node, viewer)`, a pure read,
+memoised per node:
+
+1. **The chain.** The viewer's current view, then the view it follows, and so
+   on, then creation order.
+2. **Per child, per declaration**, the first layer in the chain with a
+   matching rule wins: inherit unless override, the cascade's arbiter (*The
+   cascade*). Within one layer the most specific scope wins: `element`, then
+   `definition`/`type` within a `subtree`, then `definition`/`type`, then
+   `subtree`.
+3. **Hide.** Hidden children drop out. Node Details offers them back
+   (*Hidden here (3)*).
+4. **Order.** Each child sorts by its `position` if it has one, else by its
+   `siblingOrder`: one number space, so "between these two" is a number
+   between their keys. `top` and `bottom` sort before and after every number,
+   ties broken by the rules' own `updatedAt`.
+5. **Group.** Children sharing a `group` label fold under one section heading
+   (label and chevron, drawn like a band; open state per person in `uiPrefs`),
+   placed at its first member. A section is only its members' labels, so an
+   empty one never draws.
+6. **Highlight** marks the row.
+
+**Moving.** The reorder gesture (*Field reordering*) writes one `element` rule
+in the viewer's view. Its confirmation snackbar offers the wider scopes that
+apply (*Moved · Every card · Under Plant Room 2 · Undo*); choosing one rewrites
+that rule. Group, Hide and Highlight are offered the same way from a row's
+Tools, with the same scopes. A move stays one gesture; the reach is chosen
+after it.
+
+**Your own view.** You write only to a view you author. Using someone else's
+view means **following** it: one tap makes your own empty view that follows
+theirs, and every change you make lands there, overriding theirs for you
+alone. **Copy** makes a detached view with the same rules.
+
+**Switching** lives in My Maintenance App → **Views**: every view as a row
+(name; author · *followed by N*), the current one marked. A view's card shows
+its note, what it follows, and its rules as readable rows (*Serial Number —
+top — every card*), with Tools: *Use*, *Follow*, *Copy*, and *Make the starting
+view* (Steward). The current view is a `Current View` link on the person, so it
+follows them between devices. A new person starts with an empty view following
+the organisation's `Starting View`; with none set, creation order.
+
+**Access.** Making, following and switching views is open to every level. A
+view affects only the people who follow it. Hiding is not access control.
+
+**What views never touch**: `parentId`, `siblingOrder`, names, values, the
+Library, the words. Being in the wrong place is an error in the record; a
+view can be untidy, never wrong.
+
+**Recreation.** `definition`, `type` and `subtree` rules apply to a recreated
+element by themselves; only `element` rules are lost with the old id (ISSUES
+#81).
 
 ### Personal view state
 

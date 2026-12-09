@@ -37,7 +37,7 @@ This catalogues every **kind** the framework is meant to reach — one self-cont
 | position                      | `Children(open)` + reporting anchor                              | Team leader, Mechanical        | re-root          | describe |
 | picked-lens                   | `Edges(members, multi) + Reads.resolver`                         | Critical Spares (hand-picked)  | re-root          | describe |
 | cross-tree action             | `Action(cross-tree)`                                             | "close all child jobs"         | inline           | open     |
-| saved view                    | view-state overlay                                               | "my open jobs"                 | re-root          | open     |
+| view                          | `Children(template: note, follows, view-rule*)` + `Reads` at render | George's fitter view           | re-root          | describe |
 | library                       | `Children(template)` (seeded root)                               | Field Library, pinned on ROOT  | re-root          | current  |
 | definitions                   | population gather → field Definitions (lens)                     | every Definition, live preview | re-root          | current  |
 | kinds                         | registry gather (code, no Elements)                              | each kind as a live archetype  | re-root          | current  |
@@ -428,13 +428,15 @@ A picked lens is either **shared** (an Element in the business tree) or **person
 
 **Status: open.**
 
-## saved view
+## view
 
-**Purpose**: A stored query/overlay reading the soft tag/position/field-presence layer (e.g. "my open jobs").
+**Purpose**: An arrangement of the record (order, groups, hidden, highlighted) that anyone can make, follow, override and switch. Renamed from *saved view*, 2026-12-09; the full design is `SPECIFICATION.md → My Maintenance App & People → Views`.
 
-**Composition**: a view-state overlay (see `SPECIFICATION.md → Populations are typed trees`). **Placement**: re-root.
+**Composition**: `Children(template)`: a Note (`text-kv`), Follows (`internal-link` to another view) and any number of `view-rule` children, each a scope (`element` / `subtree` / `definition` / `type`) and a declaration (`position` / `group` / `hidden` / `highlight`). `treeType: config`, shared lane. **Placement**: re-root, listed under My Maintenance App → Views. It is read by `effectiveChildren` at render; it never writes the Elements it arranges.
 
-**Status: open.**
+"My open jobs" as a stored query is a lens, not a view: a gathered lens with a person's filter, or a `picked-lens`.
+
+**Status: describe.**
 
 ---
 
@@ -462,6 +464,7 @@ These are leaves, never new primitives.
 - **Domain typology stays soft.** Pump, vessel, relay, road-bridge — and org variants like task or work-order — are user-grown `typeOf` tags on the relevant kind, never kinds and never a schema column. Identity and lens-matching key on `kind` (the one hard discriminant); the soft layer (tags, position, field-presence) feeds search / filter / sort / facet. The behaviour-free domain typology ships as **forkable seed `typeOf` data** (tag + default field bundle), read by one generic service that suggests fields from a node's `typeOf`.
 - **A field Definition is not its own kind.** It is an Element of the very kind it defines, living in the `library` tree and bound to instances by `definitionId`. The Library is a population, not a kind — its *surface* is the three chrome kinds (`library` / `definitions` / `kinds`), never a kind per Definition. (This holds for re-root policy Definitions too: `fd_logbook_policy` is a `library`-tree Element of kind `logbook`.)
 - **A role is not a kind, and neither is a team.** Roles in the loose sense (duties, qualifications, appointments) and teams are ordinary nodes, fields and links the organisation creates, names and places for itself. The app never needs to know what one means, so nothing about one earns the registry. A *position* is different and does earn one (see `position`). Today's `Role` link fields and role nodes are the People slice's stand-in for positions.
+- **A section is not a kind.** A section heading is the fold over children that share a `group` label in the current view (`SPECIFICATION.md → Views`). It is never stored as an Element, and it can't be a parent.
 - **A logical container is not a kind.** A Production Line, the hydraulic system, a priming system: anything that groups real things without being one is a plain `node` whose `Type Of` says so. A container of things that are *not* its children is a lens (`jobs`, `picked-lens`).
 - **The Add Surface is not a kind.** It renders as a Field row and shares that row's shell, but nothing about it is ever stored, so it has no manifest, no placement and no entry in `FIELD_KINDS` — a phantom kind would need excluding from `allowedChildKinds`, sibling ordering and every storage query in turn. What varies between it and a persisted row (glyph, name slot, value slot, which bands) is a **role** on the shared shell. See `SPECIFICATION.md → The Add Surface`.
 

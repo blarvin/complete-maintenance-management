@@ -179,7 +179,7 @@ Today `Element.name` and `Element.subtitle` are columns. `name` is staying a col
 
 Superseded by **typed trees** (SPECIFICATION.md → Data Model → Populations are typed trees): each tree is rooted at its own Element (`parentId: null`) and carries a `treeType` (`business` / `library` / `config` / `view-state`) that routes history/sync/visibility; per-viewer state layers at read time via `effectiveChildren(node, viewer)`, never written into the shared Element. **The seam landed** (2026-06-28, IMPLEMENTATION.md → *Typed trees (the seam)*): the full four-value axis, per-tree sync/history routing (`treePolicy.ts`), and the pass-through `effectiveChildren` chokepoint are in. Still deferred under this banner:
 
-- **Per-viewer overlay merge** — replace the pass-through `effectiveChildren` body so a viewer's `config`/`view-state` layers sparsely onto canonical children. Needs viewer/auth + the cascade arbiter (ISSUES #22).
+- **View resolution** — replace the pass-through `effectiveChildren` body with the view chain (SPEC → *Views*). Needs the cascade arbiter (ISSUES #22).
 - **Personal `siblingOrder` overlay** — the canonical order is the column; a per-viewer reorder is a sparse overlay resolved in `effectiveChildren`.
 - **view-state as Elements** — migrate expansion/ordering out of `uiPrefs` localStorage into `view-state`-tree Elements (currently the only `view-state` "store").
 - **The `config` tree** — org/person settings as `config`-tree Elements + the arbiter that reads them (app→org→person cascade). Its first two concrete tenants are the construction-default and lens-policy bindings — see Data Model → *Definition Packs* and UI/UX → *Config-tree UI*.
@@ -231,12 +231,13 @@ Decided 2026-12-08 (chat): what the People slice called a "role" was three thing
 
 ### Personal view extras
 
-- **Highlight** (maybe) — a persistent, personal mark that makes an item stand out without moving it. Replaces the idea of pinning.
-- **Personal collections** — gather things from different branches into one personal list ("the three machines on my round"). A saved view, not a pin.
+- ~~**Highlight**~~ — decided 2026-12-09 as a view declaration (SPEC → *Views*).
+- **Personal collections** — gather things from different branches into one personal list ("the three machines on my round"): a personal `picked-lens` (ELEMENT-MODEL).
+- **View change notices** — "George's view changed: 3 groups" for his followers, and pinning a followed view to a version if anyone asks for it. Raised designing views, 2026-12-09.
 
 ### Per-person settings that sync
 
-Per-person view state (`uiPrefs`, keyed by person) is device-local. Syncing a person's own settings across devices is the first producer for the `per-user` lane, so it must land with ISSUES #33's routing, not discover it.
+Per-person view state (`uiPrefs`, keyed by person) is device-local. Views themselves are shared business data on the shared lane (SPEC → *Views*), and the current view is a link on the person, so most of what was going to need a `per-user` lane no longer does. What's left is open-state and display style; sync them on the shared lane too unless something genuinely private turns up (ISSUES #33).
 
 ### Search-to-pick, next steps
 
@@ -347,7 +348,9 @@ Note the interaction with **flat is also what makes the Add Surface's Config ban
 
 Named in a claude.ai design chat and reconciled against the code 2026-08-16, working through why `DetailBands` exists. The *conclusion* was already in the spec as a single table row — SPECIFICATION.md → *Manifest → chrome*: `Section header | a grouping tag on the items | nothing (a render grouping, not a node)` — and ISSUES Architecture #2 has it queued unbuilt as *grouping-tag → section header*. What was missing is the concept behind the row, and the fact that the app already implements something adjacent to it three times under three names.
 
-**Two designs, undecided (user, 2026-12-09).** The rest of this entry specifies design **T**, a tag on each item. The user's own picture is design **H**, a heading row placed among its siblings ("you add a GF, put siblings in, and those siblings just get new siblingOrder"). Either way a section has no children. Side by side:
+**Decided (user, 2026-12-09): T, the section tag, held in views.** The tag is a `group` declaration in a view, with the same reach as any view rule ("Volts is Electrical everywhere it appears"), not a column on the Element: so groups can differ per view, follow the views people follow, and survive deleting and recreating (SPEC → *Views*). Read "the item's tag" below as "the item's group in the current view"; the rest of T's reasoning stands. H was rejected because a heading's membership is a position, which dresses presentation up as structure, and new items fall into the last group. The comparison is kept for its reasoning.
+
+**The two designs as compared before the decision.** The rest of this entry specifies design **T**, a tag on each item. The user's own picture is design **H**, a heading row placed among its siblings ("you add a GF, put siblings in, and those siblings just get new siblingOrder"). Either way a section has no children. Side by side:
 
 | | **H — heading row** | **T — tag on each item** |
 | --- | --- | --- |

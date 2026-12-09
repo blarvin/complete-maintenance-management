@@ -52,7 +52,7 @@ different job titles.
 | **The technician** (field user) | Find the thing in front of them in seconds, read and record facts with a thumb, see what's owed and what's been done. Works offline without thinking about it. | Forms that won't save until filled in, typing on a phone, losing an entry to a dropped signal. |
 | **The supervisor / planner** | See all the work in an area, what's overdue, what's unrecorded, who did what. See each thing as the people who work on it see it (principle 8). | Having to ask people what they did; reports that need a spreadsheet to read; setting up screens for other people. |
 | **The manager / owner** | Confidence that the record is complete and true; a vocabulary that matches how their organisation talks. | Software that makes their people slower; jargon. |
-| **The steward** (often the supervisor wearing another hat) | Everyone tidies the shared vocabulary; the steward has the final say: the words, the house order, the positions, which fact types are the standard. | Duplicates nobody can tidy; changes they can't trace; arguments nobody can end. |
+| **The steward** (often the supervisor wearing another hat) | Everyone tidies the shared vocabulary; the steward has the final say: the words, the positions, which fact types are the standard, and which view new people start on. | Duplicates nobody can tidy; changes they can't trace; arguments nobody can end. |
 | **The auditor / inspector** | Who knew what, when; what was approved, and whether it has changed since. | Records that can be silently edited. |
 | **The visitor** (contractor, new starter) | Get oriented quickly in someone else's site and contribute without breaking anything. | A wall of unfamiliar structure. |
 
@@ -78,10 +78,12 @@ against them.
 6. **The basement works like the office.** Everything works offline,
    identically. The app catches up by itself when it can. Nobody ever has to
    think about sync.
-7. **One shared truth, many personal views.** There is one record. How each
-   person *arranges* it — what's first, what's hidden, how it's grouped — is
-   theirs, and never silently changes anyone else's screen. What it's *called*
-   is the organisation's, and someone always has the final say (§7.7).
+7. **One shared truth, many views.** There is one record. How it is
+   *arranged* (what's first, what's hidden, how it's grouped) is a **view**,
+   and views belong to people: anyone can make one, follow someone else's and
+   change a little, or switch. Nobody's view changes anyone else's screen
+   unless they chose to follow it. What things are *called* is the
+   organisation's, and someone always has the final say (§7.7).
 8. **The people who use it grow it.** Whoever stands at a thing can start
    nearly any record about it; others keep it up to date, and it becomes the
    common record. Nobody builds it from behind a desk. The kinds of facts the
@@ -92,6 +94,27 @@ against them.
    choice, not ours.
 10. **Calm, document-like, information-first.** The screen looks like a
     well-kept record, not a dashboard. The information is the foreground.
+11. **The field owns the shape. The office owns the lenses. Each person owns
+    their view.** Only people who have seen the equipment can say what is made
+    of what and where it sits, so the tree is theirs. The office's questions
+    (systems, criticality, cost centres, reports) are legitimate, and are
+    answered by lenses and facts laid *over* the tree, never by reshaping it.
+    How it all looks is each person's.
+
+    | Layer | Who truly knows it | So it is |
+    | --- | --- | --- |
+    | Shape: what's made of what, where it is, the nameplate | field users | bottom-up and shared: the tree |
+    | Vocabulary: fact types, words | coined in the field, tidied by everyone | converged, with stewards having the final say |
+    | The office's questions | the office | lenses and facts over the tree |
+    | Arrangement: order, groups, hiding, highlights | each person | views |
+
+    Being wrong about shape (a thing under the wrong parent, a fact on the
+    wrong thing) is an error, and anyone can fix it. Arrangement can be
+    untidy, but never wrong.
+12. **Classify when it pays, not when you create.** Nobody is asked to become
+    a classifier. A type, a discipline, a group is offered from a menu of what
+    is already in use, at the moment someone wants to see things that way;
+    what's missing shows as owed, and whoever wants the view fills it in.
 
 ## 5. The core concepts, in the user's words
 
@@ -111,8 +134,8 @@ set of **alternative names** an organisation can choose (see §9, Vocabulary).
 | **Person** | Someone who uses the product, with their own preferences and their own view. Their duties, qualifications and appointments (technician, first aider, authorised person) are ordinary facts and things the organisation records; the product needs no notion of them. | Person | User, Member, Staff |
 | **Position** | A seat in the organisation: "Team leader, Mechanical". Reports to another position, is usually held by one person, and can be vacant. When someone leaves, the structure stays and shows the gap. | Position | Post, Seat, Job |
 | **Access** | What a person may do in the product: one level each — Viewer, Contributor, Steward, Owner. Separate from their position. | Access | Permissions |
-| **Standard** | A fact type, order, word or position the organisation has settled. Only a steward changes it; anyone may still coin a look-alike. | Standard | House standard, Approved |
-| **View** | A person's arrangement of the record: order, grouping, what's hidden. | View | Layout, Perspective |
+| **Standard** | A fact type, word or position the organisation has settled. Only a steward changes it; anyone may still coin a look-alike. | Standard | House standard, Approved |
+| **View** | An arrangement of the record: order, groups, what's hidden or highlighted. Anyone can make several, follow someone else's and change a little, and switch between them. | View | Layout, Perspective |
 | **Pack** | A ready-made starting point for a sector: fact types, the facts every new thing starts with, and the vocabulary. | Starter pack | Template set, Sector pack |
 
 **What users never see:** that all of these are, underneath, the same kind of
@@ -254,22 +277,30 @@ means the same thing on every machine.
 
 People rearrange what they see: put the facts they check most at the top,
 group a machine's facts into *Identity / Electrical / Lubrication*, hide what
-they never use. **This is personal by default** — it changes their view, not
-the record, and never anyone else's screen. They can always return to the shared arrangement.
+they never use, highlight what matters. It changes their **view**, never the
+record, and never anyone else's screen (§10).
+
+Most people will never move a thing, and that's fine: they **follow** the view
+of someone who did. George keeps a tidy view and writes a note on why it suits
+a mechanical fitter; Dave follows it and changes two things for himself.
+Someone makes a clean view for the CEO's visit. A person on holiday cover, or
+in a new role, switches view. One move of George's can tidy every pump card at
+once, including pumps added next year, because a move asks how far it reaches
+(§10.1).
 
 *Success:* two people looking at the same pump can each see it the way their
-job needs, and neither has disturbed the other.
+job needs, neither has disturbed the other, and nobody had to arrange
+anything to get a tidy screen.
 
 ### 7.7 Set the house standard
 
 Some things are the organisation's to decide, once, for everyone: the words it
-uses (§9), the house order of things and facts (§10.1), its positions, and
-which fact types are the **standard**. These are settled by its **stewards**,
+uses (§9), its positions, which fact types are the **standard**, and which view
+a new person starts on. These are settled by its **stewards**,
 people with Steward access. Everyone else still tidies (§7.5); the steward
 has the final say, and ends the argument. Settling must take one tap where
 the thing is, or nobody will do it. Everything else about how the record
-looks (order, grouping, what's hidden, display style) is each person's own
-(§7.6). Settings are held by the organisation or by the person, never by a
+looks (order, grouping, what's hidden, display style) is a view (§7.6). Settings are held by the organisation or by the person, never by a
 position or a team.
 
 Which facts every new thing is born with comes from the starter pack today.
@@ -338,16 +369,18 @@ The coherent next step: the product stops being single-user.
   Contributor (the default: edits freely), Steward (settles house standards,
   §7.7) or Owner (people and access). Anything personal is open to all of
   them, Viewers included.
-- **Personal views.** Reorder, group, and hide — personally, without
-  changing the shared record (see §10.1 for the ordering rule).
-- **Two kinds of setting.** Per person: views and display style. Per
-  organisation: vocabulary (§9). Nothing else is a setting yet.
+- **Views.** Reorder, group, hide and highlight, in views anyone can make,
+  follow, change a little and switch between, without changing the shared
+  record (§10).
+- **Two kinds of setting.** Per person: display style, and which view they
+  use. Per organisation: vocabulary (§9) and the starting view. Views
+  themselves are shared business data, not settings.
 - **Search.** Find any thing or fact by name; search the Library before coining
   a new fact type.
 - **Recover anything.** One place to find and restore deleted or hidden things
   and facts.
 - **Reorder facts and things**, with a gesture that's learned once and used
-  everywhere.
+  everywhere, asking how far each move reaches (§10.1).
 - **Converge fact types** (§7.5): merge duplicates, rename everywhere, correct
   a meaning and move the facts that should follow (e.g. "this should have been
   in bar, not psi").
@@ -392,39 +425,59 @@ treat its own nouns as configuration.
 - The product's own internal terms (element, kind, manifest) never appear in
   the interface. Help may explain the ideas behind them in the user's words.
 
-## 10. Personal views over a shared record
+## 10. Views over a shared record
 
-This is the most important unsolved product question, and it's worth stating
-plainly.
+**The rule:** nobody's rearrangement changes anyone else's screen, unless they
+chose to follow it.
 
-**The rule:** nobody's rearrangement silently changes anyone else's screen.
+There is **no house order** to argue over. The record keeps the order things
+were created in, which is predictable and nobody's opinion. Every arrangement
+beyond that is a **view**.
 
-### 10.1 Order
+- A view is **business data**, not a private setting: it belongs to the
+  organisation, is credited to whoever made it, and outlives their leaving.
+  It can carry a note: how it's arranged, and who it suits.
+- **Anyone can make a view**, even someone who may only read the record, and
+  can have several.
+- **Following is layering.** Dave's view can follow George's: Dave sees
+  everything George arranges, except where Dave chose otherwise, which wins
+  for Dave. Inherit unless overridden, the product's own rule (§8.3, *values
+  that flow down*). Copying a view and going one's own way is also possible.
+- **Switching** is one choice in the app's own menu: today's view.
+- A new person starts on the view the organisation points them at (§7.7); with
+  no pointer, on creation order.
+- A view that hides things is a convenience, not access control.
 
-Every list of things or facts has a **house order** — the shared, default
-arrangement — and each person can have their own. The house order starts as
-creation order, and people being people, it may stay that way for good.
+### 10.1 Order, and how far a move reaches
 
-Requirements:
+New things appear last, in creation order, in every view until someone
+places them. Moving something asks **how far the move reaches**:
 
-- Anyone who creates a thing adds it to the house order, last, for everyone.
-- Reordering is **personal**: it changes only the person's own view.
-- Changing the house order is a **deliberate, attributable act** ("make this
-  the order for everyone"), immediate, and reserved to stewards (§7.7).
-- A person can always **reset to the house order**.
-- New things appear in a predictable place in every view (by default: last).
+- **just this one**;
+- **everything under here**;
+- **everywhere this fact appears** ("Serial Number at the top of every card");
+- **everything of this type**, offered only where things carry a type.
 
-### 10.2 Grouping and hiding
+The answer is remembered as part of the view, so a move made once keeps
+working on things created later, and on things deleted and made again. The
+question rides on the confirmation of the move, not in front of it, so a
+move stays one gesture.
 
-The same rule applies. Groups (*Identity / Electrical*) can be house-level or
-personal; hiding is always personal. Nothing vanishes from a view unless it was
-deleted or hidden, and anything new appears for everyone until they hide it.
+### 10.2 Groups, hiding, highlighting
 
-### 10.3 What is *not* personal
+Groups (*Identity / Electrical / Lubrication*) are **labels in a view**: a
+fact or a thing is given a group label, with the same reach as a move
+("Volts is Electrical everywhere it appears"). A group is drawn as a heading
+that folds, and vanishes when nothing carries its label. Hiding and
+highlighting work the same way. Nothing vanishes from a view unless it was
+deleted or hidden there.
 
-The facts themselves, their history, the things and their structure, and the
-Library are shared. A personal view changes how the record is *arranged*,
-never what it *says* or what things are *called*.
+### 10.3 What is *not* in a view
+
+The facts themselves, their history, the things and their structure, the
+Library and the words are shared. A view changes how the record is
+*arranged*, never what it *says* or what things are *called*. Views can be
+untidy; they can never put a thing in the wrong place.
 
 ## 11. Beyond maintenance
 
@@ -470,9 +523,6 @@ question, not an engineering one.
    real event for inspections, and today it records nothing. It must be
    supported, probably only for readings; the candidate designs are written
    up side by side for builders (LATER → *Re-affirmation*).
-2. **Groups on a card (§10.2).** Is a group a heading placed among the
-   facts (everything below it, until the next heading), or a label each fact
-   carries? Both are written up for builders (LATER → *Sections*).
 
 ## 14. Measures of success
 
@@ -483,8 +533,8 @@ question, not an engineering one.
 - **Offline share** — proportion of edits made without a connection, and the
   number of those ever lost (target: zero).
 - **Active recorders** — people who record something each week, not just view.
-- **Arrangement conflicts** — complaints or reversals of shared order (should
-  fall once personal views land).
+- **Views followed** — how many people use a view someone else made. Tidy
+  screens for people who never arranged anything.
 
 ## 15. Non-goals
 
@@ -521,7 +571,7 @@ comparing it with `SPECIFICATION.md`, the rough correspondence is:
 | Pack | Definition Pack |
 | A thing with more than one end | `other-end` (`virtualParents`) |
 | A hand-picked list | `picked-lens` |
-| Personal view, house order | per-viewer overlay, `siblingOrder` |
+| View, creation order | `view` Elements in the `config` tree, resolved in `effectiveChildren`; `siblingOrder` |
 | Settings (per person, per organisation) | per-person `uiPrefs`; the `config` tree, later |
 
 This table is a translation aid, not a design. A rebuild should start from the
