@@ -1071,16 +1071,22 @@ that rule. Group, Hide and Highlight are offered the same way from a row's
 Tools, with the same scopes. A move stays one gesture; the reach is chosen
 after it.
 
-**Your own view.** You write only to a view you author. Using someone else's
-view means **following** it: one tap makes your own empty view that follows
-theirs, and every change you make lands there, overriding theirs for you
-alone. **Copy** makes a detached view with the same rules.
+**Your own view.** You write only to a view you author.
+
+- **Use** switches to anyone's view as it is, read-only, so trying Dana's,
+  then Tom's, then Brandon's costs nothing and leaves nothing behind.
+- Your first change while using someone else's view asks once: *Make your
+  own, following Brandon's?* Yes makes your own view that follows theirs,
+  and every change you make lands there, overriding theirs for you alone.
+- **Copy** makes a detached view with the same rules.
+- **Give to…** hands a view to another person, who becomes its author. So
+  Brandon can copy his view, tailor it for his manager, and give it to him.
 
 **Switching** lives in My Maintenance App → **Views**: every view as a row
 (name; author · *followed by N*), the current one marked. A view's card shows
 its note, what it follows, and its rules as readable rows (*Serial Number —
 top — every card*), with Tools: *Use*, *Follow*, *Copy*, and *Make the starting
-view* (Steward). The current view is a `Current View` link on the person, so it
+view* (Steward), and *Give to…* (author). The current view is a `Current View` link on the person, so it
 follows them between devices. A new person starts with an empty view following
 the organisation's `Starting View`; with none set, creation order.
 
