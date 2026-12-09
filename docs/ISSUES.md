@@ -63,6 +63,8 @@ Raised by the user in the link restyle, 2026-12-07.
 
 77.) **Build Convergence** — specced 2026-12-09 (SPEC → *The Library → Convergence*), replacing #11, #13, #29 and #73: the *Similar* lens, *Used by*, Merge into / Rename everywhere / Not the same as, Change… on a Field's Config band, migration history (`definitionId` rows with a `note`), retiring by *Replaced by*. Prerequisite: the pack's Definition population goes `ensure` (LATER → *Definition Packs*). Decided by the user answering PRD §13 Q3–5, 2026-12-09.
 
+79.) **Node convergence** — specced as Next (SPEC → *Convergence → Nodes*): two things with one serial number merged, or kept as one thing with two ends (`other-end`, #21). Raised by the user, 2026-12-09: "two hoses with THE VERY SAME SERIAL NUMBER".
+
 
 ## Architecture
 
@@ -72,7 +74,7 @@ The registry/manifest model is decided (SPECIFICATION.md → Data Model; per-kin
 
 20.) **Chrome entailment — remaining regions** — rich lens rows (the per-job status/priority/owner "primary line"; waits on `Action`) and the manifest-driven shell regions (meta-field children → Details/Settings, grouping-tag → section header).
 
-21.) **The rest of the catalogue (ELEMENT-MODEL catalogue)** — the `Edges` family (`other-end` / `approval`), `asset-gallery`, `logical-container`. (`person` landed with the People slice, 2026-11-30.) Specs in ELEMENT-MODEL.md. The fourth Edges member landed separately as `external-link` (2026-08-12); these still wait on the overlay (#19) or on `ElementHistory` reads.
+21.) **The rest of the catalogue (ELEMENT-MODEL catalogue)** — the `Edges` family (`other-end` / `approval`), `asset-gallery`, `picked-lens` (was `logical-container`). (`person` landed with the People slice, 2026-11-30.) Specs in ELEMENT-MODEL.md. The fourth Edges member landed separately as `external-link` (2026-08-12); these still wait on the overlay (#19) or on `ElementHistory` reads.
 
 22.) **The cascade / arbiter** — `inherit-unless-override` honoring the config-sub-field `disposition` (owned / delegated), reading `ancestors/transitive` — the traversal itself is built (`gatherAncestors`, nearest-first), so what remains is the arbitration. The disposition vocabulary is already encoded on the schema; this wires it. Identity is no longer a blocker: the People slice (2026-11-30) gave the cascade its user (`currentPersonId()`, `src/context/userContext.ts`) and roles as plain org nodes a person links to, so what remains is the arbitration itself.
 
@@ -113,3 +115,5 @@ The registry/manifest model is decided (SPECIFICATION.md → Data Model; per-kin
 72.) **`core-loop` flaked once on a full run** — the ⋮ detached mid-`trigger` (Enter to open node details) in one full headless run on 2026-12-06, and passed on the immediate re-run alone and on the next full run. Readability pass; not reproduced since.
 
 76.) **Code still carries `pin`** — `Disposition` includes `'pinned'` and `TargetSpec` has `pin?: 'live' | 'revision'` (`src/kinds/types.ts`), and `capabilities.ts` sets `pin: 'live'` on `internal-link`. The docs dropped both 2026-12-09 (links are always live; locking is access and approval). Remove them and their comments.
+
+78.) **Code still says `appearance: 'portal'`** — `TargetSpec.appearance` is `'citation' | 'portal'` (`src/kinds/types.ts`); the docs renamed the second to `'end'` on 2026-12-09, when general portals were dropped for picked lenses and only physical other ends kept the overlay. Rename with #76's clean-up.

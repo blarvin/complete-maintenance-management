@@ -23,7 +23,7 @@ This catalogues every **kind** the framework is meant to reach — one self-cont
 | image-with-caption            | `Children(template: image + text-kv)`                            | photo + "south face"           | inline           | describe |
 | internal-link                 | `Edges(internal, live) + Reads.resolver`                         | → O&M Manual (live)            | inline           | current  |
 | external-link                 | `Edges(external)`                                                | → supplier's web page          | inline           | current  |
-| other-end                     | `Edges(internal, virtual) + Reads.resolver`                      | "also lives under Pump House"  | inline / re-root | describe |
+| other-end                     | `Edges(internal, virtual) + Reads.resolver`                      | a hose's `Other End : Cyl C-4` | inline / re-root | describe |
 | approval                      | `Edges(internal, revision) + Reads.resolver`                     | "approved @ rev 4 (now rev 7)" | inline           | describe |
 | asset-gallery                 | `Derivation(children/transitive → image) + Reads.resolver`       | every photo below, one place   | inline           | describe |
 | value-chart                   | `OwnValue + Reads.historyStream`                                 | pressure, last 90 days         | inline           | describe |
@@ -35,7 +35,7 @@ This catalogues every **kind** the framework is meant to reach — one self-cont
 | org                           | `Children(open) + Derivation(children/transitive)`               | Maintenance Dept (12)          | re-root          | current  |
 | person                        | `Children(open)` + identity anchor                               | Dana (her fields, her access)  | re-root          | current  |
 | position                      | `Children(open)` + reporting anchor                              | Team leader, Mechanical        | re-root          | describe |
-| logical-container             | `Edges(members, multi) + Reads.resolver`                         | Spare Parts (hand-picked)      | re-root          | describe |
+| picked-lens                   | `Edges(members, multi) + Reads.resolver`                         | Critical Spares (hand-picked)  | re-root          | describe |
 | cross-tree action             | `Action(cross-tree)`                                             | "close all child jobs"         | inline           | open     |
 | saved view                    | view-state overlay                                               | "my open jobs"                 | re-root          | open     |
 | library                       | `Children(template)` (seeded root)                               | Field Library, pinned on ROOT  | re-root          | current  |
@@ -247,16 +247,25 @@ Subtle background colour in Phase 1; no icons.
 
 ## other-end
 
-**Purpose**: The same single Element shown under a *second* parent, without ever being copied — the `virtualParents` overlay.
+**Purpose**: A thing with more than one real end (a hose, a cable, a pipe; a harness or a manifold has many) appearing as a child under **every** parent it physically connects to, without ever being copied. The `virtualParents` overlay.
 
-**Composition**: `Edges(internal, virtual) + Reads.resolver`. **Placement**: inline / re-root. Authored from either end — *adopt-here* on the host's card, or *appears-also-under* from the element itself — but it writes **one** overlay edge, never a duplicate.
+**Composition**: `Edges(internal, virtual) + Reads.resolver`. **Placement**: inline on the thing's own card; the appearance it creates is an ordinary re-root child under the other end.
 
-- `appearance: 'portal'` → a navigable child of the virtual parent (tap drills in; edits write through to the one canonical Element).
-- `appearance: 'citation'` → a plain inline reference row, like `internal-link`.
+- **It is a Field on the multi-ended thing**: `Other End : Cylinder C-4`, picked by search like `internal-link`. Filled, the thing also appears as a child of Cylinder C-4. Unfilled, it is an owed fact like any other: the reminder to connect the other end. A harness carries one per extra end.
+- **One home, more ends.** `parentId` stays the end it was created under: its canonical address, breadcrumb and reveal target. Each other end is an appearance `{ parentId, siblingOrder }` layered on top (`appearance: 'end'`). To the user the ends are equal: the thing's card names all of them.
+- **Under each end it is an ordinary child row**, drilled into like any child; edits write through to the one Element. A quiet marker says it has other ends, each a tap away.
+- **Detach ≠ delete.** Clearing an Other End detaches that end. Delete from any end deletes the thing everywhere, and says how many ends it has first.
+- **Authored from either end.** On the hose, fill Other End. From the cylinder, *Attach an existing thing…* in the create flow (search-to-pick) writes the same Field on the hose. One edge, never a duplicate.
+- **Gathers follow ends.** A hose's jobs and log entries roll up under every end's ancestors (one item in several rollups is already accepted, ISSUES #23).
+- **Reminder by type.** A `Type Of` that implies ends (hose, cable, harness) is born with an empty Other End, via the `Type Of` → suggested-fields service (LATER → *Node Creation*). Until that exists, people add the Field by hand.
+- **Guard**: an end may not be the thing itself or one of its descendants.
+- **Repair is convergence.** The hose created once under the pump and again under the cylinder is two nodes with one serial number; merging them yields one hose with both ends (SPEC → *Convergence → Nodes*).
 
-One canonical `parentId` with appearances layered on top, so **detach** (remove an appearance) ≠ **delete** (remove the Element everywhere).
+**Not a list.** Putting a thing on Critical Spares or Dave's round is `picked-lens` membership. Ends are physical parents; lenses are views.
 
-**Status: describe** (the field-like surface intended to build next).
+**Implementation note**: listing a node's children must now also find things whose Other End points at it: the inverse the edge model lacks (LATER → *Edges have no inverse*). Likely a multi-entry `endParentIds` index beside `parentId`, maintained on write, so the children query stays one indexed read.
+
+**Status: describe.**
 
 ## approval
 
@@ -317,7 +326,7 @@ The canonical node behaviour. A **lens** is a node-like Element that holds no co
 - **Gather (down)** — a `Derivation` reading `children/transitive`, matched to the target kind. Membership *is* this computation — current by construction, nothing stored. The target Elements live in their own physical home wherever created; the lens reads, never owns.
 - **Provision (up)** — a `ProvisionSpec`: when a target Element appears anywhere, a lens is reconciled into existence at each ancestor, keyed by a deterministic id (`${nodeId}::jobs`), so concurrent creates converge on one lens, never duplicates. Each lens still gathers over *its own* subtree.
 
-The target kind is the only parameter — an org that works in "work orders," "tasks," or "tickets" is the same lens aimed at a different kind. Hand-picked membership is a different thing: the curated `logical-container`.
+The target kind is the only parameter — an org that works in "work orders," "tasks," or "tickets" is the same lens aimed at a different kind. Hand-picked membership is a different thing: the `picked-lens`.
 
 - **jobs** — the lens aimed at `job`: every Jobs box shows all jobs beneath it; one appears at each ancestor when a job is added anywhere below.
 - **logbook** — the same lens aimed at `log-entry`: all entries beneath the point you're viewing.
@@ -397,11 +406,13 @@ The target kind is the only parameter — an org that works in "work orders," "t
 
 **Status: current** (2026-11-30).
 
-## logical-container
+## picked-lens
 
-**Purpose**: The *curated* counterpart to the lens — hand-picked membership by reference, stored and manual, no auto-update.
+**Purpose**: A container of things that are not its children, chosen by hand: Critical Spares, Dave's weekly round, the three machines on my round. The *picked* counterpart to the gathered lens (`jobs`, `logbook`), which chooses by rule. Renamed from `logical-container`, 2026-12-09.
 
-**Composition**: `Edges(members, multi) + Reads.resolver`; `container: logical`. **Placement**: re-root. The minimal logical grouping.
+**Composition**: `Edges(members, multi) + Reads.resolver`. **Placement**: re-root. Members draw as ordinary node rows; a tap reveals the member where it lives. Removing a member never deletes it. Order is the lens's own.
+
+A picked lens is either **shared** (an Element in the business tree) or **personal** (in the person's `config` tree). Making a personal one is open to every access level, Viewers included (SPEC → *Access and house standards*).
 
 **Status: describe.**
 
@@ -451,6 +462,7 @@ These are leaves, never new primitives.
 - **Domain typology stays soft.** Pump, vessel, relay, road-bridge — and org variants like task or work-order — are user-grown `typeOf` tags on the relevant kind, never kinds and never a schema column. Identity and lens-matching key on `kind` (the one hard discriminant); the soft layer (tags, position, field-presence) feeds search / filter / sort / facet. The behaviour-free domain typology ships as **forkable seed `typeOf` data** (tag + default field bundle), read by one generic service that suggests fields from a node's `typeOf`.
 - **A field Definition is not its own kind.** It is an Element of the very kind it defines, living in the `library` tree and bound to instances by `definitionId`. The Library is a population, not a kind — its *surface* is the three chrome kinds (`library` / `definitions` / `kinds`), never a kind per Definition. (This holds for re-root policy Definitions too: `fd_logbook_policy` is a `library`-tree Element of kind `logbook`.)
 - **A role is not a kind, and neither is a team.** Roles in the loose sense (duties, qualifications, appointments) and teams are ordinary nodes, fields and links the organisation creates, names and places for itself. The app never needs to know what one means, so nothing about one earns the registry. A *position* is different and does earn one (see `position`). Today's `Role` link fields and role nodes are the People slice's stand-in for positions.
+- **A logical container is not a kind.** A Production Line, the hydraulic system, a priming system: anything that groups real things without being one is a plain `node` whose `Type Of` says so. A container of things that are *not* its children is a lens (`jobs`, `picked-lens`).
 - **The Add Surface is not a kind.** It renders as a Field row and shares that row's shell, but nothing about it is ever stored, so it has no manifest, no placement and no entry in `FIELD_KINDS` — a phantom kind would need excluding from `allowedChildKinds`, sibling ordering and every storage query in turn. What varies between it and a persisted row (glyph, name slot, value slot, which bands) is a **role** on the shared shell. See `SPECIFICATION.md → The Add Surface`.
 
 ---

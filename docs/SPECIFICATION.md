@@ -92,6 +92,13 @@ Every element gets the next integer `siblingOrder` after its last live sibling
 at mint, so new elements append. Child nodes and inline fields each render
 sorted by `siblingOrder` ascending. Gaps left by deletes are tolerated.
 
+**House order and personal order.** `siblingOrder` is the **house order**:
+creation order, unless a Steward changes it (*Make this the order for
+everyone*, immediate and logged). New elements append for everyone, whoever
+creates them. Anyone's reorder is personal: a per-viewer overlay
+(*Populations are typed trees*). A person can always reset to the house
+order.
+
 **Next** (with reordering): **renumber-the-run, never fractional keys.** A
 move reassigns sequential integers across the affected run, compacts gaps on
 the way, and is logged to history.
@@ -162,8 +169,8 @@ built last.
   (delegated).
 - **`TargetSpec`** — `{ scope, appearance?, allowedKinds?, valid? }`.
   `scope`: `internal` (an Element id) `| external` (`{ url }`). A link is always
-  live and may break. `appearance`: `citation` `| portal` (navigable child of a
-  virtual parent; detach ≠ delete). A reference frozen at a revision is not a
+  live and may break. `appearance`: `citation` `| end` (the target becomes
+  another physical parent: `other-end`; detach ≠ delete). A reference frozen at a revision is not a
   link option; it belongs to the `approval` kind (describe).
 - **`SourceSpec`** — `{ relation, reach }`: `children` / `ancestors` / `edges`
   × `direct` / `transitive`. `children/transitive` is a subtree rollup (the
@@ -336,10 +343,11 @@ restored.
 The capability model already expresses these; their build is deferred
 (LATER.md). Each is an additive column, never a migration.
 
-- **Virtual appearances (`virtualParents`)** — Edges with `appearance:
-  portal | citation`. One canonical `parentId` plus appearances under other
-  parents, each `{ parentId, siblingOrder, navMode, render }`. Consumed by
-  `other-end`.
+- **Other ends (`virtualParents`)** — Edges with `appearance: end`. One
+  canonical `parentId` plus further physical parents, each `{ parentId,
+  siblingOrder }`, for things with more than one real end (hoses, cables,
+  harnesses). Consumed by `other-end`. Lists and collections are not ends:
+  they are `picked-lens` (ELEMENT-MODEL).
 - **Reference edges (`references`)** — one-way `depends-on` links, needed the
   first time a value is computed from other elements.
 
@@ -811,8 +819,10 @@ half of that bargain. Three situations meet on one surface:
 | One fact called different things in different places | a Definition and its Fields' labels | pick a name, apply it here or everywhere |
 
 **Converging is ordinary editing**: anyone who may edit may converge. Nobody
-is stopped from coining again; convergence is how that freedom stays tidy.
-(Whether a Definition can be made a protected house standard is open: PRD §13.)
+is stopped from coining again; convergence is how that freedom stays tidy. The
+one exception is a **Standard** Definition: only a Steward may correct, rename,
+retire or merge it away, and it is the default survivor in any group it is in
+(*Access and house standards*).
 
 It runs in four steps, all in the tree's own patterns: a lens, a re-root,
 cards, bands, Tools and the Undo snackbar. No new surface type.
@@ -880,6 +890,23 @@ corrected, renamed, retired, and what replaced it) and on each moved Field
 (the migration row and its note). Undo covers the snackbar window; after that,
 a merge is reversed by merging back.
 
+**Nodes** (Next). The same four steps for things, because people will create
+one thing twice: the hose made under the pump and again under the cylinder.
+
+- *Notice*: two live nodes with the same value on an identifying Definition
+  (Serial Number; equal after normalising), or the same name and `Type Of`
+  under one parent. Gathered by a *Similar things* lens beside the
+  organisation's tree, same shape as the Library's.
+- *Compare*: the two cards stacked, with their fields, children and *Linked
+  from*.
+- *Act*: **Merge into…** moves the duplicate's children, jobs, log entries
+  and the fields the survivor lacks; a field both carry keeps the survivor's
+  value. The duplicate is retired (soft-deleted, with a *Replaced by* link),
+  so a differing value stays readable on it, and links to it follow *Replaced
+  by*. **Keep its place as another end** adds the duplicate's parent as an
+  Other End (`other-end`): two half-recorded hoses become one hose with both
+  ends. **Not the same as…** as for Definitions.
+
 **Next:** converting values while migrating (a unit factor, an option map);
 wider similarity (edit distance, same units); "not the same" undone from the
 group.
@@ -938,13 +965,45 @@ Loading packs from a file, an org layer or an upload is deferred (LATER →
 
 - **`position`** — a seat in the org: `Reports To` another position, `Held by`
   a person, may be vacant; one holder usual, not enforced.
-- **Access** — one level per person from an app-owned set (Viewer,
-  Contributor, Librarian, People admin, Owner), default Contributor; changing
-  it is a People admin act; the last Owner cannot be removed.
+- **Access** — see *Access and house standards* below.
 - **Approval follows the seat.** An edit may wait for approval by the holder
   of the position yours `Reports To`, if that position holds the approval
   grant, given by the position above it. Holding an edit back is its own
   design: today every write syncs at once.
+
+### Access and house standards
+
+Decided 2026-12-09; not built (enforcement is its own slice, LATER →
+*Positions, access and approval*). One level per person, set on the person,
+default Contributor, separate from position. The levels are a ladder: each
+includes everything below it.
+
+| Level | Adds |
+| --- | --- |
+| **Viewer** | Reads everything, and every personal act: own order, hide, highlight, own lenses, display style. |
+| **Contributor** | Edits the shared record: create, edit, delete, coin Definitions, converge. |
+| **Steward** | Settles house standards (below). |
+| **Owner** | People and access: adds people and their accounts, changes anyone's level, resets sign-in. The last Owner cannot be removed. |
+
+**Personal is never permissioned.** Anything that changes only the viewer's
+own arrangement is open to every level.
+
+**House standards** are the organisation's final say on what is shared, held
+by Stewards. Settling must be one tap where the thing is, or nobody will do it:
+
+- **House order** — *Make this the order for everyone* on any list (*Sorting
+  policy*).
+- **Words** — the organisation's vocabulary (PRD §9). Nobody has personal words.
+- **Positions** — the seats and the reporting lines between them.
+- **Standard** — a mark on a Definition, set and cleared in its Tools. A
+  Standard Definition can be corrected, renamed, retired or merged away only
+  by a Steward; it ranks first at coin time and wins in *Similar*. Anyone may
+  still coin a look-alike; convergence brings it home.
+
+No value is locked. A Standard is a mark, and what it protects is decided by
+access, as *Config is Elements → Locking* requires. A finer mark (one config
+sub-field, so the thresholds are the house's while the options grow) waits for
+instances that can shadow config (LATER → *Standard below the Definition*).
 
 ### Who you are
 

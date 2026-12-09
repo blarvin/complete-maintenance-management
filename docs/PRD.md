@@ -52,7 +52,7 @@ different job titles.
 | **The technician** (field user) | Find the thing in front of them in seconds, read and record facts with a thumb, see what's owed and what's been done. Works offline without thinking about it. | Forms that won't save until filled in, typing on a phone, losing an entry to a dropped signal. |
 | **The supervisor / planner** | See all the work in an area, what's overdue, what's unrecorded, who did what. See each thing as the people who work on it see it (principle 8). | Having to ask people what they did; reports that need a spreadsheet to read; setting up screens for other people. |
 | **The manager / owner** | Confidence that the record is complete and true; a vocabulary that matches how their organisation talks. | Software that makes their people slower; jargon. |
-| **The librarian** (often the supervisor wearing another hat) | Curate the shared vocabulary — the kinds of facts and work the organisation records — and the starting point every new thing gets. | Duplicates nobody can tidy; changes they can't trace. |
+| **The steward** (often the supervisor wearing another hat) | Everyone tidies the shared vocabulary; the steward has the final say: the words, the house order, the positions, which fact types are the standard. | Duplicates nobody can tidy; changes they can't trace; arguments nobody can end. |
 | **The auditor / inspector** | Who knew what, when; what was approved, and whether it has changed since. | Records that can be silently edited. |
 | **The visitor** (contractor, new starter) | Get oriented quickly in someone else's site and contribute without breaking anything. | A wall of unfamiliar structure. |
 
@@ -79,8 +79,9 @@ against them.
    identically. The app catches up by itself when it can. Nobody ever has to
    think about sync.
 7. **One shared truth, many personal views.** There is one record. How each
-   person *arranges* it — what's first, what's hidden, how it's grouped, what
-   it's called — is theirs, and never silently changes anyone else's screen.
+   person *arranges* it — what's first, what's hidden, how it's grouped — is
+   theirs, and never silently changes anyone else's screen. What it's *called*
+   is the organisation's, and someone always has the final say (§7.7).
 8. **The people who use it grow it.** Whoever stands at a thing can start
    nearly any record about it; others keep it up to date, and it becomes the
    common record. Nobody builds it from behind a desk. The kinds of facts the
@@ -109,7 +110,8 @@ set of **alternative names** an organisation can choose (see §9, Vocabulary).
 | **Link** | A pointer from one thing (or fact) to another, anywhere — "spare is stored *here*", "fed from *that* breaker". | Link | Reference, Related |
 | **Person** | Someone who uses the product, with their own preferences and their own view. Their duties, qualifications and appointments (technician, first aider, authorised person) are ordinary facts and things the organisation records; the product needs no notion of them. | Person | User, Member, Staff |
 | **Position** | A seat in the organisation: "Team leader, Mechanical". Reports to another position, is usually held by one person, and can be vacant. When someone leaves, the structure stays and shows the gap. | Position | Post, Seat, Job |
-| **Access** | What a person may do in the product: one level each, from a small set the product defines. Separate from their position. | Access | Permissions |
+| **Access** | What a person may do in the product: one level each — Viewer, Contributor, Steward, Owner. Separate from their position. | Access | Permissions |
+| **Standard** | A fact type, order, word or position the organisation has settled. Only a steward changes it; anyone may still coin a look-alike. | Standard | House standard, Approved |
 | **View** | A person's arrangement of the record: order, grouping, what's hidden. | View | Layout, Perspective |
 | **Pack** | A ready-made starting point for a sector: fact types, the facts every new thing starts with, and the vocabulary. | Starter pack | Template set, Sector pack |
 
@@ -127,21 +129,35 @@ should stay that simple.
 
 ### 6.2 A web underneath — revealed only as needed
 
-Real things belong to more than one picture. A pump sits in *Building A → Plant
-Room 2*, but it is also part of *the Chilled Water System*, on *the Critical
-Spares list*, and in *Dave's weekly round*. The product must support a thing
-**appearing in several places without being copied** — edit it in one place
-and it's edited everywhere, because it *is* one thing.
+Real things belong to more than one picture, in two different ways.
 
-Requirements:
+**Things with more than one end.** A hydraulic hose runs from the pump to the
+cylinder; a cable from the panel to the motor; a harness or a manifold has many
+ends. Such a thing appears **as a part of each of its ends, without being
+copied**: edit it in one place and it's edited everywhere, because it *is* one
+thing.
 
-- Every thing has **one home** — the place it physically or primarily lives.
-- A thing can **also appear** under other things. Each appearance can be
-  removed without deleting the thing ("remove from this list" is never "delete").
-- The user is told, quietly, when what they're looking at also lives elsewhere
-  ("also in 2 places"), and can go there.
-- **No user should ever have to understand graphs** to use this. Someone who
-  never uses a second appearance should never notice the capability exists.
+- Every thing has **one home**, where it was created. A thing with ends also
+  appears under each other end, and its own card names all its ends.
+- The other end is recorded like any fact ("Other end: Cylinder C-4"). Left
+  empty, it reads as owed, like any unfilled fact: the reminder to connect it.
+  A thing whose type implies ends (hose, cable) arrives with it waiting.
+- Removing an end never deletes the thing.
+- People will get this wrong: one person creates the hose under the pump,
+  another creates "the same" hose under the cylinder. Convergence notices two
+  things with one serial number and merges them into one hose with both ends.
+
+**Lists and collections.** *The Critical Spares list* and *Dave's weekly
+round* show things that live elsewhere. These are **lenses**: a lens shows
+things that are not its own parts, gathered by a rule (all the work below here,
+§6.3) or picked by hand. Removing a thing from a lens never deletes it. Anyone,
+even someone who may only view, can make lenses of their own. A grouping that
+isn't a real thing (a production line, the hydraulic system) is simply a thing
+whose type says so.
+
+**No user should ever have to understand graphs** to use this. Someone who
+never records an end or makes a lens should never notice the capability
+exists.
 
 ### 6.3 Gathered views
 
@@ -247,11 +263,14 @@ job needs, and neither has disturbed the other.
 ### 7.7 Set the house standard
 
 Some things are the organisation's to decide, once, for everyone: the words it
-uses (§9) and the house order of things and facts (§10.1). Everything else
-about how the record looks (order, grouping, what's hidden, display style) is
-each person's own (§7.6). Settings are held by the organisation or by the
-person, never by a position or a team; a person's access level decides who
-may change the organisation's ones.
+uses (§9), the house order of things and facts (§10.1), its positions, and
+which fact types are the **standard**. These are settled by its **stewards**,
+people with Steward access. Everyone else still tidies (§7.5); the steward
+has the final say, and ends the argument. Settling must take one tap where
+the thing is, or nobody will do it. Everything else about how the record
+looks (order, grouping, what's hidden, display style) is each person's own
+(§7.6). Settings are held by the organisation or by the person, never by a
+position or a team.
 
 Which facts every new thing is born with comes from the starter pack today.
 Whether an organisation can change that, and what else becomes a setting, is
@@ -315,8 +334,10 @@ The coherent next step: the product stops being single-user.
   People live in the organisation's own tree. Positions are the seats in it:
   each reports to another, so the org chart, and later approvals, follow the
   seat rather than whoever sits in it. Teams are simply groups in that tree.
-- **Access levels.** Every person has one, set directly on them, defaulting to
-  one that lets them edit freely.
+- **Access levels.** Every person has one, set directly on them: Viewer,
+  Contributor (the default: edits freely), Steward (settles house standards,
+  §7.7) or Owner (people and access). Anything personal is open to all of
+  them, Viewers included.
 - **Personal views.** Reorder, group, and hide — personally, without
   changing the shared record (see §10.1 for the ordering rule).
 - **Two kinds of setting.** Per person: views and display style. Per
@@ -365,9 +386,9 @@ treat its own nouns as configuration.
   organisation**, in singular and plural ("Work order / Work orders").
 - A pack ships with its sector's vocabulary; a farm and a refinery should not
   read the same.
-- Whether a *person* can override the organisation's words for themselves is
-  an open question (§13) — it helps individuals, and hurts shared conversation
-  ("open the work order" / "what work order?").
+- The words are the organisation's, set by its stewards. A person cannot
+  rename them for themselves: it would help individuals and hurt shared
+  conversation ("open the work order" / "what work order?").
 - The product's own internal terms (element, kind, manifest) never appear in
   the interface. Help may explain the ideas behind them in the user's words.
 
@@ -381,15 +402,15 @@ plainly.
 ### 10.1 Order
 
 Every list of things or facts has a **house order** — the shared, default
-arrangement — and each person can have their own. Today the house order is
-simply creation order and anyone who reorders changes it for everyone, which
-invites people to "dicker" over it.
+arrangement — and each person can have their own. The house order starts as
+creation order, and people being people, it may stay that way for good.
 
 Requirements:
 
-- Reordering is **personal by default**.
+- Anyone who creates a thing adds it to the house order, last, for everyone.
+- Reordering is **personal**: it changes only the person's own view.
 - Changing the house order is a **deliberate, attributable act** ("make this
-  the order for everyone"), available to whoever the organisation allows.
+  the order for everyone"), immediate, and reserved to stewards (§7.7).
 - A person can always **reset to the house order**.
 - New things appear in a predictable place in every view (by default: last).
 
@@ -402,8 +423,8 @@ deleted or hidden, and anything new appears for everyone until they hide it.
 ### 10.3 What is *not* personal
 
 The facts themselves, their history, the things and their structure, and the
-Library are shared. A personal view changes how the record is *arranged and
-labelled*, never what it *says*.
+Library are shared. A personal view changes how the record is *arranged*,
+never what it *says* or what things are *called*.
 
 ## 11. Beyond maintenance
 
@@ -445,23 +466,13 @@ does not specify them; it records that the core must not close them off.
 These need a decision before or during the next tier. Each is a product
 question, not an engineering one.
 
-1. **Who may change the house order?** Anyone, or only access levels that
-   allow it? Is changing it immediate or proposed-then-accepted? (§10.1)
-2. **Personal vocabulary** — can individuals rename nouns for themselves? (§9)
-3. **Permissions.** Direction: a small, product-defined set of access levels
-   (for example Viewer, Contributor, Librarian, People admin, Owner), one per
-   person, set directly on them and defaulting to Contributor, because the
-   people who use it grow it (§4.8). Access is separate from position.
-   Changing someone's access is itself a People admin act, and the last
-   Owner cannot be removed. Later a position may imply a default level.
-   Open: the exact levels and what each allows.
-4. **How visible is the web?** When a thing appears in several places, how much
-   do we show, and where? (§6.2)
-5. **Recording "checked, still fine".** Re-confirming an unchanged value is a
-   real event for inspections, and today it records nothing.
-6. **House standards.** Who has the final say on the house order, the words,
-   the positions, and which fact types are the organisation's standard, and
-   how easily can they settle it?
+1. **Recording "checked, still fine".** Re-confirming an unchanged value is a
+   real event for inspections, and today it records nothing. It must be
+   supported, probably only for readings; the candidate designs are written
+   up side by side for builders (LATER → *Re-affirmation*).
+2. **Groups on a card (§10.2).** Is a group a heading placed among the
+   facts (everything below it, until the next heading), or a label each fact
+   carries? Both are written up for builders (LATER → *Sections*).
 
 ## 14. Measures of success
 
@@ -508,7 +519,8 @@ comparing it with `SPECIFICATION.md`, the rough correspondence is:
 | Position, Access | `position` kind, an access field on `person` (both planned) |
 | Gathered view | lens |
 | Pack | Definition Pack |
-| Appears in several places | `virtualParents` / `other-end` |
+| A thing with more than one end | `other-end` (`virtualParents`) |
+| A hand-picked list | `picked-lens` |
 | Personal view, house order | per-viewer overlay, `siblingOrder` |
 | Settings (per person, per organisation) | per-person `uiPrefs`; the `config` tree, later |
 

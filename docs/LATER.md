@@ -139,7 +139,7 @@ Three forks for the inverse, rising in cost:
 
 **The scan is chosen and shipped** (2026-11-30, People slice): `linksTo(id)` behind one query feeds the *Linked from* band. The other two forks stay open, and only that query changes when one is taken.
 
-**`internal-link` does not force the choice; `logical-container` does.** `Edges(members, multi)` cannot live in one scalar `value` slot, so that kind cannot be built without answering this, and `other-end` (authored from either end, one overlay edge) pushes the same way. Defer until one of them is picked up.
+**`internal-link` does not force the choice; `picked-lens` does.** `Edges(members, multi)` cannot live in one scalar `value` slot, so that kind cannot be built without answering this, and `other-end` (authored from either end, one overlay edge) pushes the same way. Defer until one of them is picked up.
 
 **Not a kind.** A backlinks / "referenced by" surface is framework chrome on every Element, not a registry entry — SPEC → *Earning a kind* is explicit that being an Edges target is a use of a kind, never a behaviour it composes. Repoint-all *is* a kind's business, but the imperative kind: bulk repointing is the `cross-tree action` archetype, so it waits on `Action` with the rest.
 
@@ -208,7 +208,9 @@ Deferred from the People slice (2026-11-30; SPEC → *My Maintenance App & Peopl
 
 ### Real sign-in
 
-Auth is design-only: the Account page draws a sign-in method and a disabled Sign out. Real sign-in needs Firebase Auth (or similar), a mapping from an account to its `person` Element (deterministic id from the account, per *Seeded roots, provisioned subtrees* above), and Firestore security rules that require it. **The current `firestore.rules` is the open starter rule and expires on 2027-01-31**, after which every sync is refused, so the rules need replacing before then whether or not sign-in lands.
+Auth is design-only: the Account page draws a sign-in method and a disabled Sign out. **Accounts and recovery (user, 2026-12-09):** an Owner adds a person's account with a temporary password (e.g. initial + surname) that must be changed at first sign-in, and resets it when someone is locked out. No separate account-recovery, HR or technical admin level for now. If Owners turn out to be the wrong people for this, an HR *People admin* or IT *Technical admin* would be a level beside Owner, not a rung on the ladder. A contractor's or guest's access lapsing on a date belongs with sign-in too.
+
+Real sign-in needs Firebase Auth (or similar), a mapping from an account to its `person` Element (deterministic id from the account, per *Seeded roots, provisioned subtrees* above), and Firestore security rules that require it. **The current `firestore.rules` is the open starter rule and expires on 2027-01-31**, after which every sync is refused, so the rules need replacing before then whether or not sign-in lands.
 
 ### Teams, positions and roles are not settings layers
 
@@ -222,8 +224,8 @@ Decided 2026-12-08 (chat): what the People slice called a "role" was three thing
 2. **People and Positions lenses on `org`**: two flat lists, with people addable from inside the box.
 3. **The `position` kind**, `Reports To` (position → position) and `Held by` (→ person) as pack link Definitions; rework the demo's Roles node, `fd_role` and the `Role` links.
 4. **The org chart**: a list/chart toggle on the Positions box, an indented outline on phones.
-5. **Team membership**: a Team link on the person for now, other-end portal membership later. "+ Add Person" on a team creates the person in their org and adds the membership in one step.
-6. **Access level** on the person (Viewer, Contributor, Librarian, People admin, Owner; default Contributor), changeable only by People admin, last Owner protected. Later a position may imply a default level.
+5. **Team membership**: a Team link on the person for now; a team as a `picked-lens` of people later. "+ Add Person" on a team creates the person in their org and adds the membership in one step.
+6. **Access level** on the person (Viewer, Contributor, Steward, Owner; default Contributor; SPEC → *Access and house standards*), changeable only by an Owner, last Owner protected. Later a position may imply a default level.
 7. **Enforcement**, a separate slice: Firestore rules, and what happens when an offline edit is rejected.
 8. **Change approval** up the position line: an edit waits for the holder of the position yours `Reports To`, if that position holds the approval grant; only the position above grants it, so rearranging the reporting line rearranges the chain. Needs held (pending) edits, a design of its own beside LWW sync. Decide then whether the pack's `Approver` link survives.
 
@@ -278,6 +280,7 @@ The FieldComponent / FieldDefinition / DataField spine plus the 4 Phase-1 FieldC
 The Phase-1 model is "authoring is contributing": one Library per organisation, every FieldDefinition syncs to every client, no scope toggle. Correcting, merging, forking and retiring Definitions is specced as SPEC → *The Library → Convergence*. Beyond that:
 
 - **`componentVersion` field** on FieldDefinition (per-FieldComponent contract versioning) — only relevant once FieldComponent config schemas evolve.
+- **Standard below the Definition** — a Standard mark on one config sub-field (the thresholds are the house's, the options still grow), or on one Field. Deferred 2026-12-09: every Phase 1 config sub-field is read live from its Definition and no instance can shadow it, so nothing below a Definition can drift for a finer mark to hold. Revisit with the arbiter (ISSUES #22), when shadowing exists. A Standard on a *value* would be a lock, which access and approval cover instead (SPEC → *Config is Elements → Locking*).
 - **Search in the Add Surface's name slot** — typing a name should search the Library before it commits to authoring a new Definition, so finding an existing one is the fast path rather than walking to its kind. The single largest brake on duplicate-coining, and the reason the Kind band is only the *interim* route to the Library. Specced under SPEC → The Add Surface → Next.
 - **Library discovery UX**: popularity ranking, "recently added" sort. **Grouping by kind is not deferred** — it ships as a view (the Kind band), needing no re-parenting. *Arbitrary user-authored groups* stay blocked on identity: `parentId === null` is the Definition test, so a Definition cannot sit under a folder Node without ceasing to be one. The identity question comes first; the grouping UI (folder kind, drop targets, empty-group rule) after.
 - **Editing a picked Definition's config from the Add Surface** — the row shows a picked Definition's config read-only, and its name goes `readOnly` too, because rewriting either would change shared meaning from a surface whose job is to add. Under fork-never-mutate the shape this wants is a **link plus a fork**. **The link half landed 2026-08-22**: the Config band's provenance line (*from Weight*) is the affordance, and because `ConfigSummary` is the same component on both callers, a persisted Field's Config band got it in the same change. The fork from a persisted Field is now specced as **Change…** (SPEC → *The Library → Convergence*); what remains here is the same fork from the Add Surface itself, before the Field exists. Until it exists the escape hatch is Cancel and retype. Raised 2026-08-15; reframed 2026-08-20 (the 2026-08-17 edit-in-place reframing died with the place-design).
@@ -344,7 +347,25 @@ Note the interaction with **flat is also what makes the Add Surface's Config ban
 
 Named in a claude.ai design chat and reconciled against the code 2026-08-16, working through why `DetailBands` exists. The *conclusion* was already in the spec as a single table row — SPECIFICATION.md → *Manifest → chrome*: `Section header | a grouping tag on the items | nothing (a render grouping, not a node)` — and ISSUES Architecture #2 has it queued unbuilt as *grouping-tag → section header*. What was missing is the concept behind the row, and the fact that the app already implements something adjacent to it three times under three names.
 
-**A section is a labelled, collapsible, ordered container that is not an Element and earns no kind.** It is organisation on a display surface — nothing to do with what it draws or where that content lives. It has a label, a chevron, an open state, a position, and children it does not own. The *section* stores nothing: no id, no `treeType`, no `placement`, no sync row, no history, no LWW, no cascade-delete. Membership is a property of the **items**.
+**Two designs, undecided (user, 2026-12-09).** The rest of this entry specifies design **T**, a tag on each item. The user's own picture is design **H**, a heading row placed among its siblings ("you add a GF, put siblings in, and those siblings just get new siblingOrder"). Either way a section has no children. Side by side:
+
+| | **H — heading row** | **T — tag on each item** |
+| --- | --- | --- |
+| What the user does | Add a heading; move rows under it, like a heading in a document | Set a row's section, or drag it across a divider |
+| Membership | By position: everything after the heading, up to the next | The item's own `section` tag, wherever it sits |
+| What is stored | The heading: one Element with a `siblingOrder`, no children | A nullable `section` column on every Element; the section itself is nothing |
+| Rename a group | One write, on the heading | A write on every member |
+| Order of groups | Explicit: move the heading and its run (renumber-the-run already does it) | Derived: a hardcoded default, then a second ordering mechanism |
+| Empty group | Stays: an empty heading, deliberate | Vanishes |
+| Regrouping | Is reordering: one gesture, one mechanism | A tag write, separate from reordering |
+| Personal groups (PRD §10.2) | Free: a personal reorder moves rows across headings for that person only | Needs a per-viewer tag overlay beside the order overlay |
+| Concurrent offline edits | Fragile: two reorders can leave a row under a heading nobody put it under; LWW on `siblingOrder` decides membership | Robust: membership is the item's own LWW'd column, untouched by reorders |
+| Delete the group | Delete the heading; its rows join the group above | Clear the tag on every member |
+| Kind | A small one (`section`), found by kind so the renderer can fold runs: *Earning a kind*'s second clause, not its first | None, as argued below |
+
+**Implementation considerations.** **H**: the renderer walks the sorted list and folds each run under its heading; open state per person in `uiPrefs`. Headings live in both a card's field list and a node's child list, so every enumeration site must know a heading is neither a Field nor a navigable child: the `placement` binarisation described below. It waits on reordering (SPEC → *Field reordering*), since grouping *is* reordering. **T**: a `groupBy` render plus a section picker; useful without any reordering. A hybrid (H's heading as the thing, membership snapshotted as a tag when a row is dropped) is possible, but pays both costs.
+
+**A section is a labelled, collapsible, ordered container that is not an Element and earns no kind** (design T). It is organisation on a display surface — nothing to do with what it draws or where that content lives. It has a label, a chevron, an open state, a position, and children it does not own. The *section* stores nothing: no id, no `treeType`, no `placement`, no sync row, no history, no LWW, no cascade-delete. Membership is a property of the **items**.
 
 **Naming, decided.** `section` in code — the platform-conventional term (iOS table sections, RecyclerView section headers). **No user-facing name**: the user sees the divider's label ("Electrical", "Activities"), never the word "section". If it ever must be named in help text, "sections" reads fine; if a flat-vs-nested toggle ever surfaces, name it *Flat view / Nested view*, not after the concept. "The Great Flattener" is the internal name — commit messages and war stories, never a tooltip.
 
@@ -481,13 +502,70 @@ Phase 1 implements minimal append-only history for `DataField.dataValue` in `dat
 - Pruning / archival policies for very long histories
 - **Real single-image Component** — Replace the "Image upload coming soon" stub with: Dexie `imageBlobs` table, file picker, preview + full-size modal, MIME/size validation, caption input when `requireCaption`. Firestore blob sync and orphaned-blob GC are separate follow-ups (see LATER.md).
 
-### Re-affirmation history (logging an unchanged value)
+### Re-affirmation ("checked, still fine")
 
-The no-op guard in `diffElementChanges` (`historyHelpers.ts`) drops any value update where `updates.value === existing.value`, so **re-setting a field to the value it already holds writes no history entry**. That's correct for incidental no-ops (blur with no real edit), but it forecloses *deliberate re-affirmation*: an inspection-style field — e.g. an `enum-kv` "Working?" repeatedly attested `pass → pass → pass` — cannot record "checked again on this date, still pass." The single equality guard conflates "no change, suppress noise" with "same value, deliberately re-attested" and always resolves to the former.
+**Decided (user, 2026-12-09):** it must be supported (PRD §13). Not on every
+field: a part number is never re-affirmed. Probably only on readings. Open:
+how. The alternatives, for a decision before it goes into SPEC:
 
-**Deferred approach:** make re-affirmation opt-in rather than changing the default dedupe. Either (a) a per-FieldDefinition config flag (e.g. `logUnchanged` / `reaffirmable`) that, when set, lets an explicit re-affirm action bypass the no-op guard and append a `value` history entry with `prevValue === newValue`; or (b) a dedicated FieldComponent kind for attestation/inspection fields that carries this semantics natively (and likely a distinct history `action` such as `'reaffirm'` so the audit log can distinguish a re-attestation from a real change). Incidental writes (no user intent) still get swallowed in both cases.
+**The mechanism today.** The no-op guard in `diffElementChanges`
+(`historyHelpers.ts`) drops any value update where `updates.value ===
+existing.value`, so **re-setting a field to the value it already holds writes
+no history entry**. That's right for incidental no-ops (a blur with no real
+edit), but it rules out deliberate re-affirmation: an `enum-kv` "Working?"
+attested `pass → pass → pass` cannot record "checked again on this date, still
+pass".
 
-**Coupled:** the history-rendering layer (`DataFieldHistory`) currently hides the most-recent entry as a live-row duplicate and gates the revert button on `newValue !== liveValue`; a re-affirm entry equal to the live value needs those rules revisited so the re-attestation is actually visible. Decide intent in SPECIFICATION.md before building.
+**Where the ability lives**
+
+- **A. A `Re-affirmable` config flag** on value kinds (a `flag` sub-field, set
+  when the Definition is authored). Any Definition can opt in. Cheap and
+  generic. Weakness: a knob people shrug at, so it gets left off where it
+  matters; and whether a fact is a reading or a spec is what the fact *is*,
+  dressed up as a setting.
+- **B. Reading kinds**: `number-reading`, `enum-reading` (later perhaps
+  `pass-fail`), offered in the Kind band as *Reading*. A reading is a stream
+  of observations: every save is one, same value or not, so the de-duplication
+  simply doesn't apply. It earns the registry (SPEC → *Earning a kind*): its
+  history means something different (observations, not changes), and it is
+  the natural home for what only makes sense on readings already: freshness
+  (`expectedRefreshSeconds`, today on every `number-kv`) and later
+  `value-chart`. Built as the plain kind's Renderer and config plus a manifest
+  flag (`history: 'observations'`), not new renderers. Costs: the Kind band
+  grows; a Definition authored as Number that should have been a Reading needs
+  convergence's fork, because kind is immutable; and the author must know an
+  operating pressure from a rated one, which is exactly the distinction worth
+  asking for.
+- **B′. One descriptor on the existing kinds**, chosen at authoring (*This is a
+  reading*): B's meaning with A's mechanics. Really A with a better label,
+  unless freshness moves with it.
+
+**The gesture**, independent of where it lives:
+
+1. **Save unchanged.** On a reading, double-tap and Enter with the value
+   untouched records an observation. No new UI; tapping outside still cancels,
+   so nothing records by accident. The best fit with B: re-entering the value
+   *is* taking the reading.
+2. **Snackbar.** The unchanged save answers "Confirmed — still 140 psi" with
+   Undo, so the act is visible. Pairs with 1.
+3. **A Field Details button** (*Re-affirm current value*). Findable, but
+   several taps away: it feels like activating a function, not taking a
+   reading.
+4. **A button on the row.** Rejected: no room, and clutter on every row.
+
+**Leaning (user and agent, 2026-12-09):** B, with gestures 1 and 2.
+
+**Whichever wins:**
+
+- The history row must read as a confirmation, not a change (`action:
+  'observe'`, or `prevValue === newValue` drawn as *confirmed*).
+- `DataFieldHistory` hides the newest entry as a duplicate of the live row and
+  gates revert on `newValue !== liveValue`. Both rules must change, or a
+  confirmation is invisible.
+- Freshness should read the last observation, not `updatedAt`. As specced
+  (ELEMENT-MODEL → `number-kv`, stale = `now − updatedAt`), a rename would
+  freshen a reading.
+- Two people confirming offline both append; history merges by union.
 
 ### getFieldHistory and Soft-Deleted Fields
 
