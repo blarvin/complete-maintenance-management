@@ -359,7 +359,9 @@ Named in a claude.ai design chat and reconciled against the code 2026-08-16, wor
 | Empty group | Stays: an empty heading, deliberate | Vanishes |
 | Regrouping | Is reordering: one gesture, one mechanism | A tag write, separate from reordering |
 | Personal groups (PRD §10.2) | Free: a personal reorder moves rows across headings for that person only | Needs a per-viewer tag overlay beside the order overlay |
-| Concurrent offline edits | Fragile: two reorders can leave a row under a heading nobody put it under; LWW on `siblingOrder` decides membership | Robust: membership is the item's own LWW'd column, untouched by reorders |
+| Concurrent offline edits | Personal reorders never touch anyone else (they are overlays). The risk is only between writers of the *house* order (Stewards) and creators: two offline renumber-the-runs merge row by row under LWW and can interleave, leaving a row under a heading neither chose | Robust: membership is the item's own LWW'd column, untouched by reorders |
+| New items | Join the **last** group, because new items append to the end; a creator can't add straight into "Electrical" without a move | Ungrouped until tagged, or tagged at creation |
+| House headings in a personal order | A heading a Steward adds later lands in your personal order by the overlay's rule for unknown ids (ISSUES #81), and groups whatever follows it *for you*, which may not be what it groups for everyone else | The same groups for everyone, unless tags are overlaid too |
 | Delete the group | Delete the heading; its rows join the group above | Clear the tag on every member |
 | Kind | A small one (`section`), found by kind so the renderer can fold runs: *Earning a kind*'s second clause, not its first | None, as argued below |
 
