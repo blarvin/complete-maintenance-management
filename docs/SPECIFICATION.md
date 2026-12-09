@@ -245,9 +245,11 @@ delegates to the nearest ancestor with a value (Derivation over
    settings being Fields on a Node. Positions, teams and roles hold none.
 
 Config and settings file in **Library / overlay** history, never business
-history. A Definition is **forked, never mutated**: editing one mints a new id,
-and existing instances stay bound to the one they were minted from.
-`definitionId` is the version; there is no migration runner.
+history. A Definition's **meaning is forked, never mutated**: changing it mints
+a new id, and existing instances stay bound to the one they were minted from
+until someone moves them (*The Library → Convergence*). Corrections that leave
+the meaning intact (its name, an added option) are written in place.
+`definitionId` is the version; migration is a deliberate act, never a runner.
 
 The traversal (`gatherAncestors`) is built. **Next:** the arbiter honouring
 `disposition` (ISSUES #22).
@@ -273,8 +275,9 @@ A personal reorder is a sparse per-viewer overlay over the canonical
 ### ElementHistory Entity
 
 Immutable, append-only audit of tracked Element changes: `value`, `name`,
-`subtitle`, `parentId` (a move), `siblingOrder`, and create/delete. Changes to
-`kind` and `definitionId` are not logged.
+`subtitle`, `parentId` (a move), `siblingOrder`, `definitionId` (a migration,
+*The Library → Convergence*), and create/delete. `kind` is immutable, so never
+logged.
 
 **Append-only means grow-only.** Every append has a unique id, and two clients
 merge by union. `rev` is a per-client sequence, so two offline edits can share
@@ -287,14 +290,15 @@ a `rev`; display order is `(rev, updatedAt, id)`.
 | parentId | string (UUID) \| null | Yes | Canonical parent at time of change | — |
 | kind | string | Yes | Matches `Element.kind` | — |
 | action | enum | Yes | What happened | `"create"` \| `"update"` \| `"delete"` |
-| property | enum | Yes | Which property changed | `"value"` \| `"name"` \| `"subtitle"` \| `"parentId"` \| `"siblingOrder"` |
+| property | enum | Yes | Which property changed | `"value"` \| `"name"` \| `"subtitle"` \| `"parentId"` \| `"siblingOrder"` \| `"definitionId"` |
 | prevValue | JSON \| null | Cond. | Prior value | Shape per property |
 | newValue | JSON \| null | Cond. | New value | Shape per property |
 | updatedBy | string | Yes | Editor's person id | — |
 | updatedAt | timestamp | Yes | When (epoch ms) | Client-assigned |
 | rev | number | Yes | Per-client sequence per element | 0 on create; not unique across clients |
+| note | string \| null | No | What the act was, where the values alone don't say | Written by convergence ("moved from *Pressure (psi)* to *Pressure (bar)*") |
 
-`name`, `subtitle`, `parentId` → `string | null`; `siblingOrder` → `number`;
+`name`, `subtitle`, `parentId`, `definitionId` → `string | null`; `siblingOrder` → `number`;
 `value` → the kind's value shape, preserved exactly so any revision can be
 restored.
 
@@ -503,7 +507,8 @@ device (see *Personal view state*).
 
 Double-tap the title (or subtitle) of the `isParent` card. A child card cannot
 be renamed: its first tap navigates. Renames are logged and propagate to every link's
-rendered address. (Field rename is undecided — ISSUES #29.)
+rendered address. A Field is renamed through **Change…** (*The Library →
+Convergence*).
 
 ### Node Details
 
@@ -569,6 +574,10 @@ draw:
 
 "This value is delegated" is read from the manifest, never inferred from a
 null.
+
+**The band is a view.** Changing what a Field means, or what it is called,
+starts from **Change…** at the foot of the band (*The Library →
+Convergence*).
 
 ### Deletion & restore
 
@@ -701,11 +710,14 @@ its name and value. A row holding a draft wears the under-construction tint,
 open or closed. The draft is in memory only.
 
 Duplicate Definitions are expected. The only brake on coining one is that
-picking an existing one is fewer taps.
+picking an existing one is fewer taps; convergence tidies up afterwards (*The
+Library → Convergence*).
 
 ### Next
 
-- **Search**: typing a name searches the Library first (LATER → *Search-to-pick*).
+- **Search**: typing a name searches the Library first and lists Definitions
+  with similar names above Create — the coin-time half of *Convergence*
+  (LATER → *Search-to-pick*).
 - **Keyboard**: arrow navigation within the bands (see *Keyboard & Accessibility*).
 
 ---
@@ -729,13 +741,19 @@ kind manifest           code: Renderer + capabilities + descriptors (dev-owned)
   cannot be grouped under folders.
 - "Template" is reserved for a future set of Definitions applied together.
 
-### One global, shared Library
+### One Library per organisation
 
-There is one Library, the `library` tree, shared through sync. Authoring is
+An **organisation** is one deployment: one tree, one Library, one set of
+people. Everyone in it (staff, contractors, guests) is a person in that
+organisation, told apart by fields and access, never by a second organisation.
+
+The Library is the `library` tree, shared through sync. Authoring is
 contributing: a new Definition appears in every client's Kind band on its next
 pull. No private/public scope, no moderation. Labels need not be unique.
-Whatever a user authors is visible to everyone (surfacing that is a UX item in
-ISSUES).
+Whatever a user authors is visible to everyone in the organisation (surfacing
+that is a UX item in ISSUES). Definitions travel between organisations only by
+export and import (LATER → *Definition Packs*), never through a shared
+Library.
 
 ### Storage
 
@@ -747,12 +765,13 @@ ISSUES).
 
 ### The Library surface
 
-Three seeded chrome Elements (`treeType: library`, constant ids):
+Seeded chrome Elements (`treeType: library`, constant ids):
 
 - **`library`** — the `Field Library` root, `parentId: null`,
   `siblingOrder: -1`. ROOT admits it by kind.
 - **`definitions`** — *Field Definitions*, a lens child.
 - **`kinds`** — *Kinds*, a lens child.
+- **`similar`** — *Similar*, a lens child (*Convergence*; not built).
 
 They are kinds so that provisioned lenses never attach, chrome entailment
 removes delete/rename/add, and Definition identity excludes them.
@@ -780,15 +799,90 @@ Surface authors with, seeded from `defaultConfig()`. Turning a knob re-renders
 the instance. No Details bands and no memo: a kind is an archetype, not an
 object.
 
-### Edit / Delete Semantics
+### Convergence
 
-- **No user-facing edit or delete of Definitions.** The Library writes nothing.
-- **Edit is fork**: any future edit mints a new Definition; bound instances are
-  untouched. Upstream propagation (instance → Definition) is rejected.
-- **Delete is admin-only**, done in Firestore. `deletedAt` exists for that;
-  no client path sets it. Deleted Definitions are filtered from every surface.
+Cheap coining makes duplicates (*The Add Surface*); convergence is the other
+half of that bargain. Three situations meet on one surface:
 
-Ownership rules, edit-as-fork UI and dedup are deferred (LATER → *FieldDefinition Library*).
+| Situation | Compared | Usual outcome |
+| --- | --- | --- |
+| Two Definitions for one fact ("Belt Tension" twice) | A and B | merge B into A |
+| A Definition whose meaning was wrong (psi, should be bar) | A and a successor A′ | fork, then migrate |
+| One fact called different things in different places | a Definition and its Fields' labels | pick a name, apply it here or everywhere |
+
+**Converging is ordinary editing**: anyone who may edit may converge. Nobody
+is stopped from coining again; convergence is how that freedom stays tidy.
+(Whether a Definition can be made a protected house standard is open: PRD §13.)
+
+It runs in four steps, all in the tree's own patterns: a lens, a re-root,
+cards, bands, Tools and the Undo snackbar. No new surface type.
+
+**1. Notice.**
+
+- **At coin time** — the Add Surface's name slot lists Definitions with
+  similar names above Create (*The Add Surface → Next*).
+- **Similar** — the Library's third lens child. It gathers live Definitions
+  into groups by similar name, one row per group (the name, then
+  `3 definitions · 17 fields`). v1 similarity: names equal after normalising
+  case, spacing, punctuation and a trailing *s*. A pure read, like its
+  siblings. Pairs marked *not the same* (below) don't group.
+
+**2. Compare.** Tapping a group re-roots on it: its Definitions as child cards,
+stacked (side-by-side, at phone width, is one above the next). Each is its
+usual preview (*Previews*) plus a **Used by** band, the blast radius: the count,
+then every bound Field grouped by node, each revealing on tap, drawn like
+*Linked from*. A Field whose label differs from its Definition's name shows its
+label.
+
+**3. Act** — each Definition card's Tools:
+
+- **Merge into…** — pick the survivor: a sibling in the group, or by search. A
+  confirm row states the cost ("17 fields on 9 things move to *Belt Tension*;
+  their values stay"). Committing migrates every bound Field, retires the
+  merged Definition and raises Undo.
+- **Rename everywhere** — sets the Definition's name and every bound Field's
+  label, count first. A correction, so written in place.
+- **Not the same as…** — records the pair as distinct, so they stop grouping.
+  They coexist, told apart by description (ISSUES #47).
+- Doing nothing is always allowed. A duplicate harms search, not the record.
+
+**Change… — fork and migrate from a Field.** The foot of a Field's Config band
+offers **Change…**, which asks for intent first:
+
+- **Fix it for everyone** — a correction: the Definition's name, or an
+  addition (a new enum option). Written in place on the Definition, so every
+  Field follows (config is read live).
+- **It means something else** — anything else: units, ranges, decimals, a
+  removed option. Opens the Add Surface's authoring rows, prefilled from the
+  current Definition. Create mints the successor, then asks where it applies:
+  **this Field only** or **all N Fields** (the count shown). The old Definition
+  is retired once nothing is bound to it.
+- **Rename this Field only** — writes the Field's label; the Definition is
+  untouched. The drift then shows in *Used by* and *Similar*.
+
+A Field never changes its Definition by being edited; only Change… does, on
+purpose. Upstream propagation stays rejected.
+
+**Migration** moves a Field to another Definition: it rewrites `definitionId`,
+keeps `value`, and writes a `definitionId` history row whose `note` names both
+Definitions. A value the new Definition reads differently (an option it lacks,
+a number outside its range) stays as it was and shows the kind's usual
+out-of-range or *other* state; nothing is dropped.
+
+**Retiring** replaces deleting. A retired Definition carries a **Replaced by**
+config sub-field (an `internal-link` to its survivor). It leaves pickers,
+gathers and *Similar*, and still resolves for history and for any Field left
+bound to it. Hard delete stays admin-only, in Firestore (`deletedAt`; no client
+path sets it).
+
+**4. Trail.** Every act is history: in the Library history (a Definition
+corrected, renamed, retired, and what replaced it) and on each moved Field
+(the migration row and its note). Undo covers the snackbar window; after that,
+a merge is reversed by merging back.
+
+**Next:** converting values while migrating (a unit factor, an option map);
+wider similarity (edit distance, same units); "not the same" undone from the
+group.
 
 ### The starter pack
 

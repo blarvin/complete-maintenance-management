@@ -211,6 +211,26 @@ The Library is also somewhere people go to **browse and compare**: every fact
 type can be seen working — type a value into its preview and watch it behave —
 without changing anything real.
 
+**Growing means tidying.** Because anyone can coin a fact type, an
+organisation will end up with two "Belt Tension"s, a "Volts" beside a
+"Voltage", and a pressure recorded in psi that should have been bar. That is
+the price of growing from the floor, and the product pays it with
+**convergence**, which anyone who can edit may do:
+
+- **Notice** — the product points out fact types with similar names: as you
+  coin one, and in the Library.
+- **Compare** — side by side: how each is set up, and how much depends on it
+  (how many facts, on which things).
+- **Settle** — merge one into another (every fact moves, values intact),
+  rename everywhere, or declare them different. If a fact type's meaning was
+  wrong, make a corrected one and choose which facts move to it: this one, or
+  all of them.
+- **Trace** — every merge, rename and move is kept: a fact's history shows
+  which type it moved from, when, and who moved it.
+
+Nobody is stopped from coining again. Convergence is how the freedom stays
+tidy.
+
 *Success:* the organisation's vocabulary grows from the floor, and the same fact
 means the same thing on every machine.
 
@@ -307,8 +327,9 @@ The coherent next step: the product stops being single-user.
   and facts.
 - **Reorder facts and things**, with a gesture that's learned once and used
   everywhere.
-- **Re-configure a fact type** without breaking the facts already using it
-  (e.g. "this should have been in bar, not psi").
+- **Converge fact types** (§7.5): merge duplicates, rename everywhere, correct
+  a meaning and move the facts that should follow (e.g. "this should have been
+  in bar, not psi").
 - **Sync status** that reassures without nagging.
 - **Copy as template** — clone a thing's structure (not its readings or
   history) to start a similar one.
@@ -411,8 +432,10 @@ does not specify them; it records that the core must not close them off.
   offline, the result is predictable and both changes are visible in history.
 - **Trust:** history cannot be edited by users. Attribution is real.
 - **Privacy:** people know what they create is shared with their organisation.
-  Whether the Library is shared *beyond* one organisation is a decision, not a
-  default (§13).
+  An organisation is one deployment, with its own Library; nothing in it is
+  shared beyond it. Contractors and guests are people inside it, not a second
+  organisation. Sharing fact types between organisations, some day, is an
+  export, never a shared Library.
 - **Accessibility:** fully usable by keyboard and screen reader; respects
   reduced-motion and text-size settings.
 - **Devices:** phone first; comfortable on tablet and desktop; installable.
@@ -424,30 +447,21 @@ question, not an engineering one.
 
 1. **Who may change the house order?** Anyone, or only access levels that
    allow it? Is changing it immediate or proposed-then-accepted? (§10.1)
-2. **How far does the Library reach?** One Library per organisation, per site,
-   or shared across all customers? The current prototype has one global
-   Library; that is unlikely to survive contact with a second customer.
-3. **Duplicate fact types.** When two people coin "Belt Tension", how are they
-   told apart, merged, or retired — and by whom?
-4. **Changing what a fact means.** If a fact type's units or options are wrong,
-   what happens to the facts already recorded with it? (Current direction: a
-   change creates a new version; existing facts stay as they were until moved.)
-5. **Renaming a fact on one thing vs everywhere.**
-6. **Personal vocabulary** — can individuals rename nouns for themselves? (§9)
-7. **Permissions.** Direction: a small, product-defined set of access levels
+2. **Personal vocabulary** — can individuals rename nouns for themselves? (§9)
+3. **Permissions.** Direction: a small, product-defined set of access levels
    (for example Viewer, Contributor, Librarian, People admin, Owner), one per
    person, set directly on them and defaulting to Contributor, because the
    people who use it grow it (§4.8). Access is separate from position.
    Changing someone's access is itself a People admin act, and the last
    Owner cannot be removed. Later a position may imply a default level.
    Open: the exact levels and what each allows.
-8. **How visible is the web?** When a thing appears in several places, how much
+4. **How visible is the web?** When a thing appears in several places, how much
    do we show, and where? (§6.2)
-9. **Facts on a thing vs parts of a thing.** Some knowledge is ambiguous —
-   is a motor a fact about a pump or a part of it? The product should make both
-   easy and moving between them possible.
-10. **Recording "checked, still fine".** Re-confirming an unchanged value is a
-    real event for inspections, and today it records nothing.
+5. **Recording "checked, still fine".** Re-confirming an unchanged value is a
+   real event for inspections, and today it records nothing.
+6. **House standards.** Who has the final say on the house order, the words,
+   the positions, and which fact types are the organisation's standard, and
+   how easily can they settle it?
 
 ## 14. Measures of success
 
@@ -468,6 +482,9 @@ question, not an engineering one.
 - **Not an ERP.** Purchasing, inventory valuation, invoicing are out of scope.
 - **Not a schedule optimiser.** The product records and surfaces work; it
   doesn't plan the week.
+- **No converting facts into things, or things into facts.** Whether a motor is
+  a fact about a pump or a part of it is the recorder's call, and getting it
+  wrong is cheap: delete, restore, recreate.
 - **Not a document store.** Photos and links yes; managing PDFs and drawings as
   documents is a later question.
 - **No forced entry, no edit modes, no administrator gatekeeping of the
