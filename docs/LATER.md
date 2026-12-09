@@ -233,8 +233,8 @@ Decided 2026-12-08 (chat): what the People slice called a "role" was three thing
 
 - ~~**Highlight**~~ — decided 2026-12-09 as a view declaration (SPEC → *Views*).
 - **Personal collections** — gather things from different branches into one personal list ("the three machines on my round"): a personal `picked-lens` (ELEMENT-MODEL).
-- **Required views** — an organisation or team *requiring* a view, not just starting people on one (user, 2026-12-09). Weigh it against principle 7 before building: most "must see it this way" needs are really an ordered checklist or round, which is a `picked-lens` with its own order, and can be required without taking anyone's view away. If a true requirement remains (a wall display, an audit walk), it is a Steward act that turns off overrides for followers of one view.
-- **View change notices** — "George's view changed: 3 groups" for his followers, and pinning a followed view to a version if anyone asks for it. Raised designing views, 2026-12-09.
+- **Required views** — an organisation or team *requiring* a view, not just starting people on one (user, 2026-12-09). Weigh it against principle 7 before building: most "must see it this way" needs are really an ordered checklist or round, which is a `picked-lens` with its own order, and can be required without taking anyone's view away. If a true requirement remains (a wall display, an audit walk), it is a Steward act that stops one view being forked or switched away from.
+- **View change notices** — "Mechanical Bias changed: 3 groups" for the people using it and the forks based on it, and pinning a used view to a version if anyone asks for it. Raised designing views, 2026-12-09.
 
 ### Per-person settings that sync
 

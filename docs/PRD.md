@@ -80,9 +80,9 @@ against them.
    think about sync.
 7. **One shared truth, many views.** There is one record. How it is
    *arranged* (what's first, what's hidden, how it's grouped) is a **view**,
-   and views belong to people: anyone can make one, follow someone else's and
-   change a little, or switch. Nobody's view changes anyone else's screen
-   unless they chose to follow it. What things are *called* is the
+   and views belong to people: anyone can use anyone's view, fork it under a
+   new name to change it, or switch. Nobody's view changes anyone else's
+   screen unless they chose to use it. What things are *called* is the
    organisation's, and someone always has the final say (§7.7).
 8. **The people who use it grow it.** Whoever stands at a thing can start
    nearly any record about it; others keep it up to date, and it becomes the
@@ -135,7 +135,7 @@ set of **alternative names** an organisation can choose (see §9, Vocabulary).
 | **Position** | A seat in the organisation: "Team leader, Mechanical". Reports to another position, is usually held by one person, and can be vacant. When someone leaves, the structure stays and shows the gap. | Position | Post, Seat, Job |
 | **Access** | What a person may do in the product: one level each — Viewer, Contributor, Steward, Owner. Separate from their position. | Access | Permissions |
 | **Standard** | A fact type, word or position the organisation has settled. Only a steward changes it; anyone may still coin a look-alike. | Standard | House standard, Approved |
-| **View** | An arrangement of the record: order, groups, what's hidden or highlighted. Anyone can make several, follow someone else's and change a little, and switch between them. | View | Layout, Perspective |
+| **View** | An arrangement of the record: order, groups, what's hidden or highlighted. Named; anyone can use any view, fork one to change it, and switch. | View | Layout, Perspective |
 | **Pack** | A ready-made starting point for a sector: fact types, the facts every new thing starts with, and the vocabulary. | Starter pack | Template set, Sector pack |
 
 **What users never see:** that all of these are, underneath, the same kind of
@@ -280,9 +280,10 @@ group a machine's facts into *Identity / Electrical / Lubrication*, hide what
 they never use, highlight what matters. It changes their **view**, never the
 record, and never anyone else's screen (§10).
 
-Most people will never move a thing, and that's fine: they **follow** the view
-of someone who did. George keeps a tidy view and writes a note on why it suits
-a mechanical fitter; Dave follows it and changes two things for himself.
+Most people will never move a thing, and that's fine: they **use** the view
+of someone who did. George keeps a tidy view called "Mechanical Bias", with a
+note on why it suits a fitter; Dave uses it, then forks it to change two
+things for himself.
 Someone makes a clean view for the CEO's visit. A person on holiday cover, or
 in a new role, switches view. One move of George's can tidy every pump card at
 once, including pumps added next year, because a move asks how far it reaches
@@ -369,8 +370,8 @@ The coherent next step: the product stops being single-user.
   Contributor (the default: edits freely), Steward (settles house standards,
   §7.7) or Owner (people and access). Anything personal is open to all of
   them, Viewers included.
-- **Views.** Reorder, group, hide and highlight, in views anyone can make,
-  follow, change a little and switch between, without changing the shared
+- **Views.** Reorder, group, hide and highlight, in named views anyone can
+  use, fork and switch between, without changing the shared
   record (§10).
 - **Two kinds of setting.** Per person: display style, and which view they
   use. Per organisation: vocabulary (§9) and the starting view. Views
@@ -428,7 +429,7 @@ treat its own nouns as configuration.
 ## 10. Views over a shared record
 
 **The rule:** nobody's rearrangement changes anyone else's screen, unless they
-chose to follow it.
+chose to use it.
 
 There is **no house order** to argue over. The record keeps the order things
 were created in, which is predictable and nobody's opinion. Every arrangement
@@ -439,10 +440,14 @@ beyond that is a **view**.
   It can carry a note: how it's arranged, and who it suits.
 - **Anyone can make a view**, even someone who may only read the record, and
   can have several.
-- **Following is layering.** Dave's view can follow George's: Dave sees
-  everything George arranges, except where Dave chose otherwise, which wins
-  for Dave. Inherit unless overridden, the product's own rule (§8.3, *values
-  that flow down*). Copying a view and going one's own way is also possible.
+- **Views are named, and work like forks.** Anyone can **use** any view by
+  name, and gets its author's later changes. To change one, **fork** it under
+  a new name: the fork is *based on* the original and keeps inheriting from
+  it, except where it says otherwise, the product's own inherit-unless-
+  override rule (§8.3, *values that flow down*). A fork can also be cut loose
+  to stand alone. Brandon, asked for a view for his manager, forks his own as
+  "Plant Overview" and tailors it; the manager uses it by name, or forks it
+  again.
 - **Switching** is one choice in the app's own menu: today's view.
 - A new person starts on the view the organisation points them at (§7.7); with
   no pointer, on creation order.
@@ -533,7 +538,7 @@ question, not an engineering one.
 - **Offline share** — proportion of edits made without a connection, and the
   number of those ever lost (target: zero).
 - **Active recorders** — people who record something each week, not just view.
-- **Views followed** — how many people use a view someone else made. Tidy
+- **Views used** — how many people use a view someone else made. Tidy
   screens for people who never arranged anything.
 
 ## 15. Non-goals

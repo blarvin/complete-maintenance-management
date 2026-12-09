@@ -29,7 +29,7 @@ intent use surface words; data-model and runtime prose use storage words.
 | **Person** | Someone who uses the app; every edit is attributed to one. |
 | **My Maintenance App** | The pinned area for the app itself: settings, account, Organisation. |
 | **Library** | The shared Field Definitions, browsed as a pinned Node. |
-| **View** | An arrangement of the record (order, groups, hidden, highlighted) that anyone can make, follow and switch. |
+| **View** | A named arrangement of the record (order, groups, hidden, highlighted) that anyone can use, fork and switch. |
 
 **Storage & runtime**
 
@@ -391,7 +391,7 @@ are*). `"localUser"` is the fallback while no person is chosen (ISSUES #62);
 
 ## The Shell
 
-### Views
+### Screens
 
 - **ROOT** — the root list, then the root CreateNodeButton. Order by
   `siblingOrder`: My Maintenance App (−2), Field Library (−1), business roots
@@ -940,7 +940,7 @@ Loading packs from a file, an org layer or an upload is deferred (LATER →
 | **App Settings** | `app-section` | Placeholder; the future home of the `config` tree. |
 | **Account** | `account` | Who you are, a link to your person record, switch person. Sign-in and sign-out are drawn disabled: auth is design-only. |
 | **Organisation** | `org` | Seeded once (`ensure` mode), then the organisation's own tree. |
-| **Views** | `views` | Every view, the current one marked; where views are made, followed and switched (*Views*). Not built. |
+| **Views** | `views` | Every view, the current one marked; where views are used, forked and switched (*Views*). Not built. |
 
 ### People, positions and access
 
@@ -975,7 +975,7 @@ includes everything below it.
 
 | Level | Adds |
 | --- | --- |
-| **Viewer** | Reads everything, and every personal act: makes, follows and switches views; own lenses; display style. |
+| **Viewer** | Reads everything, and every personal act: uses, forks and switches views; own lenses; display style. |
 | **Contributor** | Edits the shared record: create, edit, delete, coin Definitions, converge. |
 | **Steward** | Settles house standards (below). |
 | **Owner** | People and access: adds people and their accounts, changes anyone's level, resets sign-in. The last Owner cannot be removed. |
@@ -1010,18 +1010,19 @@ instances that can shadow config (LATER → *Standard below the Definition*).
 
 ### Views
 
-Decided 2026-12-09; not built (PRD §10). A **view** is an arrangement of the
-record: order, groups, hidden and highlighted. Views are shared business data;
-anyone can make several, follow someone else's and override a little, and
-switch.
+Decided 2026-12-09; not built (PRD §10). A **view** is a named arrangement of
+the record: order, groups, hidden and highlighted. Views are shared business
+data and work like forks on GitHub: anyone can use any view by name, and
+anyone can fork one, under a new name, to change it.
 
 **A view is an Element**: kind `view`, `treeType: config`, on the shared sync
-lane. `updatedBy` credits its author, and only the author edits it (an Owner
-can hand it to someone else). Its children are config Elements, as everywhere:
+lane. Its `name` is the view's name ("Mechanical Bias", "Tequila Sunrise");
+names need not be unique, and the author shows beside one. Only its author
+changes it. Its children are config Elements, as everywhere:
 
 - **Note** — a multiline `text-kv`: how it's arranged, who it suits.
-- **Follows** — an `internal-link` to another view; optional. Cycles are
-  refused.
+- **Based on** — an `internal-link` to the view it was forked from; empty for
+  a view started from creation order. Cycles are refused.
 - **Rules** — one `view-rule` child per rule: a **scope** and a
   **declaration**.
 
@@ -1045,8 +1046,9 @@ under Plant Room 2").
 **Resolution** happens in `effectiveChildren(node, viewer)`, a pure read,
 memoised per node:
 
-1. **The chain.** The viewer's current view, then the view it follows, and so
-   on, then creation order.
+1. **The chain.** The viewer's current view, then the view it is based on,
+   and so on, then creation order. A fork is live: what its bases change
+   reaches it, except where it says otherwise.
 2. **Per child, per declaration**, the first layer in the chain with a
    matching rule wins: inherit unless override, the cascade's arbiter (*The
    cascade*). Within one layer the most specific scope wins: `element`, then
@@ -1071,27 +1073,34 @@ that rule. Group, Hide and Highlight are offered the same way from a row's
 Tools, with the same scopes. A move stays one gesture; the reach is chosen
 after it.
 
-**Your own view.** You write only to a view you author.
+**Use and fork.**
 
-- **Use** switches to anyone's view as it is, read-only, so trying Dana's,
-  then Tom's, then Brandon's costs nothing and leaves nothing behind.
-- Your first change while using someone else's view asks once: *Make your
-  own, following Brandon's?* Yes makes your own view that follows theirs,
-  and every change you make lands there, overriding theirs for you alone.
-- **Copy** makes a detached view with the same rules.
-- **Give to…** hands a view to another person, who becomes its author. So
-  Brandon can copy his view, tailor it for his manager, and give it to him.
+- **Use** switches to any view by name, as it is. Trying Dana's, then Tom's,
+  then Brandon's costs nothing and leaves nothing behind. Using a view means
+  taking it as its author keeps it: their later changes reach you.
+- **Fork** makes a new view, named by whoever forks it, *based on* the one in
+  use. It starts identical, and every change made in it is an override that
+  wins over its base. Your first change while using a view you didn't author
+  offers the fork (*Fork as "Brandon's view (Dave)"?*, the name editable), so
+  a change is still one gesture.
+- **Cut loose** turns a fork into a standalone view: its base's rules are
+  copied in and *Based on* is cleared, so later changes upstream no longer
+  reach it.
+
+So Brandon, asked for a manager's view, forks his own as "Plant Overview",
+tailors it, and the manager uses it by name. If the manager wants it his own
+way, he forks it in turn. Credit stays with each fork's author.
 
 **Switching** lives in My Maintenance App → **Views**: every view as a row
-(name; author · *followed by N*), the current one marked. A view's card shows
-its note, what it follows, and its rules as readable rows (*Serial Number —
-top — every card*), with Tools: *Use*, *Follow*, *Copy*, and *Make the starting
-view* (Steward), and *Give to…* (author). The current view is a `Current View` link on the person, so it
-follows them between devices. A new person starts with an empty view following
+(name; author · *used by N*), the current one marked. A view's card shows its
+note, what it is based on, and its rules as readable rows (*Serial Number —
+top — every card*), with Tools: *Use*, *Fork…*, *Cut loose* (author), and
+*Make the starting view* (Steward). The current view is a `Current View` link
+on the person, so it goes with them between devices. A new person starts on
 the organisation's `Starting View`; with none set, creation order.
 
-**Access.** Making, following and switching views is open to every level. A
-view affects only the people who follow it. Hiding is not access control.
+**Access.** Using, forking and switching views is open to every level. A
+view affects only the people using it, and the forks based on it. Hiding is not access control.
 
 **What views never touch**: `parentId`, `siblingOrder`, names, values, the
 Library, the words. Being in the wrong place is an error in the record; a
