@@ -257,6 +257,56 @@ the meaning intact (its name, an added option) are written in place.
 The traversal (`gatherAncestors`) is built. **Next:** the arbiter honouring
 `disposition` (ISSUES #22).
 
+### Reach — saying which things
+
+Decided 2026-12-10; partly built. A **reach** names a set of Elements in the
+user's own words. The same four serve every feature that has to say *which
+things*: one vocabulary for people to learn, one matcher to build, one rule
+for which reach wins. It is the product's query language.
+
+| Scope | The user's words | Matches by |
+| --- | --- | --- |
+| `element` | just this one | the Element's id |
+| `subtree` | everything under here | a node id; its descendants |
+| `definition` | everywhere this fact appears | `definitionId` |
+| `type` | everything of this type | a `Type Of` value; offered only where one is filled |
+
+- **Combining.** `subtree` narrows `definition` or `type` ("Serial Number,
+  under Plant Room 2"). Nothing else combines.
+- **Specificity**, when several reaches in one layer match: `element`, then
+  `definition`/`type` within a `subtree`, then `definition`/`type`, then
+  `subtree`.
+- **Live.** A reach matches whatever fits it *now*: a rule made once applies
+  to things added next year, and to a thing deleted and made again (all but
+  `element`, ISSUES #81).
+- **Lacking** (describe). A reach plus *lacks this fact type* matches the
+  things in scope with no live Field of that Definition. This is how gaps are
+  found (*Required facts* below).
+- **One matcher**, `matches(reach, element)`: a pure read over `id`, the
+  ancestors (`gatherAncestors`), `definitionId` and the classifier Field.
+  Every consumer calls it; none restates it.
+
+A reach says *which things*; each consumer adds *what then*:
+
+| Consumer | The reach selects | Adds | Status |
+| --- | --- | --- | --- |
+| View rules (*Views*) | what a rule arranges | a declaration: position, group, hidden, highlight | decided |
+| Lens sources (*Lenses → Anatomy*) | what a gathered lens holds | what it shows, filters | `subtree` + kind built |
+| Gap reports | things owed a fact | *lacks*: the fact type | decided |
+| Approval rules | edits that wait for an approver | which property: value, name, structure, config | later |
+| Alert subscriptions | alerts that reach a person | how urgent, which channel | later |
+| Confidential marks | facts that are restricted | — (`definition` only) | later |
+| Held places | what a device holds in full | — (`subtree` only) | later |
+
+**Required facts are a reach, not a lock.** Decided 2026-12-10 (ISSUES #75).
+"Every physical thing has a Supplier" is met in two ways, and neither is
+enforced. A type's bundle adds the fact at birth (LATER → *`typeOf` →
+suggested-fields service*). A **gap report** lists every thing still missing
+it: a lens whose source is a reach plus *lacks Supplier*. Deleting the fact
+doesn't escape the requirement; the thing reappears on the report. Management
+sets the standard and the product makes the gap visible, never blocking a save
+(PRD principles 3 and 12).
+
 ### Populations are typed trees
 
 `treeType` is a routing tag, not a navigational partition. There is one tree
@@ -290,14 +340,15 @@ a `rev`; display order is `(rev, updatedAt, id)`.
 | elementId | string (UUID) | Yes | The changed Element | — |
 | parentId | string (UUID) \| null | Yes | Canonical parent at time of change | — |
 | kind | string | Yes | Matches `Element.kind` | — |
-| action | enum | Yes | What happened | `"create"` \| `"update"` \| `"delete"` \| `"observe"` (a reading taken unchanged, *Readings*) |
+| action | enum | Yes | What happened | `"create"` \| `"update"` \| `"delete"` \| `"observe"` (a reading taken unchanged, *Readings*) \| `"strike"` (*Striking an entry*) |
 | property | enum | Yes | Which property changed | `"value"` \| `"name"` \| `"subtitle"` \| `"parentId"` \| `"siblingOrder"` \| `"definitionId"` |
 | prevValue | JSON \| null | Cond. | Prior value | Shape per property |
 | newValue | JSON \| null | Cond. | New value | Shape per property |
 | updatedBy | string | Yes | Editor's person id | — |
 | updatedAt | timestamp | Yes | When (epoch ms) | Client-assigned |
 | rev | number | Yes | Per-client sequence per element | 0 on create; not unique across clients |
-| note | string \| null | No | What the act was, where the values alone don't say | Written by convergence ("moved from *Pressure (psi)* to *Pressure (bar)*") |
+| note | string \| null | No | What the act was, where the values alone don't say | Written by convergence ("moved from *Pressure (psi)* to *Pressure (bar)*"); a strike's reason |
+| targetId | string \| null | No | The history row this row is about | Set by `strike`; an additive column (describe) |
 
 `name`, `subtitle`, `parentId`, `definitionId` → `string | null`; `siblingOrder` → `number`;
 `value` → the kind's value shape, preserved exactly so any revision can be
@@ -585,6 +636,36 @@ them.
   last-write-wins.
 - **Everything else is unchanged.** A Field that is not a reading keeps the
   no-op: an unchanged save writes nothing and says nothing.
+
+### Striking an entry
+
+Decided 2026-12-10; not built. History is never edited, and a value found
+later to be wrong is never erased: it is **struck**. Kept, legible, struck
+through, with a reason.
+
+- **Who.** The person who recorded the entry: whoever made a mistake is best
+  placed to fix it, as in regulated paper records (one line through,
+  initials, date, reason). And an Owner, for anyone's entry, just in case.
+- **The act.** *Strike…* in the entry's own row in Field History, a reason
+  required, then confirmed. Never a gesture on the value row: the snackbar's
+  Undo stays the remedy for what is caught at once, and a strike is for what
+  is found later.
+- **Stored** as an appended `ElementHistory` row: `action: "strike"`,
+  `targetId` the struck row's id, `note` the reason. It merges by union like
+  every history row. A strike is undone by striking the strike.
+- **Shown** struck through, with the reason and who struck it beneath. Never
+  hidden, never offered as a revert target.
+- **Effects.** Struck rows drop out of everything that reads values: charts,
+  reports, alerts, freshness. Striking the entry that set the live value also
+  writes the last unstruck value back, as an ordinary update. For a reading,
+  freshness then runs from the last unstruck observation, so the fact goes
+  honestly stale: there is no good reading until someone takes one.
+- **Three kinds of wrong, three remedies.** A wrong value is struck. A wrong
+  meaning is converged (*The Library → Convergence → Change…*). A thing in
+  the wrong place is moved.
+- **One shape for judgements.** A denied approval, and later a sign-off, are
+  the same kind of row: appended, about another row, with a reason (LATER →
+  *Verdicts: rows about rows*).
 
 ### Field Details
 
@@ -1004,7 +1085,12 @@ Loading packs from a file, an org layer or an upload is deferred (LATER →
   the position yours `Reports To`, if that position holds the approval grant,
   given by the position above it. A pending edit is not held back: it is
   written and synced at once, marked pending by its history; approval commits
-  it, and denial or expiry reverts it (LATER → *Change approval — intent*).
+  it, and denial reverts it, as a strike with the reason *denied*. No answer
+  by the deadline passes it up the reporting line rather than reverting it.
+  **Only decisions wait** (a limit, a name, the structure, a Standard, a job
+  closed): a reading records what was seen, and is countersigned, never
+  denied (*Readings*). Routing rules are reaches (*Reach*). LATER → *Change
+  approval — intent*.
 
 ### Access and house standards
 
@@ -1023,9 +1109,38 @@ includes everything below it.
 **Personal is never permissioned.** Anything that changes only the viewer's
 own arrangement is open to every level.
 
-**Grants sit beside the ladder, not on it**: approval (above) and, later,
-confidential access (LATER → *Confidential facts and elevation*). A grant adds
-a power without moving anyone up the ladder.
+**Grants sit beside the ladder, not on it**: approval (above) and
+confidential access (below). A grant adds a power without moving anyone up
+the ladder.
+
+**Confidential facts** (decided 2026-12-10; later). Personnel data is guarded,
+not hidden:
+
+- A Steward marks a Definition *Confidential*. Its Fields and their history
+  live outside the shared record.
+- **Who sees them:** the person they are about, signed in, on their own
+  record; and a holder of the *Confidential* grant (an Owner, or whoever an
+  Owner gives it to) while it is **active**. Holding the grant makes a person
+  eligible. They activate it for a time, after a warning that says what they
+  are about to see and that it is recorded; a band on every screen says so
+  (*Confidential access · ends 15:30 · End now*); it ends by itself. Every
+  activation is kept. It works from a phone like anything else.
+- **Everyone else sees nothing**, not even that such a fact exists.
+- **In the database.** Firestore rules guard whole documents, never part of
+  one, so a confidential Field can't be a flag on a shared row. Every Field is
+  already its own document, so confidential Fields and their history rows live
+  in a collection of their own. Its rules allow access if the account is the
+  subject's, or holds an activation whose `until` is later than
+  `request.time`. Activations are written only by grant holders, with a capped
+  length, so the server enforces the time limit and no client can extend it.
+- **On the device** they are held in memory, never in IndexedDB, and dropped
+  when the activation ends or the person signs out (a shared tablet must not
+  keep them). So confidential facts need a connection: the one deliberate
+  exception to offline (PRD §12). Search, roll-ups, reports and *Linked from*
+  never see them, because the store they read never holds them.
+- **What remains:** whoever administers the hosting project can read
+  everything, as with any hosted application. That is a terms-of-service
+  matter; end-to-end encryption is not planned.
 
 **House standards** are the organisation's final say on what is shared, held
 by Stewards. Settling must be one tap where the thing is, or nobody will do it:
@@ -1052,6 +1167,35 @@ instances that can shadow config (LATER → *Standard below the Definition*).
 - Wherever an editor appears (history, deleted-by, "coined by"), the person's
   name is shown, never the id.
 
+**Next: sign-in and accounts** (decided 2026-12-10; not built). You *are* your
+account; nobody chooses whom to act as.
+
+- **Accounts.** An Owner adds a person's account with a temporary password,
+  changed at first sign-in, and resets it when someone is locked out. Each
+  account maps to its `person` Element by a deterministic id.
+- **A device nobody has signed in on** shows sign-in and nothing else. The
+  organisation's record reaches a device only after sign-in, so the first
+  launch needs a connection.
+- **A new organisation** starts with *Create an organisation*: your name, its
+  name, its packs. You become its first person and first Owner in one step.
+- **People leave; they are not deleted.** Leaving disables the account,
+  records the date and vacates the person's positions. The person stays, so
+  history still names them. Deleting a person is for one made by mistake.
+  Nobody can remove themselves; the last Owner is protected.
+- **Attribution is checked.** `updatedBy` is stamped on the device, and
+  history written offline arrives later, so the rules accept a pushed row
+  only if its `updatedBy` is the signed-in account's person.
+- **A departed person's device** wipes its local store when it next learns,
+  online, that the account is disabled. Edits made offline after that are
+  refused at push.
+- **Shared devices.** Several people can be signed in on one device and
+  switch quickly: a plant-room tablet passed round a shift. Today's chooser
+  is where that grows from.
+- **Names.** A person has a *Known as*, which may be a nickname if the
+  organisation agrees; every attribution shows it. Erasing someone who asks
+  to be forgotten replaces their name and identifying facts; history keeps
+  the id and reads *Former colleague* (LATER → *Forgetting a person*).
+
 ### Views
 
 Decided 2026-12-09; not built (PRD §10). A **view** is a named arrangement of
@@ -1067,18 +1211,8 @@ changes it. Its children are config Elements, as everywhere:
 - **Note** — a multiline `text-kv`: how it's arranged, who it suits.
 - **Based on** — an `internal-link` to the view it was forked from; empty for
   a view started from creation order. Cycles are refused.
-- **Rules** — one `view-rule` child per rule: a **scope** and a
-  **declaration**.
-
-| Scope | The user's words | Matches by |
-| --- | --- | --- |
-| `element` | just this one | the Element's id |
-| `subtree` | everything under here | a node id; its descendants |
-| `definition` | everywhere this fact appears | `definitionId` |
-| `type` | everything of this type | a `Type Of` value; offered only where one is filled |
-
-`subtree` combines with `definition` or `type` ("Serial Number at the top,
-under Plant Room 2").
+- **Rules** — one `view-rule` child per rule: a **scope**, which is a reach
+  (*Reach — saying which things*), and a **declaration**.
 
 | Declaration | Value |
 | --- | --- |
@@ -1095,9 +1229,7 @@ memoised per node:
    reaches it, except where it says otherwise.
 2. **Per child, per declaration**, the first layer in the chain with a
    matching rule wins: inherit unless override, the cascade's arbiter (*The
-   cascade*). Within one layer the most specific scope wins: `element`, then
-   `definition`/`type` within a `subtree`, then `definition`/`type`, then
-   `subtree`.
+   cascade*). Within one layer the most specific reach wins (*Reach*).
 3. **Hide.** Hidden children drop out. Node Details offers them back
    (*Hidden here (3)*).
 4. **Order.** Each child sorts by its `position` if it has one, else by its
@@ -1189,7 +1321,7 @@ paste; a dedicated move-across action is LATER (*Lens move-across*).
 
 | Part | What it is | Built |
 | --- | --- | --- |
-| **Source** | picked members, or a gather: a scope (under here) matched by kind, Definition, `Type Of` | gathers by kind, yes; the rest, no |
+| **Source** | picked members, or a gather: a reach (*Reach*), optionally *lacking* a fact type, matched by kind | gathers by kind, yes; the rest, no |
 | **Shows** | the things, or one Field's value beside each, or that Field's history | the things, yes |
 | **Filters** | a date range, who made the change (a person, or a lens of people such as a team), a value | no |
 | **Order and groups** | the scoped rules of *Views*, reused | no |

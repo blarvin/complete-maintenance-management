@@ -75,6 +75,9 @@ against them.
    return". Read it, tap it, change it, carry on.
 5. **Nothing is lost.** Every change is kept, with who and when. Every value can
    be walked back. Every delete can be undone in the moment and restored later.
+   Mistakes are corrected by adding, never by erasing: a wrong entry is struck
+   through with a reason, best by whoever made it. Approvals, denials and
+   sign-offs are added to the record the same way, never written over it.
 6. **The basement works like the office.** Everything works offline,
    identically. The app catches up by itself when it can. Nobody ever has to
    think about sync.
@@ -117,6 +120,15 @@ against them.
     a classifier. A type, a discipline, a group is offered from a menu of what
     is already in use, at the moment someone wants to see things that way;
     what's missing shows as owed, and whoever wants the view fills it in.
+13. **What was seen is not up for a vote.** A reading records what someone
+    saw; a limit, a name or a closed job records what the organisation
+    decided. Decisions can need approval. An observation can be countersigned,
+    or struck by whoever recorded it as a mistake, but never denied: the
+    pressure was what it was.
+14. **Four reaches say which things.** *Just this one*; *everything under
+    here*; *everywhere this fact appears*; *everything of this type*. The same
+    four answer every "which things?" in the product, so they are learned once
+    (§6.5).
 
 ## 5. The core concepts, in the user's words
 
@@ -135,7 +147,7 @@ set of **alternative names** an organisation can choose (see §9, Vocabulary).
 | **Link** | A pointer from one thing (or fact) to another, anywhere — "spare is stored *here*", "fed from *that* breaker". | Link | Reference, Related |
 | **Person** | Someone who uses the product, with their own preferences and their own view. Their duties, qualifications and appointments (technician, first aider, authorised person) are ordinary facts and things the organisation records; the product needs no notion of them. | Person | User, Member, Staff |
 | **Position** | A seat in the organisation: "Team leader, Mechanical". Reports to another position, is usually held by one person, and can be vacant. When someone leaves, the structure stays and shows the gap. | Position | Post, Seat, Job |
-| **Access** | What a person may do in the product: one level each — Viewer, Contributor, Steward, Owner. Separate from their position. | Access | Permissions |
+| **Access** | What a person may do in the product: one level each — Viewer, Contributor, Steward, Owner. Separate from their position. A few powers (approving, seeing confidential facts) are **grants** given beside the level, not higher levels. | Access | Permissions |
 | **Standard** | A fact type, word or position the organisation has settled. Only a steward changes it; anyone may still coin a look-alike. | Standard | House standard, Approved |
 | **View** | An arrangement of the record: order, groups, what's hidden or highlighted. Named; anyone can use any view, fork one to change it, and switch. | View | Layout, Perspective |
 | **Pack** | A ready-made starting point for a sector: fact types, the facts every new thing starts with, and the vocabulary. | Starter pack | Template set, Sector pack |
@@ -215,6 +227,32 @@ what changed: every Status change below the east wing, every value Team A
 entered. Open it any time, filter it (a date range, who, what value), and
 print it to PDF as it stands. The CEO's view is simply a view whose shelf is a
 few such lenses.
+
+### 6.5 Saying which things
+
+Every feature that has to point at a set of things uses the same four
+**reaches** (principle 14):
+
+| Reach | For example |
+| --- | --- |
+| **just this one** | this pump's Serial Number |
+| **everything under here** | everything in Plant Room 2 |
+| **everywhere this fact appears** | every Discharge Pressure, on any machine |
+| **everything of this type** | every pump |
+
+*Under here* can narrow either of the last two ("every pump in Plant Room
+2"). Each reach is live: it covers things added next year without anyone
+redoing it. What each feature does with the things it selects:
+
+- **A view**: put Serial Number at the top of every card; group Volts under
+  Electrical everywhere (§10).
+- **A lens**: all the work under this building; every pump (§6.2).
+- **A gap report**: every pump in Plant Room 2 still missing a Supplier.
+  This is how a manager requires a fact without locking anything: what's
+  missing shows, and stays on the report until it is filled.
+- *Later:* which edits need approval (Discharge Pressure limits, everywhere);
+  which alerts reach me (everything under the east wing); which facts are
+  confidential; which sites a phone holds in full.
 
 ## 7. Key experiences
 
@@ -348,8 +386,8 @@ Every change to every fact, name, and arrangement is kept with who and when.
 Any value can be restored to an earlier one. Deletes can be undone on the spot
 and restored later from a recovery list. A value found later to have been
 recorded in error (1400 for 140 psi) is never erased: it is **struck
-through**, with a reason, stays legible, and drops out of every chart, check
-and count. An auditor can see what was recorded, by whom, and when — and,
+through**, with a reason, by whoever recorded it (or an Owner), stays
+legible, and drops out of every chart, check and count. An auditor can see what was recorded, by whom, and when — and,
 later, what was **approved**, and whether it has changed since.
 
 *Success:* nobody asks "is this right?" of the record without being able to
@@ -431,17 +469,21 @@ The coherent next step: the product stops being single-user.
 - **Recurring and scheduled work**; reminders when readings go stale.
 - **Change approval.** Access says who may edit; approval says what becomes
   the record. An organisation can route any edits, even all of them, to an
-  approver. A pending edit is visible to everyone at once, marked pending;
-  approval commits it, and denial, or no answer in time, undoes it. The
-  approver is whoever holds the position yours reports to, if that position
-  has been granted approval by the one above it. Rearranging the reporting
-  line rearranges the approval chain.
+  approver, chosen by reach (§6.5). A pending edit is visible to everyone at
+  once, marked pending; approval commits it and denial undoes it. No answer in
+  time passes it up the reporting line, never undoes it: an approver on
+  holiday must not erase a team's work. Only decisions wait; readings are
+  countersigned, never denied (principle 13). The approver is whoever holds
+  the position yours reports to, if that position has been granted approval
+  by the one above it. Rearranging the reporting line rearranges the approval
+  chain.
 - **Confidential facts** — some facts (HR notes, a home phone number) are
   seen only by people granted access to them, and only while they have
   deliberately switched that access on, for a time, with every screen saying
-  so until it ends. Every switch-on is kept.
-- **Struck entries** — mark a recorded value as recorded in error, with a
-  reason (§7.8).
+  so until it ends. Every switch-on is kept. Everyone sees their own; nobody
+  else can tell such facts exist.
+- **Struck entries** — mark your own recorded value as recorded in error,
+  with a reason (§7.8).
 - **Sign-off** that records exactly what was signed and shows when it has
   since changed.
 - **Charts** of a reading over time; **galleries** of every photo below a thing.
@@ -449,9 +491,14 @@ The coherent next step: the product stops being single-user.
   inherited by its parts unless they say otherwise.
 - **Alerts that bubble up** — a fact out of range raises an alert that shows
   as a badge on every thing above it, so a site's card says something below is
-  wrong; people subscribe to the alerts they care about. Nothing stops anyone
-  keeping a hand-set "all fine" fact as well; the bubbling is what tells the
-  truth.
+  wrong; people subscribe to the alerts they care about, by reach. Not an
+  alarm system: every alert comes from a fact a person entered, and none is
+  acknowledged; it is resolved through the record, and an alert with work
+  raised against it shows as *in hand*. Most are faults and remedials that
+  wait their turn in the tree; a few are **breakdowns** (the thing can't be
+  used) and very few are **emergencies**, and only those push to the front.
+  Nothing stops anyone keeping a hand-set "all fine" fact as well; the
+  bubbling is what tells the truth.
 - **Reports** (§6.4): lenses over history, filters, printing to PDF.
 - **Templates** — a named bundle of fact types applied to a new thing in one
   go ("Hydraulic power unit with accumulator").
@@ -507,7 +554,8 @@ beyond that is a **view**.
 ### 10.1 Order, and how far a move reaches
 
 New things appear last, in creation order, in every view until someone
-places them. Moving something asks **how far the move reaches**:
+places them. Moving something asks **how far the move reaches**, in the four
+reaches of §6.5:
 
 - **just this one**;
 - **everything under here**;
@@ -568,10 +616,12 @@ does not specify them; it records that the core must not close them off.
   An organisation is one deployment, with its own Library; nothing in it is
   shared beyond it. Contractors and guests are people inside it, not a second
   organisation. Sharing fact types between organisations, some day, is an
-  export, never a shared Library. Some facts are confidential (§8.3). A
-  person's name is drawn from their record wherever they are credited, so a
-  nickname, or erasing someone who asks to be forgotten, changes it
-  everywhere; credit the law requires kept stays.
+  export, never a shared Library. Some facts are confidential (§8.3):
+  what a person may not see never reaches their phone, so it can't leak from
+  it. The record keeps *who* as an identity and shows the name from the
+  person's own record wherever they are credited, so a nickname, or erasing
+  someone who asks to be forgotten, changes it everywhere; credit the law
+  requires kept stays.
 - **Accessibility:** fully usable by keyboard and screen reader; respects
   reduced-motion and text-size settings.
 - **Devices:** phone first; comfortable on tablet and desktop; installable.
@@ -581,12 +631,14 @@ does not specify them; it records that the core must not close them off.
 These need a decision before or during the next tier. Each is a product
 question, not an engineering one.
 
-Settled 2026-12-10 as direction, built later (each written up in LATER):
+Settled 2026-12-10 as direction, built later (each written up in SPEC or
+LATER):
 who sees confidential facts (§8.3, §12); forgetting a person (§12); entries
 recorded in error (§7.8); which edits wait for approval (§8.3); whether every
 phone holds the whole organisation (§12); packs after day one (§7.1); the very
-first person (sign-in answers it); tidying types (§7.5); and broken web links,
-which, for now, are found by someone trying them.
+first person (sign-in answers it); tidying types (§7.5); broken web links,
+which, for now, are found by someone trying them; and required facts, which
+are a gap report, not a lock (§6.5).
 
 Still open:
 
@@ -595,16 +647,11 @@ Still open:
    organisation's? Due dates, recurring work, closing a job? Deliberately
    unworked for now, and not blocking: it will be a maintenance system,
    re-imagined in the tree's own calm terms rather than the old systems'.
-2. **Required facts and what new things start with.** Can a manager insist that
-   every physical thing has a Supplier, even empty? Per type or per place, by a
-   steward, and removable? It rubs against principles 3 and 12. Leaning: mostly
-   a management matter, which type bundles, Standards, Templates, copying and
-   approval make easier, perhaps with no enforcement at all. (ISSUES #75)
-3. **Alerts** (§8.3): who is subscribed before anyone chooses, and how a site's
-   badge avoids being permanently red. Decided: not an alarm system, so nothing
-   is acknowledged; alerts are resolved through the record (the fact, a job, a
-   log entry). The rest is a layer still being planned.
-4. **Small calls.** Chevrons on the left or the right (ISSUES #4); can Node
+2. **Alerts** (§8.3): the direction is set (not an alarm system, nothing
+   acknowledged, *in hand* once work is raised, only breakdowns and
+   emergencies push to the front). Who is subscribed before anyone chooses,
+   and the slots alerts bubble into, are a layer still being planned.
+3. **Small calls.** Chevrons on the left or the right (ISSUES #4); can Node
    Details' sections be reordered (#15); should "Config" read "Settings"
    (#16)?
 
@@ -633,8 +680,9 @@ Still open:
 - **Not a document store.** Photos and links yes; managing PDFs and drawings as
   documents is a later question.
 - **No forced entry, no edit modes, no administrator gatekeeping of the
-  vocabulary.** A field may be required to be *present* (Type Of, Supplier),
-  but never required to be filled before anything saves.
+  vocabulary.** A fact can be expected (Type Of, Supplier): it arrives with
+  the thing, or shows on a gap report until it does (§6.5). Nothing is ever
+  required to be filled, or present, before anything saves.
 
 ---
 
@@ -657,6 +705,8 @@ comparing it with `SPECIFICATION.md`, the rough correspondence is:
 | A hand-picked list | `picked-lens` |
 | View, creation order | `view` Elements in the `config` tree, resolved in `effectiveChildren`; `siblingOrder` |
 | Settings (per person, per organisation) | per-person `uiPrefs`; the `config` tree, later |
+| Reach | the four scopes and `matches(reach, element)` (SPEC → *Reach*) |
+| Struck entry | an `ElementHistory` row with `action: "strike"` and a `targetId` |
 
 This table is a translation aid, not a design. A rebuild should start from the
 body of this document and be free to find a different shape underneath.

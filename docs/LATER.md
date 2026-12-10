@@ -220,18 +220,7 @@ Auth is design-only: the Account page draws a sign-in method and a disabled Sign
 
 Real sign-in needs Firebase Auth (or similar), a mapping from an account to its `person` Element (deterministic id from the account, per *Seeded roots, provisioned subtrees* above), and Firestore security rules that require it. **The current `firestore.rules` is the open starter rule and expires on 2027-01-31**, after which every sync is refused, so the rules need replacing before then whether or not sign-in lands (ISSUES #84).
 
-**What sign-in settles** (PRD §13, 2026-12-10). Most of ISSUES #62 goes away once you *are* your account instead of choosing whom to act as:
-
-- A device nobody has signed in on shows sign-in and nothing else. The organisation's record reaches a device only after sign-in, so the first launch needs a connection. That is inherent, like sign-in itself (PRD §12).
-- A new organisation starts with *Create an organisation*: your name, its name, its packs. You become its first person and first Owner in one step (PRD §7.1).
-- **People are not deleted; they leave.** Leaving disables the account, records the date and vacates their positions. The person stays, so history still names them. Deleting a person is for one created by mistake. Nobody can remove themselves, and the last Owner stays protected.
-- **Until then**, the chooser stays as it is. A forced pick built for #62 now would be thrown away with the switcher (proposed, Claude; #62 holds the decision).
-
-What in this app sign-in has to face:
-
-- **Attribution is claimed by the client.** `updatedBy` is stamped on the device, and history written offline arrives later. "Attribution is real" (PRD §12) holds only once the rules check every pushed row's `updatedBy` against the signed-in account.
-- **A departed person's phone still holds the organisation.** A browser can't be made to give data back. The app can wipe its local store when it next learns, online, that the account is disabled, and no sooner. Edits made offline after that are refused at push (item 7 under *Positions, access and approval*).
-- **Shared devices are real.** A plant-room tablet passed round a shift is an ordinary maintenance pattern. Quick switching between signed-in people on one device is what today's chooser grows into, not something to throw away.
+**Sign-in and accounts are specced** (SPEC → *Who you are → Next: sign-in and accounts*, 2026-12-10): no stopgap for ISSUES #62, since sign-in answers it; people leave rather than being deleted; attribution checked by the rules; departed devices wiped when next online; shared devices. What stays here is the build.
 
 ### Teams, positions and roles are not settings layers
 
@@ -259,24 +248,21 @@ User, 2026-12-10 (PRD §13). **Permissions are not approvals.** Access says who 
 - The approver is the holder of the position above, if that position is granted approval (SPEC → *People, positions and access*). When the holder changes, the queue goes with the seat.
 - A large project in its own right.
 
-Raised in discussion (Claude, 2026-12-10), for when it is designed:
+Refined 2026-12-10 (raised by Claude, agreed by the user; SPEC → *People, positions and access*):
 
-- **Observations can't be denied.** A reading records what was seen. Whether or not a manager approves, the pressure was 150, and reverting it, above all by an approver's silence, makes the record lie. Approval suits **decisions**: a limit, a name, the structure, a Standard, a job closed. Observations want **countersigning** (*Sign-off*, PRD §8.3), which adds and never reverts. Readings are already their own kinds (SPEC → *Readings*), so the line can be drawn by kind.
-- **Expiry should escalate, not revert, by default.** Otherwise an approver on holiday erases two weeks of a team's work. The reporting line is already the escalation chain.
-- **Reverting past later edits.** A's pending 140 → 150, then B's 150 → 160, then A's is denied. Revert only if A's value is still the live one; otherwise mark A's entry denied and leave B's. A denial is a strike with the reason *denied by X* (*Recorded in error*): one mechanism.
-- **Expiry needs an actor.** Any client can see a deadline has passed, so the revert it writes must be idempotent (a deterministic id): two clients noticing at once must merge into one revert.
-- **What is routed reuses reach.** Approval rules scoped like view rules (this one, under here, this fact type, this type), plus which property (value, name, structure, config).
+- **Only decisions wait.** A reading records what was seen. Whether or not a manager approves, the pressure was 150, and reverting it makes the record lie. Approval suits decisions: a limit, a name, the structure, a Standard, a job closed. Observations are **countersigned** (*Sign-off*, PRD §8.3), which adds and never reverts. Readings are their own kinds (SPEC → *Readings*), so the line is drawn by kind.
+- **No answer escalates; it never reverts.** An approver on holiday must not erase two weeks of a team's work. The reporting line is the escalation chain.
+- **Reverting past later edits.** A's pending 140 → 150, then B's 150 → 160, then A's is denied: revert only if A's value is still the live one; otherwise mark A's entry denied and leave B's. A denial is a strike with the reason *denied* (SPEC → *Striking an entry*).
+- **Escalation needs an actor.** Any client can see a deadline has passed, so what it writes must be idempotent (a deterministic id): two clients noticing at once merge into one.
+- **Routing rules are reaches** (SPEC → *Reach*), plus which property: value, name, structure, config.
 
 ### Confidential facts and elevation
 
-User, 2026-12-10 (PRD §13). Some facts must be restricted: HR notes, a home phone number, a qualification under review. Seeing them is a deliberate, time-limited act, not a standing right. Views can't do it, because hiding is not security.
+Specced 2026-12-10 (SPEC → *Access and house standards → Confidential facts*): a Definition marked Confidential; seen by the person it is about and by an *active* grant holder (just-in-time elevation: eligible, activate for a time after a warning, a band on every screen, ends by itself, every activation kept); invisible to everyone else, existence included; its own Firestore collection with rules checking the subject or an unexpired activation; held in memory only, so it needs a connection. Still to decide when built:
 
-- **A grant beside the ladder, not a rung.** Viewer → Owner stays one ladder. *Confidential* is a grant, the same shape as the approval grant. An Owner holds it and can give it (to an HR manager, say). Proposed: give it to a position, as approval is, so it leaves with the seat.
-- **Eligible, then active.** Holding the grant makes a person *eligible*. They **activate** it for a time: first a warning saying what they are about to see and that it is recorded; then a band on every screen while it lasts (*Confidential access · ends 15:30 · End now*); then it ends by itself. Every activation is kept: who, when, how long, and the reason if one was given. The pattern is just-in-time elevation (Azure PIM, `sudo`, a hospital's break-glass), and those words (*eligible*, *activate*, *end*) are suggested over "persona". It is a mode on purpose: principle 4's "no edit modes" is about everyday work, and rare, sensitive power is exactly what a mode is for.
-- **Marked per Definition** (proposed): a Steward marks a fact type *Confidential*, and every Field of that type, on any thing, is restricted, history included. Per branch (an HR folder) is the alternative. Per Definition suits people living in the tree, whose home number sits on the person among ordinary facts.
-- **Restricted data never enters the ordinary store.** Every phone holds the whole record, anything on a device is readable with developer tools, and every derivation (search, roll-ups, *Linked from*, a report over history) would leak it. Confidential Fields and their history travel in a sync lane of their own, which the server serves only to an active grant. They are fetched on activation and dropped from the device when it ends. What isn't on the device can't leak, and no derivation needs to know confidentiality exists.
-- **So confidential facts need a connection**: the one deliberate exception to offline (PRD §12). It is the same boundary as elevation itself, since the server is what says yes.
-- **Open:** whether people without the grant see that a confidential fact exists (a *Confidential* row, no value) or see nothing.
+- Whether the grant is given to a position (so it leaves with the seat, as approval does) or to a person.
+- Whether an activation asks for a reason.
+- Per Definition is the mark; per branch (an HR folder) was the alternative, kept in case a whole subtree ever needs it.
 
 ### Forgetting a person
 
@@ -294,7 +280,7 @@ User, 2026-12-10 (PRD §13). **Names are a rendering, not the record.** History 
 - **Personal collections** — gather things from different branches into one personal list ("the three machines on my round"): a `picked-lens` on your view's shelf (SPEC → *Lenses → Two homes*).
 - **Lens move-across** — *Put in the tree…* on a view lens and *Add to my view* on a shared one, as single actions. Copy and paste covers the need first (user, 2026-12-10).
 - **Reports** — a report is a named lens (SPEC → *Lenses → Reports*). Wanted: a gather over history (every Status change below here; every value a team entered), value columns, filters (date range, who, value) kept as the lens's own config so a saved report reopens as it was, filters changed at viewing time without saving, and print to PDF. The PDF pipeline is proven: render the page, print with a print stylesheet (used for the PRD/SPEC printout, 2026-12-09). Raised by the user, 2026-12-10.
-- **Alerts that bubble up** — a Field out of range (a `number-kv` threshold, a reading gone stale, a choice marked as a fault) raises an alert that **bubbles** to every ancestor: a badge on each header card above it, so a site shows that something below is wrong without anyone opening it. People subscribe to alerts by the same reaches as view rules (just this, everything under here, everywhere this fact appears, this type) and choose a channel (in-app, push, email). It is a roll-up like `jobs` and `logbook`, aimed at alert state, keeping the worst. A hand-set "everything is fine" Field can still exist and is allowed; the bubbling is what can't be talked round. Raised by the user, 2026-12-10 ("planned as bubbling alerts sent by fields, with badges on header cards and subscription channels"). **Direction (user, 2026-12-10, PRD §13):** a whole layer, probably modifying or extending kinds, and not blocking anything before it. Not SCADA and not a fire-alarm network, so **no acknowledgement**: alerts tie together with jobs, logbooks, history, reports and facts, and are resolved through the record, not by dismissing them. A plan is brewing. (Claude: an alert with a job raised against it could draw as *in hand*, apart from one nobody has touched. That is how a site's badge stops being permanently red without anyone acknowledging anything.)
+- **Alerts that bubble up** — a Field out of range (a `number-kv` threshold, a reading gone stale, a choice marked as a fault) raises an alert that **bubbles** to every ancestor: a badge on each header card above it, so a site shows that something below is wrong without anyone opening it. People subscribe to alerts by the same reaches as view rules (just this, everything under here, everywhere this fact appears, this type) and choose a channel (in-app, push, email). It is a roll-up like `jobs` and `logbook`, aimed at alert state, keeping the worst. A hand-set "everything is fine" Field can still exist and is allowed; the bubbling is what can't be talked round. Raised by the user, 2026-12-10 ("planned as bubbling alerts sent by fields, with badges on header cards and subscription channels"). **Direction (user, 2026-12-10, PRD §13):** a whole layer, probably modifying or extending kinds, and not blocking anything before it. Not SCADA and not a fire-alarm network, so **no acknowledgement**: alerts tie together with jobs, logbooks, history, reports and facts, and are resolved through the record, not by dismissing them. A plan is brewing. An alert with work raised against it draws as **in hand**, apart from one nobody has touched: that is how a site's badge stops being permanently red without anyone acknowledging anything (agreed 2026-12-10). **Severity, from the user's own work:** many faults and endless remedials; a few **breakdowns** that make the asset unusable; a tiny number of critical **emergencies**. Only the last two push to the front. The rest bubble into rational slots in the tree (the tree gives any number of them) and wait their turn. Not an alarm network: every alert comes from a manually entered fact. Subscriptions are reaches (SPEC → *Reach*).
 - **Required views** — an organisation or team *requiring* a view, not just starting people on one (user, 2026-12-09). Weigh it against principle 7 before building: most "must see it this way" needs are really an ordered checklist or round, which is a `picked-lens` with its own order, and can be required without taking anyone's view away. If a true requirement remains (a wall display, an audit walk), it is a Steward act that stops one view being forked or switched away from.
 - **View change notices** — "Mechanical Bias changed: 3 groups" for the people using it and the forks based on it, and pinning a used view to a version if anyone asks for it. Raised designing views, 2026-12-09.
 
@@ -586,13 +572,7 @@ Phase 1 implements minimal append-only history for `DataField.dataValue` in `dat
 
 ### Recorded in error
 
-User, 2026-12-10 (PRD §13). History stays append-only, and an earlier entry can be **struck**: kept, drawn struck through, with a reason. 1400 psi recorded for 140 stays legible, and nobody mistakes it for the truth. It matters most once Fields have charts.
-
-- **A strike is a row appended about another row**: `action: "strike"`, the struck row's id, and a `note` with the reason. It merges by union like every history row, and a strike can itself be struck to undo it.
-- **Struck entries drop out of everything that reads values**: charts, reports, alerts, freshness. Striking the live value returns the Field to its last unstruck value. Freshness runs from the last unstruck observation, so a struck reading leaves the fact honestly stale: there is no good reading until someone takes one.
-- **Specially guarded.** A deliberate act with a reason, never a gesture in the way of ordinary editing. The user puts it in the Owner's remit. Raised (Claude): regulated paper practice (GMP's *good documentation practice*) has the person who made the error strike it themselves (one line, initials, date, reason), and the record is trusted more for it. Perhaps: your own entries at Contributor; anyone's at Steward or Owner.
-- **Three kinds of wrong, three remedies.** A wrong value is struck. A wrong meaning is converged (SPEC → *Convergence → Change…*). A thing in the wrong place is moved.
-- The snackbar's Undo stays the first remedy. A strike is for what is found later.
+Specced 2026-12-10 as SPEC → *Striking an entry*: the person who recorded an entry strikes it, with a reason, and an Owner can strike anyone's; struck rows drop out of charts, reports, alerts and freshness. The build is the `targetId` column, the Tools action in Field History, and teaching every value reader to skip struck rows.
 
 ### Verdicts: rows about rows
 
@@ -614,7 +594,7 @@ Phase 1 loads eagerly; background progressive loading deferred. Eager is the pol
 
 ### Holding the whole organisation
 
-User, 2026-12-10 (PRD §13): **eager, not lazy.** Every phone holds the whole organisation while it fits; this is not an app for lazy loading.
+User, 2026-12-10 (PRD §13): **eager, not lazy.** Every phone holds the whole organisation while it fits; this is not an app for lazy loading. It may need structure at scale, but the project is a long way from that being a commercial concern.
 
 Rough figures (Claude, 2026-12-10; estimates, not measurements). Assume 40 sites, each with 300 systems and 3,000 components (≈ 130,000 things); about 8 Fields per thing; two provisioned lenses (Jobs, Logbook) per node; and 0.5–1 kB per row in IndexedDB, indexes included.
 
