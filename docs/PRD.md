@@ -94,18 +94,20 @@ against them.
    choice, not ours.
 10. **Calm, document-like, information-first.** The screen looks like a
     well-kept record, not a dashboard. The information is the foreground.
-11. **The field owns the shape. The office owns the lenses. Each person owns
-    their view.** Only people who have seen the equipment can say what is made
-    of what and where it sits, so the tree is theirs. The office's questions
-    (systems, criticality, cost centres, reports) are legitimate, and are
-    answered by lenses and facts laid *over* the tree, never by reshaping it.
-    How it all looks is each person's.
+11. **The field owns the shape. Lenses lie across it. Each person owns their
+    view.** Only people who have seen the equipment can say what is made of
+    what and where it sits, so the tree is theirs. Everything that cuts across
+    it (a system, the critical spares, a register, a round, the office's cost
+    centres) is a **lens**: a shared, permanent part of the record that holds
+    things without being their parent, made by whoever needs it, in the field
+    or the office. Nobody reshapes the tree to answer a question a lens can
+    answer. How it all looks is each person's view.
 
     | Layer | Who truly knows it | So it is |
     | --- | --- | --- |
     | Shape: what's made of what, where it is, the nameplate | field users | bottom-up and shared: the tree |
     | Vocabulary: fact types, words | coined in the field, tidied by everyone | converged, with stewards having the final say |
-    | The office's questions | the office | lenses and facts over the tree |
+    | Collections across the tree: systems, registers, spares, rounds, reports | whoever needs them, field or office | lenses: shared and permanent, never a parent |
     | Arrangement: order, groups, hiding, highlights | each person | views |
 
     Being wrong about shape (a thing under the wrong parent, a fact on the
@@ -213,7 +215,10 @@ searching its name, or (later) by scanning a tag on it. They see at a glance
 which facts are filled and which are still owed (unfilled facts look quieter, so
 the labels read as a to-do list). They double-tap a value, type the reading, and
 move on. If the reading is outside its normal range, they see it immediately.
-None of this depends on a signal.
+If it hasn't changed, they open it and confirm it as it is: "checked, still
+fine" is recorded, with who and when, because for an inspection that is the
+whole point. A reading that hasn't been taken for too long looks stale. None
+of this depends on a signal.
 
 *Success:* recording a reading takes seconds and never fails.
 
@@ -382,6 +387,9 @@ The coherent next step: the product stops being single-user.
   and facts.
 - **Reorder facts and things**, with a gesture that's learned once and used
   everywhere, asking how far each move reaches (§10.1).
+- **Readings** (§7.2): facts that are taken, not just set, where confirming an
+  unchanged value is recorded and freshness counts from the last time it was
+  taken.
 - **Converge fact types** (§7.5): merge duplicates, rename everywhere, correct
   a meaning and move the facts that should follow (e.g. "this should have been
   in bar, not psi").
@@ -524,10 +532,8 @@ does not specify them; it records that the core must not close them off.
 These need a decision before or during the next tier. Each is a product
 question, not an engineering one.
 
-1. **Recording "checked, still fine".** Re-confirming an unchanged value is a
-   real event for inspections, and today it records nothing. It must be
-   supported, probably only for readings; the candidate designs are written
-   up side by side for builders (LATER → *Re-affirmation*).
+None open as of 2026-12-10. The last ten were settled in §6.2, §7.2, §7.5,
+§7.7, §8.2, §9, §10, §12 and §15.
 
 ## 14. Measures of success
 

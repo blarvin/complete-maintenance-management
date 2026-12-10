@@ -27,6 +27,7 @@ This catalogues every **kind** the framework is meant to reach — one self-cont
 | approval                      | `Edges(internal, revision) + Reads.resolver`                     | "approved @ rev 4 (now rev 7)" | inline           | describe |
 | asset-gallery                 | `Derivation(children/transitive → image) + Reads.resolver`       | every photo below, one place   | inline           | describe |
 | value-chart                   | `OwnValue + Reads.historyStream`                                 | pressure, last 90 days         | inline           | describe |
+| readings                      | `OwnValue` + observation history                                 | `Discharge Pressure ✓ 140 psi` | inline           | open     |
 | inherit-unless-override       | `OwnValue + Derivation(ancestors/transitive) + arbiter`          | `Criticality ← parent`         | inline           | describe |
 | logbook                       | `Derivation(children/transitive → log-entry) + Provision` (lens) | all entries below here         | re-root          | current  |
 | log-entry                     | `Children(template: body + tag/flag tails)`                      | "replaced seal" `#done`        | inline           | current  |
@@ -302,6 +303,16 @@ Subtle background colour in Phase 1; no icons.
 **Composition**: `OwnValue + Derivation(ancestors/transitive) + arbiter`. **Placement**: inline. The sync rule flips with state (value present ⇒ OwnValue LWW'd; absent ⇒ Derivation recomputed), so a static descriptor can't hold it — `arbiter` is required.
 
 **Status: describe.**
+
+## readings
+
+**Purpose**: Facts that are *taken*, not just set, where an unchanged value confirmed is recorded as an observation and freshness runs from the last one. The behaviour is specced once for all of them: `SPECIFICATION.md → Fields → Readings`.
+
+**Composition**: the plain kind's `OwnValue`, Renderer and config, plus one manifest descriptor saying its history records observations (unchanged saves append `action: "observe"`). Freshness (`expectedRefreshSeconds` today, on every `number-kv`) moves to the reading kinds.
+
+**Open**: which kinds, and how many. The obvious first pair is a number reading and a choice reading (covering pass/fail); whether they are separate kinds or one descriptor on `number-kv` / `enum-kv` chosen at authoring is a build decision, as long as it is fixed per Definition and never a setting someone toggles later.
+
+**Status: open.**
 
 ---
 

@@ -290,7 +290,7 @@ a `rev`; display order is `(rev, updatedAt, id)`.
 | elementId | string (UUID) | Yes | The changed Element | — |
 | parentId | string (UUID) \| null | Yes | Canonical parent at time of change | — |
 | kind | string | Yes | Matches `Element.kind` | — |
-| action | enum | Yes | What happened | `"create"` \| `"update"` \| `"delete"` |
+| action | enum | Yes | What happened | `"create"` \| `"update"` \| `"delete"` \| `"observe"` (a reading taken unchanged, *Readings*) |
 | property | enum | Yes | Which property changed | `"value"` \| `"name"` \| `"subtitle"` \| `"parentId"` \| `"siblingOrder"` \| `"definitionId"` |
 | prevValue | JSON \| null | Cond. | Prior value | Shape per property |
 | newValue | JSON \| null | Cond. | New value | Shape per property |
@@ -544,8 +544,47 @@ written on the snackbar's `onExpire` (see *Undo semantics*).
 
 - Double-tap a row to edit its value; double-tap again (or Enter) saves;
   tapping outside or Escape cancels. Starting an edit cancels any other.
-- A save raises "Field updated" with Undo.
+- A save raises "Field updated" with Undo. Saving a value unchanged is a
+  no-op and writes nothing, except on a reading (*Readings*).
 - A link value follows on single tap and edits on double-tap.
+
+### Readings
+
+Decided 2026-12-10; not built. Some facts are **taken**, not just set: a
+pressure, a level, a pass/fail check. Taking one again and finding it
+unchanged is a real event ("checked, still fine"), and an inspection depends
+on it being recorded. A **reading** is a Field whose kind records
+**observations**, not only changes. Which kinds are readings, and how many it
+takes, is ELEMENT-MODEL's business; the behaviour below is the same for all of
+them.
+
+- **Chosen when the Definition is authored**, by picking a reading kind in
+  the Kind band. It is a property of what the fact *is* (an operating
+  pressure, not a rated one), never a setting. A Definition authored as the
+  wrong one is fixed by convergence (*The Library → Convergence → Change…*),
+  since `kind` is immutable.
+- **Every deliberate save is an observation**, changed or not. The gesture is
+  the ordinary edit: double-tap, look, and commit (double-tap again or Enter)
+  with the value untouched. Tapping outside and Escape still cancel, so
+  nothing is recorded by accident. No new control on the row.
+- **The snackbar says what happened**: *Confirmed — still 140 psi* for an
+  unchanged save, *Field updated* for a changed one, each with Undo. As with
+  deletes, the history row is written on `onExpire`, so Undo simply cancels it
+  (*Undo semantics*).
+- **History shows observations**: an unchanged one is a row of its own
+  (*✓ 140 psi — confirmed by Dana, 3 Dec*), never hidden as a duplicate of
+  the live value, and never offered as a revert target. `ElementHistory`
+  records it as `action: "observe"`, `property: "value"`, `prevValue ===
+  newValue`.
+- **Freshness belongs to readings.** A reading's age is the time since its
+  last observation, changed or not; nothing else about the Field (a rename, a
+  restore, an arrangement, a migration) resets it (ISSUES #80). An expected
+  interval, if the Definition sets one, turns an old reading **stale**.
+- **Offline**: two people confirming the same reading both append; history
+  merges by union and both observations stand. The value itself stays
+  last-write-wins.
+- **Everything else is unchanged.** A Field that is not a reading keeps the
+  no-op: an unchanged save writes nothing and says nothing.
 
 ### Field Details
 
