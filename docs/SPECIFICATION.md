@@ -29,6 +29,7 @@ intent use surface words; data-model and runtime prose use storage words.
 | **Person** | Someone who uses the app; every edit is attributed to one. |
 | **My Maintenance App** | The pinned area for the app itself: settings, account, Organisation. |
 | **Library** | The shared Field Definitions, browsed as a pinned Node. |
+| **View** | A named arrangement of the record (order, groups, hidden, highlighted) that anyone can use, fork and switch. |
 
 **Storage & runtime**
 
@@ -92,9 +93,11 @@ Every element gets the next integer `siblingOrder` after its last live sibling
 at mint, so new elements append. Child nodes and inline fields each render
 sorted by `siblingOrder` ascending. Gaps left by deletes are tolerated.
 
-**Next** (with reordering): **renumber-the-run, never fractional keys.** A
-move reassigns sequential integers across the affected run, compacts gaps on
-the way, and is logged to history.
+**Creation order, and views.** `siblingOrder` is creation order and nothing
+more: written at mint, and when a move to a new parent appends there. Arranging
+never writes it. There is no house order; every arrangement is a view (*My
+Maintenance App & People → Views*), resolved over creation order in
+`effectiveChildren`.
 
 ### The registry & manifest
 
@@ -162,8 +165,8 @@ built last.
   (delegated).
 - **`TargetSpec`** — `{ scope, appearance?, allowedKinds?, valid? }`.
   `scope`: `internal` (an Element id) `| external` (`{ url }`). A link is always
-  live and may break. `appearance`: `citation` `| portal` (navigable child of a
-  virtual parent; detach ≠ delete). A reference frozen at a revision is not a
+  live and may break. `appearance`: `citation` `| end` (the target becomes
+  another physical parent: `other-end`; detach ≠ delete). A reference frozen at a revision is not a
   link option; it belongs to the `approval` kind (describe).
 - **`SourceSpec`** — `{ relation, reach }`: `children` / `ancestors` / `edges`
   × `direct` / `transitive`. `children/transitive` is a subtree rollup (the
@@ -245,9 +248,11 @@ delegates to the nearest ancestor with a value (Derivation over
    settings being Fields on a Node. Positions, teams and roles hold none.
 
 Config and settings file in **Library / overlay** history, never business
-history. A Definition is **forked, never mutated**: editing one mints a new id,
-and existing instances stay bound to the one they were minted from.
-`definitionId` is the version; there is no migration runner.
+history. A Definition's **meaning is forked, never mutated**: changing it mints
+a new id, and existing instances stay bound to the one they were minted from
+until someone moves them (*The Library → Convergence*). Corrections that leave
+the meaning intact (its name, an added option) are written in place.
+`definitionId` is the version; migration is a deliberate act, never a runner.
 
 The traversal (`gatherAncestors`) is built. **Next:** the arbiter honouring
 `disposition` (ISSUES #22).
@@ -261,20 +266,19 @@ and one navigation. The tag selects audit log and sync policy:
 | --- | --- | --- | --- |
 | `business` | assets, fields, jobs, logs, the org tree, app chrome | business | shared, LWW |
 | `library` | Definitions + config subtrees, Library chrome | Library | shared, LWW |
-| `config` | org / person settings | overlay | shared or per-user |
-| `view-state` | expansion, ordering overlays | none | device-local |
+| `config` | org / person settings, views | overlay | shared |
+| `view-state` | expansion (`uiPrefs`) | none | device-local |
 
-Per-viewer state layers in at read time through one chokepoint,
-`effectiveChildren(node, viewer)`, and is never written into a shared Element.
-A personal reorder is a sparse per-viewer overlay over the canonical
-`siblingOrder`. **Next:** the overlay merge (ISSUES #19); per-user scoping of
-`config` sync (ISSUES #33).
+Views layer in at read time through one chokepoint,
+`effectiveChildren(node, viewer)`, and are never written into the Elements
+they arrange (*Views*). **Next:** the view resolution (ISSUES #19).
 
 ### ElementHistory Entity
 
 Immutable, append-only audit of tracked Element changes: `value`, `name`,
-`subtitle`, `parentId` (a move), `siblingOrder`, and create/delete. Changes to
-`kind` and `definitionId` are not logged.
+`subtitle`, `parentId` (a move), `siblingOrder`, `definitionId` (a migration,
+*The Library → Convergence*), and create/delete. `kind` is immutable, so never
+logged.
 
 **Append-only means grow-only.** Every append has a unique id, and two clients
 merge by union. `rev` is a per-client sequence, so two offline edits can share
@@ -286,15 +290,16 @@ a `rev`; display order is `(rev, updatedAt, id)`.
 | elementId | string (UUID) | Yes | The changed Element | — |
 | parentId | string (UUID) \| null | Yes | Canonical parent at time of change | — |
 | kind | string | Yes | Matches `Element.kind` | — |
-| action | enum | Yes | What happened | `"create"` \| `"update"` \| `"delete"` |
-| property | enum | Yes | Which property changed | `"value"` \| `"name"` \| `"subtitle"` \| `"parentId"` \| `"siblingOrder"` |
+| action | enum | Yes | What happened | `"create"` \| `"update"` \| `"delete"` \| `"observe"` (a reading taken unchanged, *Readings*) |
+| property | enum | Yes | Which property changed | `"value"` \| `"name"` \| `"subtitle"` \| `"parentId"` \| `"siblingOrder"` \| `"definitionId"` |
 | prevValue | JSON \| null | Cond. | Prior value | Shape per property |
 | newValue | JSON \| null | Cond. | New value | Shape per property |
 | updatedBy | string | Yes | Editor's person id | — |
 | updatedAt | timestamp | Yes | When (epoch ms) | Client-assigned |
 | rev | number | Yes | Per-client sequence per element | 0 on create; not unique across clients |
+| note | string \| null | No | What the act was, where the values alone don't say | Written by convergence ("moved from *Pressure (psi)* to *Pressure (bar)*") |
 
-`name`, `subtitle`, `parentId` → `string | null`; `siblingOrder` → `number`;
+`name`, `subtitle`, `parentId`, `definitionId` → `string | null`; `siblingOrder` → `number`;
 `value` → the kind's value shape, preserved exactly so any revision can be
 restored.
 
@@ -332,10 +337,11 @@ restored.
 The capability model already expresses these; their build is deferred
 (LATER.md). Each is an additive column, never a migration.
 
-- **Virtual appearances (`virtualParents`)** — Edges with `appearance:
-  portal | citation`. One canonical `parentId` plus appearances under other
-  parents, each `{ parentId, siblingOrder, navMode, render }`. Consumed by
-  `other-end`.
+- **Other ends (`virtualParents`)** — Edges with `appearance: end`. One
+  canonical `parentId` plus further physical parents, each `{ parentId,
+  siblingOrder }`, for things with more than one real end (hoses, cables,
+  harnesses). Consumed by `other-end`. Lists and collections are not ends:
+  they are `picked-lens` (ELEMENT-MODEL).
 - **Reference edges (`references`)** — one-way `depends-on` links, needed the
   first time a value is computed from other elements.
 
@@ -385,7 +391,7 @@ are*). `"localUser"` is the fallback while no person is chosen (ISSUES #62);
 
 ## The Shell
 
-### Views
+### Screens
 
 - **ROOT** — the root list, then the root CreateNodeButton. Order by
   `siblingOrder`: My Maintenance App (−2), Field Library (−1), business roots
@@ -503,7 +509,8 @@ device (see *Personal view state*).
 
 Double-tap the title (or subtitle) of the `isParent` card. A child card cannot
 be renamed: its first tap navigates. Renames are logged and propagate to every link's
-rendered address. (Field rename is undecided — ISSUES #29.)
+rendered address. A Field is renamed through **Change…** (*The Library →
+Convergence*).
 
 ### Node Details
 
@@ -537,8 +544,47 @@ written on the snackbar's `onExpire` (see *Undo semantics*).
 
 - Double-tap a row to edit its value; double-tap again (or Enter) saves;
   tapping outside or Escape cancels. Starting an edit cancels any other.
-- A save raises "Field updated" with Undo.
+- A save raises "Field updated" with Undo. Saving a value unchanged is a
+  no-op and writes nothing, except on a reading (*Readings*).
 - A link value follows on single tap and edits on double-tap.
+
+### Readings
+
+Decided 2026-12-10; not built. Some facts are **taken**, not just set: a
+pressure, a level, a pass/fail check. Taking one again and finding it
+unchanged is a real event ("checked, still fine"), and an inspection depends
+on it being recorded. A **reading** is a Field whose kind records
+**observations**, not only changes. Which kinds are readings, and how many it
+takes, is ELEMENT-MODEL's business; the behaviour below is the same for all of
+them.
+
+- **Chosen when the Definition is authored**, by picking a reading kind in
+  the Kind band. It is a property of what the fact *is* (an operating
+  pressure, not a rated one), never a setting. A Definition authored as the
+  wrong one is fixed by convergence (*The Library → Convergence → Change…*),
+  since `kind` is immutable.
+- **Every deliberate save is an observation**, changed or not. The gesture is
+  the ordinary edit: double-tap, look, and commit (double-tap again or Enter)
+  with the value untouched. Tapping outside and Escape still cancel, so
+  nothing is recorded by accident. No new control on the row.
+- **The snackbar says what happened**: *Confirmed — still 140 psi* for an
+  unchanged save, *Field updated* for a changed one, each with Undo. As with
+  deletes, the history row is written on `onExpire`, so Undo simply cancels it
+  (*Undo semantics*).
+- **History shows observations**: an unchanged one is a row of its own
+  (*✓ 140 psi — confirmed by Dana, 3 Dec*), never hidden as a duplicate of
+  the live value, and never offered as a revert target. `ElementHistory`
+  records it as `action: "observe"`, `property: "value"`, `prevValue ===
+  newValue`.
+- **Freshness belongs to readings.** A reading's age is the time since its
+  last observation, changed or not; nothing else about the Field (a rename, a
+  restore, an arrangement, a migration) resets it (ISSUES #80). An expected
+  interval, if the Definition sets one, turns an old reading **stale**.
+- **Offline**: two people confirming the same reading both append; history
+  merges by union and both observations stand. The value itself stays
+  last-write-wins.
+- **Everything else is unchanged.** A Field that is not a reading keeps the
+  no-op: an unchanged save writes nothing and says nothing.
 
 ### Field Details
 
@@ -570,6 +616,10 @@ draw:
 "This value is delegated" is read from the manifest, never inferred from a
 null.
 
+**The band is a view.** Changing what a Field means, or what it is called,
+starts from **Change…** at the foot of the band (*The Library →
+Convergence*).
+
 ### Deletion & restore
 
 Delete in Tools soft-deletes the Field and raises Undo. The `delete` history
@@ -579,10 +629,10 @@ restored there (restored order — ISSUES #56).
 
 ### Field reordering
 
-Not built. **Next:** choose the gesture; it commits by renumber-the-run (see
-*Sorting policy*) and cannot use the row's chevron, which is the Details
-toggle. The same gesture will later order construction defaults in the
-`config` tree.
+Not built. **Next:** choose the gesture. It cannot use the row's chevron,
+which is the Details toggle. It commits as a rule in the viewer's view, never
+as a `siblingOrder` write (*Views → Moving*). The same gesture will later order
+construction defaults in the `config` tree.
 
 ### Phase 1 field kinds
 
@@ -701,11 +751,14 @@ its name and value. A row holding a draft wears the under-construction tint,
 open or closed. The draft is in memory only.
 
 Duplicate Definitions are expected. The only brake on coining one is that
-picking an existing one is fewer taps.
+picking an existing one is fewer taps; convergence tidies up afterwards (*The
+Library → Convergence*).
 
 ### Next
 
-- **Search**: typing a name searches the Library first (LATER → *Search-to-pick*).
+- **Search**: typing a name searches the Library first and lists Definitions
+  with similar names above Create — the coin-time half of *Convergence*
+  (LATER → *Search-to-pick*).
 - **Keyboard**: arrow navigation within the bands (see *Keyboard & Accessibility*).
 
 ---
@@ -729,13 +782,19 @@ kind manifest           code: Renderer + capabilities + descriptors (dev-owned)
   cannot be grouped under folders.
 - "Template" is reserved for a future set of Definitions applied together.
 
-### One global, shared Library
+### One Library per organisation
 
-There is one Library, the `library` tree, shared through sync. Authoring is
+An **organisation** is one deployment: one tree, one Library, one set of
+people. Everyone in it (staff, contractors, guests) is a person in that
+organisation, told apart by fields and access, never by a second organisation.
+
+The Library is the `library` tree, shared through sync. Authoring is
 contributing: a new Definition appears in every client's Kind band on its next
 pull. No private/public scope, no moderation. Labels need not be unique.
-Whatever a user authors is visible to everyone (surfacing that is a UX item in
-ISSUES).
+Whatever a user authors is visible to everyone in the organisation (surfacing
+that is a UX item in ISSUES). Definitions travel between organisations only by
+export and import (LATER → *Definition Packs*), never through a shared
+Library.
 
 ### Storage
 
@@ -747,12 +806,13 @@ ISSUES).
 
 ### The Library surface
 
-Three seeded chrome Elements (`treeType: library`, constant ids):
+Seeded chrome Elements (`treeType: library`, constant ids):
 
 - **`library`** — the `Field Library` root, `parentId: null`,
   `siblingOrder: -1`. ROOT admits it by kind.
 - **`definitions`** — *Field Definitions*, a lens child.
 - **`kinds`** — *Kinds*, a lens child.
+- **`similar`** — *Similar*, a lens child (*Convergence*; not built).
 
 They are kinds so that provisioned lenses never attach, chrome entailment
 removes delete/rename/add, and Definition identity excludes them.
@@ -780,15 +840,109 @@ Surface authors with, seeded from `defaultConfig()`. Turning a knob re-renders
 the instance. No Details bands and no memo: a kind is an archetype, not an
 object.
 
-### Edit / Delete Semantics
+### Convergence
 
-- **No user-facing edit or delete of Definitions.** The Library writes nothing.
-- **Edit is fork**: any future edit mints a new Definition; bound instances are
-  untouched. Upstream propagation (instance → Definition) is rejected.
-- **Delete is admin-only**, done in Firestore. `deletedAt` exists for that;
-  no client path sets it. Deleted Definitions are filtered from every surface.
+Cheap coining makes duplicates (*The Add Surface*); convergence is the other
+half of that bargain. Three situations meet on one surface:
 
-Ownership rules, edit-as-fork UI and dedup are deferred (LATER → *FieldDefinition Library*).
+| Situation | Compared | Usual outcome |
+| --- | --- | --- |
+| Two Definitions for one fact ("Belt Tension" twice) | A and B | merge B into A |
+| A Definition whose meaning was wrong (psi, should be bar) | A and a successor A′ | fork, then migrate |
+| One fact called different things in different places | a Definition and its Fields' labels | pick a name, apply it here or everywhere |
+
+**Converging is ordinary editing**: anyone who may edit may converge. Nobody
+is stopped from coining again; convergence is how that freedom stays tidy. The
+one exception is a **Standard** Definition: only a Steward may correct, rename,
+retire or merge it away, and it is the default survivor in any group it is in
+(*Access and house standards*).
+
+It runs in four steps, all in the tree's own patterns: a lens, a re-root,
+cards, bands, Tools and the Undo snackbar. No new surface type.
+
+**1. Notice.**
+
+- **At coin time** — the Add Surface's name slot lists Definitions with
+  similar names above Create (*The Add Surface → Next*).
+- **Similar** — the Library's third lens child. It gathers live Definitions
+  into groups by similar name, one row per group (the name, then
+  `3 definitions · 17 fields`). v1 similarity: names equal after normalising
+  case, spacing, punctuation and a trailing *s*. A pure read, like its
+  siblings. Pairs marked *not the same* (below) don't group.
+
+**2. Compare.** Tapping a group re-roots on it: its Definitions as child cards,
+stacked (side-by-side, at phone width, is one above the next). Each is its
+usual preview (*Previews*) plus a **Used by** band, the blast radius: the count,
+then every bound Field grouped by node, each revealing on tap, drawn like
+*Linked from*. A Field whose label differs from its Definition's name shows its
+label.
+
+**3. Act** — each Definition card's Tools:
+
+- **Merge into…** — pick the survivor: a sibling in the group, or by search. A
+  confirm row states the cost ("17 fields on 9 things move to *Belt Tension*;
+  their values stay"). Committing migrates every bound Field, retires the
+  merged Definition and raises Undo.
+- **Rename everywhere** — sets the Definition's name and every bound Field's
+  label, count first. A correction, so written in place.
+- **Not the same as…** — records the pair as distinct, so they stop grouping.
+  They coexist, told apart by description (ISSUES #47).
+- Doing nothing is always allowed. A duplicate harms search, not the record.
+
+**Change… — fork and migrate from a Field.** The foot of a Field's Config band
+offers **Change…**, which asks for intent first:
+
+- **Fix it for everyone** — a correction: the Definition's name, or an
+  addition (a new enum option). Written in place on the Definition, so every
+  Field follows (config is read live).
+- **It means something else** — anything else: units, ranges, decimals, a
+  removed option. Opens the Add Surface's authoring rows, prefilled from the
+  current Definition. Create mints the successor, then asks where it applies:
+  **this Field only** or **all N Fields** (the count shown). The old Definition
+  is retired once nothing is bound to it.
+- **Rename this Field only** — writes the Field's label; the Definition is
+  untouched. The drift then shows in *Used by* and *Similar*.
+
+A Field never changes its Definition by being edited; only Change… does, on
+purpose. Upstream propagation stays rejected.
+
+**Migration** moves a Field to another Definition: it rewrites `definitionId`,
+keeps `value`, and writes a `definitionId` history row whose `note` names both
+Definitions. A value the new Definition reads differently (an option it lacks,
+a number outside its range) stays as it was and shows the kind's usual
+out-of-range or *other* state; nothing is dropped.
+
+**Retiring** replaces deleting. A retired Definition carries a **Replaced by**
+config sub-field (an `internal-link` to its survivor). It leaves pickers,
+gathers and *Similar*, and still resolves for history and for any Field left
+bound to it. Hard delete stays admin-only, in Firestore (`deletedAt`; no client
+path sets it).
+
+**4. Trail.** Every act is history: in the Library history (a Definition
+corrected, renamed, retired, and what replaced it) and on each moved Field
+(the migration row and its note). Undo covers the snackbar window; after that,
+a merge is reversed by merging back.
+
+**Nodes** (Next). The same four steps for things, because people will create
+one thing twice: the hose made under the pump and again under the cylinder.
+
+- *Notice*: two live nodes with the same value on an identifying Definition
+  (Serial Number; equal after normalising), or the same name and `Type Of`
+  under one parent. Gathered by a *Similar things* lens beside the
+  organisation's tree, same shape as the Library's.
+- *Compare*: the two cards stacked, with their fields, children and *Linked
+  from*.
+- *Act*: **Merge into…** moves the duplicate's children, jobs, log entries
+  and the fields the survivor lacks; a field both carry keeps the survivor's
+  value. The duplicate is retired (soft-deleted, with a *Replaced by* link),
+  so a differing value stays readable on it, and links to it follow *Replaced
+  by*. **Keep its place as another end** adds the duplicate's parent as an
+  Other End (`other-end`): two half-recorded hoses become one hose with both
+  ends. **Not the same as…** as for Definitions.
+
+**Next:** converting values while migrating (a unit factor, an option map);
+wider similarity (edit distance, same units); "not the same" undone from the
+group.
 
 ### The starter pack
 
@@ -825,6 +979,7 @@ Loading packs from a file, an org layer or an upload is deferred (LATER →
 | **App Settings** | `app-section` | Placeholder; the future home of the `config` tree. |
 | **Account** | `account` | Who you are, a link to your person record, switch person. Sign-in and sign-out are drawn disabled: auth is design-only. |
 | **Organisation** | `org` | Seeded once (`ensure` mode), then the organisation's own tree. |
+| **Views** | `views` | Every view, the current one marked; where views are used, forked and switched (*Views*). Not built. |
 
 ### People, positions and access
 
@@ -844,13 +999,44 @@ Loading packs from a file, an org layer or an upload is deferred (LATER →
 
 - **`position`** — a seat in the org: `Reports To` another position, `Held by`
   a person, may be vacant; one holder usual, not enforced.
-- **Access** — one level per person from an app-owned set (Viewer,
-  Contributor, Librarian, People admin, Owner), default Contributor; changing
-  it is a People admin act; the last Owner cannot be removed.
+- **Access** — see *Access and house standards* below.
 - **Approval follows the seat.** An edit may wait for approval by the holder
   of the position yours `Reports To`, if that position holds the approval
   grant, given by the position above it. Holding an edit back is its own
   design: today every write syncs at once.
+
+### Access and house standards
+
+Decided 2026-12-09; not built (enforcement is its own slice, LATER →
+*Positions, access and approval*). One level per person, set on the person,
+default Contributor, separate from position. The levels are a ladder: each
+includes everything below it.
+
+| Level | Adds |
+| --- | --- |
+| **Viewer** | Reads everything, and every personal act: uses, forks and switches views; own lenses; display style. |
+| **Contributor** | Edits the shared record: create, edit, delete, coin Definitions, converge. |
+| **Steward** | Settles house standards (below). |
+| **Owner** | People and access: adds people and their accounts, changes anyone's level, resets sign-in. The last Owner cannot be removed. |
+
+**Personal is never permissioned.** Anything that changes only the viewer's
+own arrangement is open to every level.
+
+**House standards** are the organisation's final say on what is shared, held
+by Stewards. Settling must be one tap where the thing is, or nobody will do it:
+
+- **Starting view** — the view a new person starts on (*Views*).
+- **Words** — the organisation's vocabulary (PRD §9). Nobody has personal words.
+- **Positions** — the seats and the reporting lines between them.
+- **Standard** — a mark on a Definition, set and cleared in its Tools. A
+  Standard Definition can be corrected, renamed, retired or merged away only
+  by a Steward; it ranks first at coin time and wins in *Similar*. Anyone may
+  still coin a look-alike; convergence brings it home.
+
+No value is locked. A Standard is a mark, and what it protects is decided by
+access, as *Config is Elements → Locking* requires. A finer mark (one config
+sub-field, so the thresholds are the house's while the options grow) waits for
+instances that can shadow config (LATER → *Standard below the Definition*).
 
 ### Who you are
 
@@ -861,10 +1047,157 @@ Loading packs from a file, an org layer or an upload is deferred (LATER →
 - Wherever an editor appears (history, deleted-by, "coined by"), the person's
   name is shown, never the id.
 
+### Views
+
+Decided 2026-12-09; not built (PRD §10). A **view** is a named arrangement of
+the record: order, groups, hidden and highlighted. Views are shared business
+data and work like forks on GitHub: anyone can use any view by name, and
+anyone can fork one, under a new name, to change it.
+
+**A view is an Element**: kind `view`, `treeType: config`, on the shared sync
+lane. Its `name` is the view's name ("Mechanical Bias", "Tequila Sunrise");
+names need not be unique, and the author shows beside one. Only its author
+changes it. Its children are config Elements, as everywhere:
+
+- **Note** — a multiline `text-kv`: how it's arranged, who it suits.
+- **Based on** — an `internal-link` to the view it was forked from; empty for
+  a view started from creation order. Cycles are refused.
+- **Rules** — one `view-rule` child per rule: a **scope** and a
+  **declaration**.
+
+| Scope | The user's words | Matches by |
+| --- | --- | --- |
+| `element` | just this one | the Element's id |
+| `subtree` | everything under here | a node id; its descendants |
+| `definition` | everywhere this fact appears | `definitionId` |
+| `type` | everything of this type | a `Type Of` value; offered only where one is filled |
+
+`subtree` combines with `definition` or `type` ("Serial Number at the top,
+under Plant Room 2").
+
+| Declaration | Value |
+| --- | --- |
+| `position` | `top`, `bottom`, or a number in the `siblingOrder` space |
+| `group` | a label: the section tag |
+| `hidden` | flag |
+| `highlight` | flag |
+
+**Resolution** happens in `effectiveChildren(node, viewer)`, a pure read,
+memoised per node:
+
+1. **The chain.** The viewer's current view, then the view it is based on,
+   and so on, then creation order. A fork is live: what its bases change
+   reaches it, except where it says otherwise.
+2. **Per child, per declaration**, the first layer in the chain with a
+   matching rule wins: inherit unless override, the cascade's arbiter (*The
+   cascade*). Within one layer the most specific scope wins: `element`, then
+   `definition`/`type` within a `subtree`, then `definition`/`type`, then
+   `subtree`.
+3. **Hide.** Hidden children drop out. Node Details offers them back
+   (*Hidden here (3)*).
+4. **Order.** Each child sorts by its `position` if it has one, else by its
+   `siblingOrder`: one number space, so "between these two" is a number
+   between their keys. `top` and `bottom` sort before and after every number,
+   ties broken by the rules' own `updatedAt`.
+5. **Group.** Children sharing a `group` label fold under one section heading
+   (label and chevron, drawn like a band; open state per person in `uiPrefs`),
+   placed at its first member. A section is only its members' labels, so an
+   empty one never draws.
+6. **Highlight** marks the row.
+
+**Moving.** The reorder gesture (*Field reordering*) writes one `element` rule
+in the viewer's view. Its confirmation snackbar offers the wider scopes that
+apply (*Moved · Every card · Under Plant Room 2 · Undo*); choosing one rewrites
+that rule. Group, Hide and Highlight are offered the same way from a row's
+Tools, with the same scopes. A move stays one gesture; the reach is chosen
+after it.
+
+**Use and fork.**
+
+- **Use** switches to any view by name, as it is. Trying Dana's, then Tom's,
+  then Brandon's costs nothing and leaves nothing behind. Using a view means
+  taking it as its author keeps it: their later changes reach you.
+- **Fork** makes a new view, named by whoever forks it, *based on* the one in
+  use. It starts identical, and every change made in it is an override that
+  wins over its base. Your first change while using a view you didn't author
+  offers the fork (*Fork as "Brandon's view (Dave)"?*, the name editable), so
+  a change is still one gesture.
+- **Cut loose** turns a fork into a standalone view: its base's rules are
+  copied in and *Based on* is cleared, so later changes upstream no longer
+  reach it.
+
+So Brandon, asked for a manager's view, forks his own as "Plant Overview",
+tailors it, and the manager uses it by name. If the manager wants it his own
+way, he forks it in turn. Credit stays with each fork's author.
+
+**Switching** lives in My Maintenance App → **Views**: every view as a row
+(name; author · *used by N*), the current one marked. A view's card shows its
+note, what it is based on, and its rules as readable rows (*Serial Number —
+top — every card*), with Tools: *Use*, *Fork…*, *Cut loose* (author), and
+*Make the starting view* (Steward). The current view is a `Current View` link
+on the person, so it goes with them between devices. A new person starts on
+the organisation's `Starting View`; with none set, creation order.
+
+**Access.** Using, forking and switching views is open to every level. A
+view affects only the people using it, and the forks based on it. Hiding is not access control.
+
+**What views never touch**: `parentId`, `siblingOrder`, names, values, the
+Library, the words. Being in the wrong place is an error in the record; a
+view can be untidy, never wrong.
+
+**Recreation.** `definition`, `type` and `subtree` rules apply to a recreated
+element by themselves; only `element` rules are lost with the old id (ISSUES
+#81).
+
 ### Personal view state
 
 Device-local view state (which cards, fields and bands are open) is kept per
 person in `uiPrefs`. Not synced (LATER → *Per-person settings that sync*).
+
+---
+
+## Lenses
+
+Decided 2026-12-10; partly built. A **lens** holds things that are not its
+children and are not told it exists: a step-parent. It **gathers** by rule
+(`jobs`, `logbook`, the Library's lenses: built) or is **picked** by hand
+(`picked-lens`: describe). Kinds are specified in ELEMENT-MODEL.
+
+### Two homes
+
+One set of lens kinds, two places to live. Where the lens is made decides
+which; nothing else differs.
+
+| Home | Stored as | Made from | Who sees it |
+| --- | --- | --- | --- |
+| **The tree** | `treeType: business`, an ordinary `parentId` | *+ Add* on a node or the home list, like any child (Contributor) | everyone, where it sits: part of the record |
+| **A view** | `treeType: config`, `parentId` = the view | *+ Add lens* on the view's card or its shelf (any level, on a view you author) | anyone using the view, and its forks (live; hideable by rule) |
+
+A view's lenses form its **shelf**, drawn on the home screen above the
+business roots while the view is in use. Switching view switches the shelf.
+
+The test for which home: *would someone else be wrong without it?* Yes, the
+tree. A question someone keeps asking, a view. Moving one across is copy and
+paste; a dedicated move-across action is LATER (*Lens move-across*).
+
+### Anatomy
+
+| Part | What it is | Built |
+| --- | --- | --- |
+| **Source** | picked members, or a gather: a scope (under here) matched by kind, Definition, `Type Of` | gathers by kind, yes; the rest, no |
+| **Shows** | the things, or one Field's value beside each, or that Field's history | the things, yes |
+| **Filters** | a date range, who made the change (a person, or a lens of people such as a team), a value | no |
+| **Order and groups** | the scoped rules of *Views*, reused | no |
+
+A gather over **history** (`ElementHistory` rows, not Elements) is a new
+`SourceSpec` relation, read through `Reads.historyStream`.
+
+### Reports
+
+A report is a lens with a name, usually on a view's shelf, often over history,
+with filters set. There is no report kind. **Print** renders a lens as it
+stands, filters applied, into a document and hands it to the browser's
+print-to-PDF with a print stylesheet. Not built (LATER → *Reports*).
 
 ---
 
