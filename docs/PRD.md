@@ -562,8 +562,51 @@ does not specify them; it records that the core must not close them off.
 These need a decision before or during the next tier. Each is a product
 question, not an engineering one.
 
-None open as of 2026-12-10. The last ten were settled in §6.2, §7.2, §7.5,
-§7.7, §8.2, §9, §10, §12 and §15.
+The previous ten were settled on 2026-12-10 (§6.2, §7.2, §7.5, §7.7, §8.2,
+§9, §10, §12, §15). This list was gathered the same day. The first five touch
+trust, law, and what the product fundamentally is.
+
+1. **Who sees what inside one organisation.** Everyone sees everything, and
+   people now live in the tree, so phone numbers, qualifications and HR notes
+   are visible to all. Do some facts or branches need restricting? Views can't
+   do it: hiding is not security (§10).
+2. **Forgetting a person.** "Nothing is lost" and real attribution meet privacy
+   law: someone leaves and asks to be erased. Is their name anonymised in
+   history, or kept?
+3. **Entries recorded in error.** History can't be edited, rightly. But someone
+   records 1400 for 140 psi. An inspector wants the wrong entry kept and
+   *struck through, with a reason*, not just buried under a later value. Do we
+   need "mark as recorded in error"?
+4. **Which edits wait for approval?** Approval up the reporting line is on the
+   Horizon (§8.3), against the freedom to edit (principle 8). Everything?
+   Standard fact types only? Particular things (a pressure vessel's limits)?
+5. **Work itself** (§7.4) is the thinnest part of this document. Is a job
+   assigned to a person or a position? Are job states fixed or the
+   organisation's? Due dates, recurring work, closing a job? These decide
+   whether the product is a maintenance system or an outliner with jobs.
+6. **Required facts and what new things start with.** Can a manager insist that
+   every physical thing has a Supplier, even empty? Per type or per place, by a
+   steward, and removable? It rubs against principles 3 and 12, and may be one
+   feature with Type Of bundles and Templates (§8.3). (ISSUES #75)
+7. **Alert noise.** With alerts that bubble up (§8.3): who is subscribed before
+   anyone chooses? How does a site's badge avoid being permanently red? Can an
+   alert be acknowledged without being fixed?
+8. **Does every phone hold the whole organisation?** Principle 6 says
+   everything works offline. For forty sites, do people choose which to hold,
+   and what does the app show for one it doesn't?
+9. **Packs after day one.** Can an organisation add a second sector pack later,
+   or switch, and what happens to facts recorded under the first?
+10. **The very first person.** Before anyone has signed in on a new device or
+    in a new organisation, what does the app show? What happens when the person
+    you're acting as is deleted? (ISSUES #62)
+11. **Tidying types.** "Pump", "pump" and "Pumps" as Type Of values: does
+    convergence (§7.5) cover them, on the same surface as fact types?
+12. **Broken links.** Should anything check that a web link still works, or
+    does the product only notice when a link to a thing inside it breaks?
+    (ISSUES #74)
+13. **Small calls.** Chevrons on the left or the right (ISSUES #4); can Node
+    Details' sections be reordered (#15); should "Config" read "Settings"
+    (#16)?
 
 ## 14. Measures of success
 
