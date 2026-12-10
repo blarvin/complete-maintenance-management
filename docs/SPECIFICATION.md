@@ -1000,10 +1000,11 @@ Loading packs from a file, an org layer or an upload is deferred (LATER →
 - **`position`** — a seat in the org: `Reports To` another position, `Held by`
   a person, may be vacant; one holder usual, not enforced.
 - **Access** — see *Access and house standards* below.
-- **Approval follows the seat.** An edit may wait for approval by the holder
-  of the position yours `Reports To`, if that position holds the approval
-  grant, given by the position above it. Holding an edit back is its own
-  design: today every write syncs at once.
+- **Approval follows the seat.** An edit may need approval by the holder of
+  the position yours `Reports To`, if that position holds the approval grant,
+  given by the position above it. A pending edit is not held back: it is
+  written and synced at once, marked pending by its history; approval commits
+  it, and denial or expiry reverts it (LATER → *Change approval — intent*).
 
 ### Access and house standards
 
@@ -1021,6 +1022,10 @@ includes everything below it.
 
 **Personal is never permissioned.** Anything that changes only the viewer's
 own arrangement is open to every level.
+
+**Grants sit beside the ladder, not on it**: approval (above) and, later,
+confidential access (LATER → *Confidential facts and elevation*). A grant adds
+a power without moving anyone up the ladder.
 
 **House standards** are the organisation's final say on what is shared, held
 by Stewards. Settling must be one tap where the thing is, or nobody will do it:

@@ -95,6 +95,14 @@ The format is `PackDefinitionRow[]` plus three binding maps (`src/data/packs/typ
 - A **duration kind.** `staleness: 7 * 24 * 60 * 60` renders as `604800` the moment it is user-facing. Either a `duration` kind or `number-kv` with unit scaling.
 - Nothing new for the container — `New Node Fields` is `Children` on a config node, existing machinery.
 
+**Packs after day one** (user, 2026-12-10, PRD §13). Packs are à la carte: additive, combinable, never conflicting. An organisation can import any pack at any time; *switching* is simply adding another. We will ship few, built to a rational structure without overlap, and curating the Library afterwards is the organisation's job (convergence). What follows from the constraints above (Claude, proposed):
+
+- An import is `ensure`: nothing already there is overwritten.
+- Packs share a **core** (`Type Of` and its kin) and refer to it rather than redefining it, so two packs never mint rival classifiers.
+- Construction defaults from several packs are a union, in import order.
+- Nothing leaves with a pack. A Definition nobody wants is retired through convergence (*Replaced by*), like any other.
+- A later version of a pack that changes a Definition arrives as a new Definition plus a *Replaced by* suggestion — that is, as convergence — never as a rewrite in place.
+
 **Exemplary seed lenses.** Most users will not craft or customise a lens, so a pack's lens policies (and any starter lens content) carry far more weight than their volume suggests. They want deliberate authoring, not defaults-by-accident.
 
 ### Capability descriptors — remaining items
@@ -210,7 +218,20 @@ Deferred from the People slice (2026-11-30; SPEC → *My Maintenance App & Peopl
 
 Auth is design-only: the Account page draws a sign-in method and a disabled Sign out. **Accounts and recovery (user, 2026-12-09):** an Owner adds a person's account with a temporary password (e.g. initial + surname) that must be changed at first sign-in, and resets it when someone is locked out. No separate account-recovery, HR or technical admin level for now. If Owners turn out to be the wrong people for this, an HR *People admin* or IT *Technical admin* would be a level beside Owner, not a rung on the ladder. A contractor's or guest's access lapsing on a date belongs with sign-in too.
 
-Real sign-in needs Firebase Auth (or similar), a mapping from an account to its `person` Element (deterministic id from the account, per *Seeded roots, provisioned subtrees* above), and Firestore security rules that require it. **The current `firestore.rules` is the open starter rule and expires on 2027-01-31**, after which every sync is refused, so the rules need replacing before then whether or not sign-in lands.
+Real sign-in needs Firebase Auth (or similar), a mapping from an account to its `person` Element (deterministic id from the account, per *Seeded roots, provisioned subtrees* above), and Firestore security rules that require it. **The current `firestore.rules` is the open starter rule and expires on 2027-01-31**, after which every sync is refused, so the rules need replacing before then whether or not sign-in lands (ISSUES #84).
+
+**What sign-in settles** (PRD §13, 2026-12-10). Most of ISSUES #62 goes away once you *are* your account instead of choosing whom to act as:
+
+- A device nobody has signed in on shows sign-in and nothing else. The organisation's record reaches a device only after sign-in, so the first launch needs a connection. That is inherent, like sign-in itself (PRD §12).
+- A new organisation starts with *Create an organisation*: your name, its name, its packs. You become its first person and first Owner in one step (PRD §7.1).
+- **People are not deleted; they leave.** Leaving disables the account, records the date and vacates their positions. The person stays, so history still names them. Deleting a person is for one created by mistake. Nobody can remove themselves, and the last Owner stays protected.
+- **Until then**, the chooser stays as it is. A forced pick built for #62 now would be thrown away with the switcher (proposed, Claude; #62 holds the decision).
+
+What in this app sign-in has to face:
+
+- **Attribution is claimed by the client.** `updatedBy` is stamped on the device, and history written offline arrives later. "Attribution is real" (PRD §12) holds only once the rules check every pushed row's `updatedBy` against the signed-in account.
+- **A departed person's phone still holds the organisation.** A browser can't be made to give data back. The app can wipe its local store when it next learns, online, that the account is disabled, and no sooner. Edits made offline after that are refused at push (item 7 under *Positions, access and approval*).
+- **Shared devices are real.** A plant-room tablet passed round a shift is an ordinary maintenance pattern. Quick switching between signed-in people on one device is what today's chooser grows into, not something to throw away.
 
 ### Teams, positions and roles are not settings layers
 
@@ -227,7 +248,45 @@ Decided 2026-12-08 (chat): what the People slice called a "role" was three thing
 5. **Team membership**: a Team link on the person for now; a team as a `picked-lens` of people later. "+ Add Person" on a team creates the person in their org and adds the membership in one step.
 6. **Access level** on the person (Viewer, Contributor, Steward, Owner; default Contributor; SPEC → *Access and house standards*), changeable only by an Owner, last Owner protected. Later a position may imply a default level.
 7. **Enforcement**, a separate slice: Firestore rules, and what happens when an offline edit is rejected.
-8. **Change approval** up the position line: an edit waits for the holder of the position yours `Reports To`, if that position holds the approval grant; only the position above grants it, so rearranging the reporting line rearranges the chain. Needs held (pending) edits, a design of its own beside LWW sync. Decide then whether the pack's `Approver` link survives.
+8. **Change approval** up the position line: an edit is approved by the holder of the position yours `Reports To`, if that position holds the approval grant; only the position above grants it, so rearranging the reporting line rearranges the chain. Pending edits are applied and visible, not held back (*Change approval — intent* below). Decide then whether the pack's `Approver` link survives.
+
+### Change approval — intent
+
+User, 2026-12-10 (PRD §13). **Permissions are not approvals.** Access says who may edit. Approval says what becomes the record. An organisation may route any edit to an approver, even every edit by every Contributor, and that does not limit the freedom to edit: people edit exactly as freely as before.
+
+- **A pending edit is applied and visible to everyone at once**, marked pending. Approval commits it. Denial, or no answer before the **approval horizon**, reverts it.
+- **No parallel database.** The live value stays last-write-wins; *pending*, *approved* and *denied* are history rows appended about the edit (*Verdicts* under History & Audit).
+- The approver is the holder of the position above, if that position is granted approval (SPEC → *People, positions and access*). When the holder changes, the queue goes with the seat.
+- A large project in its own right.
+
+Raised in discussion (Claude, 2026-12-10), for when it is designed:
+
+- **Observations can't be denied.** A reading records what was seen. Whether or not a manager approves, the pressure was 150, and reverting it, above all by an approver's silence, makes the record lie. Approval suits **decisions**: a limit, a name, the structure, a Standard, a job closed. Observations want **countersigning** (*Sign-off*, PRD §8.3), which adds and never reverts. Readings are already their own kinds (SPEC → *Readings*), so the line can be drawn by kind.
+- **Expiry should escalate, not revert, by default.** Otherwise an approver on holiday erases two weeks of a team's work. The reporting line is already the escalation chain.
+- **Reverting past later edits.** A's pending 140 → 150, then B's 150 → 160, then A's is denied. Revert only if A's value is still the live one; otherwise mark A's entry denied and leave B's. A denial is a strike with the reason *denied by X* (*Recorded in error*): one mechanism.
+- **Expiry needs an actor.** Any client can see a deadline has passed, so the revert it writes must be idempotent (a deterministic id): two clients noticing at once must merge into one revert.
+- **What is routed reuses reach.** Approval rules scoped like view rules (this one, under here, this fact type, this type), plus which property (value, name, structure, config).
+
+### Confidential facts and elevation
+
+User, 2026-12-10 (PRD §13). Some facts must be restricted: HR notes, a home phone number, a qualification under review. Seeing them is a deliberate, time-limited act, not a standing right. Views can't do it, because hiding is not security.
+
+- **A grant beside the ladder, not a rung.** Viewer → Owner stays one ladder. *Confidential* is a grant, the same shape as the approval grant. An Owner holds it and can give it (to an HR manager, say). Proposed: give it to a position, as approval is, so it leaves with the seat.
+- **Eligible, then active.** Holding the grant makes a person *eligible*. They **activate** it for a time: first a warning saying what they are about to see and that it is recorded; then a band on every screen while it lasts (*Confidential access · ends 15:30 · End now*); then it ends by itself. Every activation is kept: who, when, how long, and the reason if one was given. The pattern is just-in-time elevation (Azure PIM, `sudo`, a hospital's break-glass), and those words (*eligible*, *activate*, *end*) are suggested over "persona". It is a mode on purpose: principle 4's "no edit modes" is about everyday work, and rare, sensitive power is exactly what a mode is for.
+- **Marked per Definition** (proposed): a Steward marks a fact type *Confidential*, and every Field of that type, on any thing, is restricted, history included. Per branch (an HR folder) is the alternative. Per Definition suits people living in the tree, whose home number sits on the person among ordinary facts.
+- **Restricted data never enters the ordinary store.** Every phone holds the whole record, anything on a device is readable with developer tools, and every derivation (search, roll-ups, *Linked from*, a report over history) would leak it. Confidential Fields and their history travel in a sync lane of their own, which the server serves only to an active grant. They are fetched on activation and dropped from the device when it ends. What isn't on the device can't leak, and no derivation needs to know confidentiality exists.
+- **So confidential facts need a connection**: the one deliberate exception to offline (PRD §12). It is the same boundary as elevation itself, since the server is what says yes.
+- **Open:** whether people without the grant see that a confidential fact exists (a *Confidential* row, no value) or see nothing.
+
+### Forgetting a person
+
+User, 2026-12-10 (PRD §13). **Names are a rendering, not the record.** History stores a person's id (soon their account's), and the name is drawn from the person at display time (SPEC → *Who you are*). So most of what privacy law asks for is already in the shape.
+
+- **Known as.** A display name on the person, which may be a nickname if the employer agrees, set by whoever manages people (an Owner, or the confidential grant). A Settings choice for how names show is likewise possible. Every attribution follows it.
+- **Erased.** When someone asks to be forgotten, the organisation finds their person through the account (from payroll or its HR system), and replaces the name and identifying facts. History keeps the id and reads *Former colleague*, or a number. The employment agreements that make this lawful are the organisation's business.
+- **It must also reach** the person record's own history, whose old names are `prevValue`s; that needs the purge in *Admin hard delete*. Free text that mentions them ("rang Dave about it") can't be found reliably by any tool; it is the organisation's call, case by case.
+- **Some credit must stay.** Who inspected a pressure vessel may be a record the law requires kept (GDPR art. 17(3)(b): a legal obligation overrides erasure). Erasure is the organisation's decision per request, never an automatic cascade.
+- Today, deleting a person already turns their history into raw ids (ISSUES #83).
 
 ### Personal view extras
 
@@ -235,7 +294,7 @@ Decided 2026-12-08 (chat): what the People slice called a "role" was three thing
 - **Personal collections** — gather things from different branches into one personal list ("the three machines on my round"): a `picked-lens` on your view's shelf (SPEC → *Lenses → Two homes*).
 - **Lens move-across** — *Put in the tree…* on a view lens and *Add to my view* on a shared one, as single actions. Copy and paste covers the need first (user, 2026-12-10).
 - **Reports** — a report is a named lens (SPEC → *Lenses → Reports*). Wanted: a gather over history (every Status change below here; every value a team entered), value columns, filters (date range, who, value) kept as the lens's own config so a saved report reopens as it was, filters changed at viewing time without saving, and print to PDF. The PDF pipeline is proven: render the page, print with a print stylesheet (used for the PRD/SPEC printout, 2026-12-09). Raised by the user, 2026-12-10.
-- **Alerts that bubble up** — a Field out of range (a `number-kv` threshold, a reading gone stale, a choice marked as a fault) raises an alert that **bubbles** to every ancestor: a badge on each header card above it, so a site shows that something below is wrong without anyone opening it. People subscribe to alerts by the same reaches as view rules (just this, everything under here, everywhere this fact appears, this type) and choose a channel (in-app, push, email). It is a roll-up like `jobs` and `logbook`, aimed at alert state, keeping the worst. A hand-set "everything is fine" Field can still exist and is allowed; the bubbling is what can't be talked round. Raised by the user, 2026-12-10 ("planned as bubbling alerts sent by fields, with badges on header cards and subscription channels").
+- **Alerts that bubble up** — a Field out of range (a `number-kv` threshold, a reading gone stale, a choice marked as a fault) raises an alert that **bubbles** to every ancestor: a badge on each header card above it, so a site shows that something below is wrong without anyone opening it. People subscribe to alerts by the same reaches as view rules (just this, everything under here, everywhere this fact appears, this type) and choose a channel (in-app, push, email). It is a roll-up like `jobs` and `logbook`, aimed at alert state, keeping the worst. A hand-set "everything is fine" Field can still exist and is allowed; the bubbling is what can't be talked round. Raised by the user, 2026-12-10 ("planned as bubbling alerts sent by fields, with badges on header cards and subscription channels"). **Direction (user, 2026-12-10, PRD §13):** a whole layer, probably modifying or extending kinds, and not blocking anything before it. Not SCADA and not a fire-alarm network, so **no acknowledgement**: alerts tie together with jobs, logbooks, history, reports and facts, and are resolved through the record, not by dismissing them. A plan is brewing. (Claude: an alert with a job raised against it could draw as *in hand*, apart from one nobody has touched. That is how a site's badge stops being permanently red without anyone acknowledging anything.)
 - **Required views** — an organisation or team *requiring* a view, not just starting people on one (user, 2026-12-09). Weigh it against principle 7 before building: most "must see it this way" needs are really an ordered checklist or round, which is a `picked-lens` with its own order, and can be required without taking anyone's view away. If a true requirement remains (a wall display, an audit walk), it is a Steward act that stops one view being forked or switched away from.
 - **View change notices** — "Mechanical Bias changed: 3 groups" for the people using it and the forks based on it, and pinning a used view to a version if anyone asks for it. Raised designing views, 2026-12-09.
 
@@ -259,6 +318,16 @@ Per-person view state (`uiPrefs`, keyed by person) is device-local. Views themse
 
 - **On Fields** — the band is node-details only; a Field can be a link target too.
 - **Who holds this position, as a lens** — a `Derivation` reading `edges` in reverse would make "Held by" a rollup like Jobs and Logbook, rather than a details band.
+
+## Work
+
+User, 2026-12-10 (PRD §13): deliberately not worked out yet, and not blocking. It will be a maintenance system, not an outliner with jobs, and not like what came before: jobs, work orders, tasks and planned maintenance re-imagined in the tree's terms, calm and document-like, following the patterns already built.
+
+Threads to pick up then (Claude, 2026-12-10; proposals, not decisions):
+
+- **Much planned maintenance is a reading with an interval.** "Grease the bearings every 90 days" is an observation (done, or a value) whose freshness runs out. Overdue is *stale*, and the stale readings gathered under a building *are* its maintenance schedule, with no scheduler (SPEC → *Readings*). A job is for work that needs more than a tick: parts, a permit, a crew, a close-out.
+- **Assignment can follow the seat.** A job assigned to a position resolves through `Held by` to whoever sits there now; or it is assigned to a person.
+- **A job's state is a Field.** A Status with history, so closing a job is a value written, and the organisation's states are a pack Definition made Standard.
 
 ## DataField Components & FieldDefinition Library
 
@@ -322,7 +391,7 @@ Currently deleting a field leaves a gap in `cardOrder`. Display sorts ascending 
 
 Phase 1 creation is minimal (Name + Subtitle); fields added post-creation from the DataCard.
 
-**`typeOf` → suggested-fields service** — the behaviour-free domain typology (SPECIFICATION.md → *Earning a kind*; ELEMENT-MODEL.md → What is *not* a kind) ships as forkable seed `typeOf` data (tag + default field bundle), read by **one generic service** that suggests fields from a node's `typeOf` during construction. The tag half exists (seeded `fd_type_of`, added at node mint); unbuilt are the seed bundles and the suggestion service itself. This is the mechanism that would populate the Rich Construction UI's default rows. (Node-*kind* choice in the create surface is separate and already shipped — the picker reads `reRootCreateKindsFor`.) **A `Type Of` library (user, 2026-12-04)** is the home this needs: one Library place listing every `Type Of` in use, with counts, where a type can be renamed, merged or retired, so "Pump" / "pump" / "Pumps" stop drifting apart. Start as a view derived from the values in use; make a type an Element only once it carries a field bundle. `Type Of` stays typed, with suggestions, never a forced pick. It also settles what a new person is born with: types such as Staff and Contractor, rather than the kind's own word — a new person's empty `Type Of` is fine until then.
+**`typeOf` → suggested-fields service** — the behaviour-free domain typology (SPECIFICATION.md → *Earning a kind*; ELEMENT-MODEL.md → What is *not* a kind) ships as forkable seed `typeOf` data (tag + default field bundle), read by **one generic service** that suggests fields from a node's `typeOf` during construction. The tag half exists (seeded `fd_type_of`, added at node mint); unbuilt are the seed bundles and the suggestion service itself. This is the mechanism that would populate the Rich Construction UI's default rows. (Node-*kind* choice in the create surface is separate and already shipped — the picker reads `reRootCreateKindsFor`.) **A `Type Of` library (user, 2026-12-04)** is the home this needs: one Library place listing every `Type Of` in use, with counts, where a type can be renamed, merged or retired, so "Pump" / "pump" / "Pumps" stop drifting apart. Start as a view derived from the values in use; make a type an Element only once it carries a field bundle. `Type Of` stays typed, with suggestions, never a forced pick. It also settles what a new person is born with: types such as Staff and Contractor, rather than the kind's own word — a new person's empty `Type Of` is fine until then. **Tidying types is convergence (user, 2026-12-10, PRD §13):** the same basic surface as fact types (SPEC → *The Library → Convergence*), though people may be better served dealing with types of thing and fact types separately. Simple matching first (case, plurals, edit distance); better algorithms or libraries only if that falls short.
 
 ### Config-tree UI (the tree *is* the settings screen)
 
@@ -487,6 +556,10 @@ that already hold the row, which soft delete gets for free (a tombstone syncs;
 an absence does not). That likely means an explicit purge tombstone rather than
 simply removing the document — i.e. the erasure itself has to sync.
 
+Its first real consumer is a person asking to be forgotten: their old names
+sit in the person record's history (*People & identity → Forgetting a
+person*).
+
 ### Recycle Bin / Audit-Preserving Delete
 
 - Soft delete with restore window (user-visible recycle bin)
@@ -511,6 +584,20 @@ Phase 1 implements minimal append-only history for `DataField.dataValue` in `dat
 - Pruning / archival policies for very long histories
 - **Real single-image Component** — Replace the "Image upload coming soon" stub with: Dexie `imageBlobs` table, file picker, preview + full-size modal, MIME/size validation, caption input when `requireCaption`. Firestore blob sync and orphaned-blob GC are separate follow-ups (see LATER.md).
 
+### Recorded in error
+
+User, 2026-12-10 (PRD §13). History stays append-only, and an earlier entry can be **struck**: kept, drawn struck through, with a reason. 1400 psi recorded for 140 stays legible, and nobody mistakes it for the truth. It matters most once Fields have charts.
+
+- **A strike is a row appended about another row**: `action: "strike"`, the struck row's id, and a `note` with the reason. It merges by union like every history row, and a strike can itself be struck to undo it.
+- **Struck entries drop out of everything that reads values**: charts, reports, alerts, freshness. Striking the live value returns the Field to its last unstruck value. Freshness runs from the last unstruck observation, so a struck reading leaves the fact honestly stale: there is no good reading until someone takes one.
+- **Specially guarded.** A deliberate act with a reason, never a gesture in the way of ordinary editing. The user puts it in the Owner's remit. Raised (Claude): regulated paper practice (GMP's *good documentation practice*) has the person who made the error strike it themselves (one line, initials, date, reason), and the record is trusted more for it. Perhaps: your own entries at Contributor; anyone's at Steward or Owner.
+- **Three kinds of wrong, three remedies.** A wrong value is struck. A wrong meaning is converged (SPEC → *Convergence → Change…*). A thing in the wrong place is moved.
+- The snackbar's Undo stays the first remedy. A strike is for what is found later.
+
+### Verdicts: rows about rows
+
+Strike, approve, deny and sign-off are each a judgement on an earlier entry, appended by someone with standing, with a reason. They share one shape, an `ElementHistory` row that targets another row, and should be designed together, then built one at a time, the first (probably strike) making room for the rest. Noticed answering PRD §13, 2026-12-10.
+
 ### getFieldHistory and Soft-Deleted Fields
 
 Currently history for soft-deleted fields is only *implicitly* hidden (UI never requests it). Add explicit adapter check: `getFieldHistory(dataFieldId)` should return `[]` when the DataField's `deletedAt` is set. Needed for direct API use or a future restore/admin UI.
@@ -523,7 +610,29 @@ Currently history for soft-deleted fields is only *implicitly* hidden (UI never 
 
 Fetch top-level TreeNodes + DataFields first, then children, then grandchildren. Each chunk is one TreeNode + its DataFields (fields fetched in parallel). Display what's loaded, continue in background. IndexedDB + browser cache for offline resilience.
 
-Phase 1 loads eagerly; background progressive loading deferred.
+Phase 1 loads eagerly; background progressive loading deferred. Eager is the policy going forward (*Holding the whole organisation*).
+
+### Holding the whole organisation
+
+User, 2026-12-10 (PRD §13): **eager, not lazy.** Every phone holds the whole organisation while it fits; this is not an app for lazy loading.
+
+Rough figures (Claude, 2026-12-10; estimates, not measurements). Assume 40 sites, each with 300 systems and 3,000 components (≈ 130,000 things); about 8 Fields per thing; two provisioned lenses (Jobs, Logbook) per node; and 0.5–1 kB per row in IndexedDB, indexes included.
+
+| | Rows | Size |
+| --- | --- | --- |
+| Things, lenses and Fields: the current record | ≈ 1.4 M | ≈ 0.7–1.4 GB |
+| History, ≈ 10 entries per Field over some years | ≈ 10 M | ≈ 3–5 GB |
+| One photo per component, ≈ 300 kB | ≈ 130 k | ≈ 40 GB |
+
+So the current record fits in about a gigabyte, as guessed. History multiplies it, and photos dwarf everything. If "thousands of components" means thousands per *system*, it is a hundred times more, and no phone holds it.
+
+Escape hatches, cheapest first, each keeping eager as the default:
+
+1. **History windowed**: the last N entries (or years) per Field held; older fetched on demand.
+2. **Photos**: thumbnails held, full size on demand, with *Keep on this phone* for the places you work.
+3. **Held places**: a device holds chosen sites in full and the rest as a **skeleton** (names and structure only), so the tree still walks everywhere and you always know where you are. An unheld thing says *Not on this phone* and fetches when online. Needs a partition key on every row (the site it is under) so the server can serve a branch: an additive column.
+
+**What breaks before storage does** (read from the code, 2026-12-10): every launch pulls the entire organisation (ISSUES #85); roll-ups re-gather whole subtrees per write (ISSUES #24); the search index is in memory. And the browser: quotas vary, Safari's are the tightest, and an origin that never asked for persistent storage can be evicted (ISSUES #86).
 
 ### Sync Status & Pull-Applied Notifications
 
