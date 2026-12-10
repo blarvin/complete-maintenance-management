@@ -1156,6 +1156,51 @@ person in `uiPrefs`. Not synced (LATER → *Per-person settings that sync*).
 
 ---
 
+## Lenses
+
+Decided 2026-12-10; partly built. A **lens** holds things that are not its
+children and are not told it exists: a step-parent. It **gathers** by rule
+(`jobs`, `logbook`, the Library's lenses: built) or is **picked** by hand
+(`picked-lens`: describe). Kinds are specified in ELEMENT-MODEL.
+
+### Two homes
+
+One set of lens kinds, two places to live. Where the lens is made decides
+which; nothing else differs.
+
+| Home | Stored as | Made from | Who sees it |
+| --- | --- | --- | --- |
+| **The tree** | `treeType: business`, an ordinary `parentId` | *+ Add* on a node or the home list, like any child (Contributor) | everyone, where it sits: part of the record |
+| **A view** | `treeType: config`, `parentId` = the view | *+ Add lens* on the view's card or its shelf (any level, on a view you author) | anyone using the view, and its forks (live; hideable by rule) |
+
+A view's lenses form its **shelf**, drawn on the home screen above the
+business roots while the view is in use. Switching view switches the shelf.
+
+The test for which home: *would someone else be wrong without it?* Yes, the
+tree. A question someone keeps asking, a view. Moving one across is copy and
+paste; a dedicated move-across action is LATER (*Lens move-across*).
+
+### Anatomy
+
+| Part | What it is | Built |
+| --- | --- | --- |
+| **Source** | picked members, or a gather: a scope (under here) matched by kind, Definition, `Type Of` | gathers by kind, yes; the rest, no |
+| **Shows** | the things, or one Field's value beside each, or that Field's history | the things, yes |
+| **Filters** | a date range, who made the change (a person, or a lens of people such as a team), a value | no |
+| **Order and groups** | the scoped rules of *Views*, reused | no |
+
+A gather over **history** (`ElementHistory` rows, not Elements) is a new
+`SourceSpec` relation, read through `Reads.historyStream`.
+
+### Reports
+
+A report is a lens with a name, usually on a view's shelf, often over history,
+with filters set. There is no report kind. **Print** renders a lens as it
+stands, filters applied, into a document and hands it to the browser's
+print-to-PDF with a print stylesheet. Not built (LATER → *Reports*).
+
+---
+
 ## Snackbar & Undo
 
 A single global toast for transient feedback and brief undo.

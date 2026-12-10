@@ -175,10 +175,24 @@ thing.
 **Lists and collections.** *The Critical Spares list* and *Dave's weekly
 round* show things that live elsewhere. These are **lenses**: a lens shows
 things that are not its own parts, gathered by a rule (all the work below here,
-§6.3) or picked by hand. Removing a thing from a lens never deletes it. Anyone,
-even someone who may only view, can make lenses of their own. A grouping that
-isn't a real thing (a production line, the hydraulic system) is simply a thing
-whose type says so.
+§6.3) or picked by hand. Removing a thing from a lens never deletes it. A
+grouping that isn't a real thing (a production line, the hydraulic system) is
+simply a thing whose type says so.
+
+A lens lives in one of two places, and where you stand when you make it
+decides which:
+
+- **In the tree**, made on a thing or the home list like any part: shared,
+  permanent, part of the record. The fire register, the critical spares,
+  Dave's round, the shutdown package.
+- **In a view**, made from the view itself: on that view's **shelf**, shown on
+  the home screen above the tree while the view is in use, and inherited by
+  its forks. Anyone, even someone who may only read, can make these. Team A's
+  activity, the CEO's status board, "things I'm watching".
+
+One question settles which: *would someone else be wrong without it?* If yes,
+it belongs in the tree. If it's a question someone keeps asking, it belongs in
+a view. Choosing wrong is cheap: copy it to the other place.
 
 **No user should ever have to understand graphs** to use this. Someone who
 never records an end or makes a lens should never notice the capability
@@ -191,6 +205,16 @@ under this building." "Every photo below this machine." "Every log entry for
 this site this week." These stay current by themselves, and they appear at
 every level, so the question "what's going on *below here*?" always has an
 answer one tap away.
+
+### 6.4 Reports
+
+A report is not a separate feature: it is a lens, usually on someone's view
+shelf, saved under a name ("Team A Activity", "These Lazy Gits"). It can show
+things, one fact on each of them (every site with its Status beneath it), or
+what changed: every Status change below the east wing, every value Team A
+entered. Open it any time, filter it (a date range, who, what value), and
+print it to PDF as it stands. The CEO's view is simply a view whose shelf is a
+few such lenses.
 
 ## 7. Key experiences
 
@@ -410,6 +434,12 @@ The coherent next step: the product stops being single-user.
 - **Charts** of a reading over time; **galleries** of every photo below a thing.
 - **Values that flow down** — a criticality or rating set on a system and
   inherited by its parts unless they say otherwise.
+- **Alerts that bubble up** — a fact out of range raises an alert that shows
+  as a badge on every thing above it, so a site's card says something below is
+  wrong; people subscribe to the alerts they care about. Nothing stops anyone
+  keeping a hand-set "all fine" fact as well; the bubbling is what tells the
+  truth.
+- **Reports** (§6.4): lenses over history, filters, printing to PDF.
 - **Templates** — a named bundle of fact types applied to a new thing in one
   go ("Hydraulic power unit with accumulator").
 - **Org-specific packs**: export a configured Library and defaults from one

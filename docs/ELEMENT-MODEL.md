@@ -38,7 +38,7 @@ This catalogues every **kind** the framework is meant to reach — one self-cont
 | position                      | `Children(open)` + reporting anchor                              | Team leader, Mechanical        | re-root          | describe |
 | picked-lens                   | `Edges(members, multi) + Reads.resolver`                         | Critical Spares (hand-picked)  | re-root          | describe |
 | cross-tree action             | `Action(cross-tree)`                                             | "close all child jobs"         | inline           | open     |
-| view                          | `Children(template: note, based-on, view-rule*)` + `Reads` at render | George's fitter view           | re-root          | describe |
+| view                          | `Children(template: note, based-on, view-rule*, lens*)` + `Reads` at render | George's fitter view           | re-root          | describe |
 | library                       | `Children(template)` (seeded root)                               | Field Library, pinned on ROOT  | re-root          | current  |
 | definitions                   | population gather → field Definitions (lens)                     | every Definition, live preview | re-root          | current  |
 | kinds                         | registry gather (code, no Elements)                              | each kind as a live archetype  | re-root          | current  |
@@ -443,7 +443,7 @@ A picked lens is either **shared** (an Element in the business tree) or **person
 
 **Purpose**: An arrangement of the record (order, groups, hidden, highlighted) that anyone can use, fork and switch. Renamed from *saved view*, 2026-12-09; the full design is `SPECIFICATION.md → My Maintenance App & People → Views`.
 
-**Composition**: `Children(template)`: a Note (`text-kv`), Based on (`internal-link` to the view it was forked from) and any number of `view-rule` children, each a scope (`element` / `subtree` / `definition` / `type`) and a declaration (`position` / `group` / `hidden` / `highlight`). `treeType: config`, shared lane. **Placement**: re-root, listed under My Maintenance App → Views. It is read by `effectiveChildren` at render; it never writes the Elements it arranges.
+**Composition**: `Children(template)`: a Note (`text-kv`), Based on (`internal-link` to the view it was forked from) any number of lens children (the view's **shelf**, `SPECIFICATION.md → Lenses → Two homes`), and any number of `view-rule` children, each a scope (`element` / `subtree` / `definition` / `type`) and a declaration (`position` / `group` / `hidden` / `highlight`). `treeType: config`, shared lane. **Placement**: re-root, listed under My Maintenance App → Views. It is read by `effectiveChildren` at render; it never writes the Elements it arranges.
 
 "My open jobs" as a stored query is a lens, not a view: a gathered lens with a person's filter, or a `picked-lens`.
 
