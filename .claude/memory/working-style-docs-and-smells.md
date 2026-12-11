@@ -9,7 +9,7 @@ metadata:
 
 When a slice of work lands, the user expects two things beyond the code:
 
-1. A **doc-sync ritual** (only *after* they confirm it works in the app): update ISSUES.md (one-screen; delete done items, don't check off), IMPLEMENTATION.md (a note in the existing **"non-obvious choices" bulleted voice**), LATER.md (deferrals), and code-work-map.md (flip the ◐/✅ markers). Match each doc's established voice.
+1. A **doc-sync ritual** (only *after* they confirm it works in the app): update ISSUES.md (one-screen; delete done items, don't check off), IMPLEMENTATION.md (a note in the existing **"non-obvious choices" bulleted voice**), and LATER.md (deferrals). (A `code-work-map.md` with ◐/✅ markers used to be part of this; it no longer exists.) Match each doc's established voice.
 2. **Proactive surfacing** of smells, quirks, tangents, latent observations, and lurking bugs at slice boundaries — they explicitly ask for this and value the happy-path-plus-caveats read, not just "done."
 
 Also: decide a capability's/kind's concrete shape **on a forcing kind, not in the abstract** — park richer behaviour to LATER.md until a second consumer forces it (this is how `jobs`-as-container is deferred to `logbook`/#6c).
