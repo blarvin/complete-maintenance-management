@@ -1,6 +1,6 @@
 # Product Requirements — Complete Maintenance Management
 
-*Working title. Draft 1, 2026-10-10.*
+*Working title. Draft 2, 2026-12-11 (draft 1, 2026-10-10).*
 
 This document describes what the product is for, who it serves, and what it
 must let them do — in the words a customer would use. It deliberately says

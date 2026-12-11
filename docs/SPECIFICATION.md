@@ -1,13 +1,16 @@
 # Specification — Complete Maintenance Management
 
+*Updated 2026-12-11.*
+
 The technical contract: what the app is built from and how each feature
 behaves. Why the product exists, who it serves and what it promises are in
 `PRD.md`; the per-kind catalogue is in `ELEMENT-MODEL.md`; deferred work is in
 `LATER.md`.
 
 **Conventions.** Everything stated plainly here is built. **Next:** marks what
-is decided and about to be built. Anything further out lives in `LATER.md`
-only. `IMPLEMENTATION.md` records why non-obvious choices were made.
+is decided and about to be built. A section headed *Decided …; not built*
+(or *later*, or *describe*) is a decided shape whose build is further out;
+its build notes live in `LATER.md`, as does anything undecided. `IMPLEMENTATION.md` records why non-obvious choices were made.
 
 ---
 
