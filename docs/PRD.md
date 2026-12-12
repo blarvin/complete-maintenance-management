@@ -117,6 +117,13 @@ against them.
     a classifier. A type, a discipline, a group is offered from a menu of what
     is already in use, at the moment someone wants to see things that way;
     what's missing shows as owed, and whoever wants the view fills it in.
+13. **Offered, never forced.** The product ships good defaults: packs of fact
+    types, the facts new things start with, words, types, lens and section
+    suggestions. Every one of them is an offer. An organisation can change,
+    ignore or replace any of it, and a person can arrange it differently in
+    their own view. Nothing works only if the defaults are kept. We expect
+    some people to reject all of it and find a better way, and the product
+    must still work for them.
 
 ## 5. The core concepts, in the user's words
 

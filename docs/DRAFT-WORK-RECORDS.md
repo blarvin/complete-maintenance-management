@@ -106,9 +106,12 @@ like any Field. What makes it more than a text field:
 - **It sits in the Data Card's Condition section** (§3a), with the other
   Fields that tell the thing's state, apart from its lasting facts like *Rated
   Flow*. *(Decided: not on the header.)*
-- **Resolving takes it out of the section.** A resolved issue stays an Element
-  and is never deleted. It is found through the Logbook (its events) and
-  through its own Field Details.
+- **Resolving is editing its value, never deleting.** State is part of the
+  value, so resolving is the ordinary edit: double-tap the row, pick
+  *Resolved*. The snackbar says *Resolved · Undo*. The row leaves the
+  section because the section shows open issues only, and appears in *Past
+  issues*. Delete stays what it is everywhere: for a mistake (an issue raised
+  on the wrong thing), restorable like any Field. See §4a.
 - **Its Field Details are its story.** The History band shows raised, resolved,
   reopened, each with who and when. *Linked from* (today a Node Details band;
   it would need to appear on Field Details too) lists the jobs that address it
@@ -288,6 +291,32 @@ Ordinary `internal-link` Fields from the pack.
 | job | **Lead**, **Participants** | person | a person's jobs |
 
 ---
+
+## 4a. Actions on field rows
+
+Some field kinds carry a state, and changing that state is the thing people
+come to do: resolve an issue, tick a deliverable, set Availability. The
+question is where that action lives without new kinds of buttons in the rows.
+
+**Proposed: the value is the action.** The tap rules already let a kind decide
+what its value does:
+
+| Gesture | Today | Issue | Deliverable |
+| --- | --- | --- | --- |
+| **One tap on the value** | a link follows its target; most kinds do nothing | nothing (resolving by accident is too easy) | ticks or unticks it, with *Done · Undo* |
+| **Double-tap on the value** | edit | edit: statement, category, state (*Resolved*) | edit the statement |
+| **Left chevron** | Field Details: History, Config, Tools | the same, and *Linked from* (its jobs and entries) | the same |
+| **Tools band** | Delete | *Create job*, then Delete | Delete |
+
+So the rule a user learns stays short: **touch the value to change it; open
+the chevron for everything else.** A kind's own extra actions (*Create job*)
+go in its Tools band, above Delete, declared by the kind's manifest, so the
+chevron stays the one place to look.
+
+A *Remove issue* button near the top of Field Details would work too, but it
+adds a new place for actions, and it says *remove* when the act is *resolve*.
+
+**Status: open.**
 
 ## 5. Depth
 
