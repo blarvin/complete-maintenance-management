@@ -7,6 +7,7 @@ deleted. Where it disagrees with those files, they win.
 
 Kind entries follow ELEMENT-MODEL's shape and status words: `describe`
 (composition settled, build deferred) and `open` (a design question remains).
+**Decided** marks what the user has settled in discussion.
 
 ---
 
@@ -14,187 +15,208 @@ Kind entries follow ELEMENT-MODEL's shape and status words: `describe`
 
 1. **Doing comes first.** Nobody needs a work order to act. Fixing a fault,
    adding a node for a thing that doesn't exist yet, changing a status: each of
-   these is a paper trail just by being done, because every edit records who,
-   what and when. Issues and jobs are for when something has to be *said*
-   (raised, planned, handed on), never a gate in front of the work.
-2. **Records attach to things.** A log entry, an issue and a job each belong to
-   the thing they are about. People appear in them as the ones who did, raised
-   or took part, never as the record's subject.
-3. **Three tenses, three records.**
+   these is a paper trail just by being done. Issues and jobs are for when
+   something has to be *said* (raised, planned, handed on), never a gate in
+   front of the work.
+2. **Nodes are concrete things.** The app encourages a node for each real,
+   material thing, and gives other shapes (fields, log entries) to less
+   concrete ideas. *(Decided.)* **The one deliberate exception is the job**,
+   kept as a node because it gathers work products: photos, deliverables,
+   sub-nodes. *(Decided.)*
+3. **Records attach to things.** People appear in them as the ones who did,
+   raised or took part, never as the record's subject.
+4. **Three tenses.**
 
-   | Record | Tense | Says | Ends when |
-   | --- | --- | --- | --- |
-   | **Log entry** | past | *this happened* | never: it stays true |
-   | **Issue** | present | *this is wrong* (or *this is needed*) | the thing is OK again |
-   | **Job** | future | *this is to be done* | the work is done |
+   | Record | Tense | Says | Shape | Ends when |
+   | --- | --- | --- | --- | --- |
+   | **Event** (log entry or edit) | past | *this happened* | a row in the Logbook | never: it stays true |
+   | **Issue** | present | *this is wrong* (or *needed*) | a fact on the thing | the thing is OK again |
+   | **Job** | future | *this is to be done* | a node | the work is done |
 
    An issue and a job end differently, which is why they stay separate. A job
    done while its issue stays open (*fixed, still not pumping*) is the most
    useful fact in maintenance, and a merged ticket would hide it.
-4. **The Logbook is where things are said.** It is the one fast, everyday
-   surface for recording what happened. Raising an issue, resolving one and
-   finishing a job all go through it, so a thing's Logbook is its complete
-   story, while its Issues and Jobs show what is still open.
-5. **Reports may be about people, and should be complete.** Managers will report
+5. **Every action is an event.** *(Decided.)* Raising an issue, resolving it,
+   finishing a job and changing a field all appear in the Logbook, whichever
+   surface they were done on.
+6. **Facts stay lean; acts carry the evidence.** The photo of the leak, the
+   note, the meter reading belong to the event that recorded them (a log
+   entry), not to the issue. The issue says *what is wrong*; its events say how
+   anyone knows.
+7. **Reports may be about people, and should be complete.** Managers will report
    on people; the app does not stop them. It makes sure a report about a person
    can show *everything* they did (edits, log entries, issues resolved), not
    only the jobs they closed. *"23 edits, 45 log entries, 2 jobs closed."*
    *"I fixed every fault. You didn't raise jobs for them."* The full report
    makes that point for them.
-6. **A job is not an edit request.** Making a job only to get someone to edit
+8. **A job is not an edit request.** Making a job only to get someone to edit
    the app is the record wagging the work. A job is real-world work. The app's
    help text should teach this; it has no home yet.
 
 ---
 
-## 2. Raising an issue — the decision
+## 2. The Logbook is a query
 
-**Question:** is raising an issue a kind of log entry, a field, or something
-else?
+*(Decided: direction.)* A Logbook is the sequential list of **every event** at
+or below a node, user-made and otherwise, filterable. It is a query, not a
+container. Two sources feed it:
 
-| Option | How | For | Against |
-| --- | --- | --- | --- |
-| **A. A text Field named for the category** | `Breakdown: pump not pumping` added on the thing | nothing to build | closing means deleting the Field; no place for the jobs, photos and follow-ups an issue gathers; nothing to roll up |
-| **B. A "Raise Issue" compound Field** | a field kind with category + state, writing a log entry | fits on the Data Card | a Field is a fact about the thing, but an issue is a record with its own story: photos, notes, follow-ups, jobs |
-| **C. An issue *is* a log entry, marked open** | a log entry with an *Issue* tick, a category and an open/resolved state | one record; nothing new to roll up | puts a changing state on a past-tense record; the Issues list becomes a filter on a field value, which no lens can do yet; follow-ups pile onto one entry |
-| **D. Raised *from* the Logbook, kept as its own record** | the new-entry row has a *Raise issue* tick and a category; committing makes the log entry **and** an `issue` on the same thing, linked | the Logbook stays the one surface; the entry stays true forever; the issue gets its own life (follow-ups, jobs, closing) | one more kind and one more provisioned lens (both copies of `job`/`jobs`) |
+- **History.** Every edit already writes an `ElementHistory` row (who, what,
+  when, before and after). Raising an issue, resolving one, a job's state
+  changing, a field changing: all of it is already recorded there.
+- **Log entries.** What someone says that is not an edit: *checked, all fine*,
+  *noticed a smell of burning*, a photo, a note. A `log-entry` is the record of
+  an act that changed no field.
 
-**Recommended: D.** It keeps the user's preferred surface (the Logbook), and it
-keeps the tenses honest. *Noticed the pump isn't pumping* is true forever,
-while *the pump isn't pumping* stops being true. Both need recording, and they
-are different records. C is the cheaper fallback if D proves heavy. A and B are
-not recommended.
+So **an action never writes two records to get into the Logbook.** Raising an
+issue from the issue surface writes the issue; its history row is the event.
+Raising one from the Logbook's new-entry row writes the note *and* the issue,
+linked, because the note had something to say (and may carry a photo).
 
-**An issue's story is the entries that point at it.** Every later entry about
-the issue (*still not pumping*, *parts ordered*, *fixed, running*) links to it.
-The issue's *Linked from* band then lists its whole timeline with no extra
-machinery.
+What the Logbook still needs:
 
-**Status: open** (the user leans to the Logbook; D versus C remains).
+- A gather over history (SPEC → *Lenses → Anatomy*: "a gather over history is a
+  new `SourceSpec` relation", not built).
+- **Event rows that read as sentences**, not raw history: *Dana raised
+  Breakdown: not pumping*, not *value changed from null to {…}*. Each kind
+  says how its changes read (a small manifest hook).
+- **Filters**: by kind of event (notes, issues, jobs, field changes), by
+  person, by date. The default probably hides plain field edits and shows the
+  rest.
+
+**Status: describe** (the history gather and filters are Lenses work already in
+SPEC).
 
 ---
 
-## 3. Surfaces — keeping the three apart
+## 3. What is the Issue surface?
 
-Each record gets its own verb, its own place on the screen and its own order,
-so nobody confuses them.
+**An issue is a fact about a thing, so it is field-like, not a node.**
+*(Decided: not node-like. The shape below is proposed.)*
 
-| | Log entry | Issue | Job |
-| --- | --- | --- | --- |
-| **Verb** | *Log* | *Raise*, *Resolve* | *Plan*, *Done* |
-| **Where it is made** | the Logbook's new-entry row (fastest surface in the app: one line, a few ticks, Enter) | a tick on a new log entry; or *Raise issue* from the thing's header | the Jobs card; or *Create job* on an issue |
-| **Where it shows** | Logbook card: compact rows, newest first | the thing's **header**: a strip or badge ("1 open: Breakdown"), and the Issues list | Jobs card and list |
-| **Order** | when it happened | category and age, open ones first | due date, open ones first |
-| **Shape** | a row (body + tags + flags); opens to details | a record (re-roots) | a node (re-roots, holds fields and sub-nodes) |
-| **Ends** | never | *Resolve* (via a log entry) | *Done* (offers a log entry) |
+### Proposed: `issue`, a field kind with a header region
 
-The issue sits on the **header** because it describes the state of the thing
-itself, and the header is where you look to see what something is. Log entries
-and jobs are things *about* it, so they stay in cards below.
+Each issue is one inline Element on the thing it is about, minted on that node
+like any Field. What makes it more than a text field:
+
+- **Its value is structured:** category, a short statement (*not pumping*), and
+  state (Open, Resolved). Category options come from an organisation-owned
+  Definition: Breakdown, In Service Fault, Remedial, Service Needed, Safety
+  Hazard, Request.
+- **It shows on the header, not the Data Card.** While open, the issue is drawn
+  as a strip on the thing's header card (*● Breakdown: not pumping*), because
+  it describes the state of the thing itself and the header is where you look
+  for that. It stays out of the Data Card so it isn't mistaken for a lasting
+  property like *Rated Flow*. This is the "manifest-driven shell regions" seam
+  already named in ISSUES #20: the kind says which region it draws in.
+- **Resolving takes it off the header.** A resolved issue stays an Element and
+  is never deleted. It is found through the Logbook (its events) and through
+  its own Field Details.
+- **Its Field Details are its story.** The History band shows raised, resolved,
+  reopened, each with who and when. *Linked from* (today a Node Details band;
+  it would need to appear on Field Details too) lists the jobs that address it
+  and the log entries about it.
+- **Reopening keeps the count.** A fault that returns is the same issue set back
+  to Open, so its history shows *raised 3 times*. A different fault is a new
+  issue. (Answers the old open question 3, if accepted.)
+
+### Where it is made
+
+| From | Gesture | Writes |
+| --- | --- | --- |
+| **The header** | *+ Raise issue* (category, statement) | the issue |
+| **The Logbook** new-entry row | tick *Raise issue* + category | the note and the issue, linked |
+| **A log entry** about an open issue | tick *Resolves* | the note, and sets the issue Resolved |
+| **The issue's strip** | tap → *Resolve* / *Create job* | the change (or the job) |
+
+*Create job* makes a job on the same thing, named from the issue, with an
+**Addresses →** link to the issue filled in.
+
+### Alternatives considered
+
+| Option | Against |
+| --- | --- |
+| **Issue as a node-like record** (the first draft's option D) | an issue is not a thing; it would put a non-material node in the tree beside the pumps |
+| **A text Field named for the category** | no state, so closing means deleting; nowhere to show it apart from lasting facts |
+| **One "Issues" list Field per thing** (a list of open issues as its value) | lean, but a job cannot link to one item in a list, and a returning fault has no identity |
+| **An issue is just a log entry marked open** | puts a changing state on a past-tense event |
+
+### Costs
+
+- `issue` composes `OwnValue` with a structured value (category + statement +
+  state). The value shape needs a SPEC entry, the way `internal-link`'s target
+  has one.
+- The header region is new chrome (ISSUES #20's region half).
+- An `internal-link` targeting a Field is unsettled (LATER → *Is a Field a legal
+  `internal-link` target?*). *Addresses →* makes it a yes for `issue` at
+  least.
+- *Linked from* on Field Details.
+
+**Status: open** (the shape above is a proposal).
 
 ---
 
 ## 4. The kinds
 
-### log-entry (reworked)
+### log-entry
 
-**Purpose:** one thing that happened, said in a line.
+**Purpose:** an act that changed no field: something said, seen, checked or
+photographed.
 
-**Composition:** `Children(template: body + tag/flag tails)` (unchanged from
-ELEMENT-MODEL; this draft fills the template in). **Placement:** inline-yet-navigable
-(a row in the Logbook; opens to its details like a job does today).
+**Composition:** `Children(template: body + tag/flag tails)` (as ELEMENT-MODEL
+has it; this draft fills the template in). **Placement:** a row in the Logbook;
+opens to its details, where photos and readings are added as ordinary fields.
 
 **The row:** a body line; *when* (defaults to now, editable, because people log
-after the fact; distinct from the record's own timestamp); *who* (from
-`updatedBy`, never typed); tags; and flags that act on commit:
+after the fact); *who* (from `updatedBy`, never typed); tags; and flags that
+act on commit: **Raise issue** + category, **About issue…** (picks an open
+issue on this thing and links to it), **Resolves** (once an issue is picked),
+**On job…** (links to an open job on this thing).
 
-- **Raise issue** + category: also makes an `issue` (§2, option D).
-- **About issue…** (picks an open issue on this thing): links the entry to it.
-- **Resolves** (shown once an issue is picked): sets that issue to Resolved.
-- **On job…** (picks an open job on this thing): links the entry to it.
-
-Anything else (photos, readings, parts) is added afterwards in the entry's
-details, as ordinary fields.
-
-**Status: describe** (the flags), **open** (whether *when* is a Field or a
+**Status: describe** (the flags); **open** (whether *when* is a Field or a
 column).
 
-### logbook (unchanged lens)
+### logbook
 
-Gathers every log entry at or below a node. Adds only the richer new-entry row
-above. Later: filters by tag and person (SPEC → *Lenses → Anatomy*).
+The lens, widened from gathering `log-entry` Elements to the query of §2.
 
-**Status: current** (the lens); **describe** (the new-entry row).
+**Status: current** (the entry gather); **describe** (events from history, the
+new-entry row, filters).
 
 ### issue
 
-**Purpose:** a condition of a thing that someone has said is wrong or needed:
-a fault, a hazard, a service due, or a need for something that doesn't exist yet
-(*the station needs a fifth pump*).
+See §3. **Placement:** inline, drawn in the header region while open.
+**Status: open.**
 
-**Composition:** `Children(open)`, the same as `job`. It earns its kind as `job`
-does: a lens provisions against it, and alerts read it. **Placement:** re-root,
-lens-surfaced (gathered by `issues`, never a loose tree child).
-
-**Born with** (pack Definitions, all ordinary Fields):
-
-- **Category**, an `enum-kv` owned by the organisation: Breakdown, In Service
-  Fault, Remedial, Service Needed, Safety Hazard, Request (something new or a
-  project). The names are the organisation's words.
-- **State**, an `enum-kv`: Open, Resolved. Set by a resolving log entry, or by
-  hand.
-- **Description**, as on any node.
-
-**Actions:** *Create job* makes a job on the same thing, its name taken from the
-issue, with an **Addresses →** link to the issue filled in. *Resolve* is a log
-entry with *Resolves* ticked. Reopening is setting State back to Open, which
-history records like any edit.
-
-**Not issues:** a hand-set Status or Availability Field (that's a fact, and
-stays one), and a fix made without raising anything (that's an edit, or a log
-entry, and is enough).
-
-**Status: describe** (if §2 settles on D).
-
-### issues (lens)
-
-The third provisioned lens, a copy of `jobs` aimed at `issue`. One difference:
-**an empty Issues lens is hidden.** The rule that empty lenses stay visible
-exists because a lens's create button lives inside it, but issues are raised
-from the Logbook or the header, so the empty card has no job to do.
-
-**Status: describe.**
+No `issues` lens: open issues are on each thing's header, and all issues past
+and present are a Logbook filter.
 
 ### job (unchanged kind, richer defaults)
 
-**Purpose:** work to be done to a thing. Stays a node: holds any fields and
-sub-nodes (a node gathering the job's photos, say).
+**Purpose:** work to be done to a thing. A node: holds any fields and sub-nodes
+(a node gathering the job's photos, say).
 
 **Born with** (a small *job pack*, every Field optional and deletable):
 **State** (Open, Done), **Due**, **Lead** (→ person), **Participants**
-(→ people), **Deliverables**.
+(→ people), **Deliverables**, and **Addresses** (→ issue) when made from one.
 
-**Done** is setting State to Done, which offers a log entry (*Done: Replace
-bearing*) on the job's thing, linked **On job →**. Offered, not forced:
-closing a job isn't always worth a story.
+**Done** is setting State to Done. Its history row is the Logbook event, so no
+log entry is needed; one can be added if there's something to say.
 
 **A Deliverable Field** is one row: the statement and its state (not done /
-done), optionally an evidence link. It replaces the pair of rows (a text field
-and a separate picker) used in the first real job (*Create Sub Asset*,
-2026-12-12). The job's header can then show *3 of 4 done* as a count over its
-own deliverables, so nobody has to tick a deliverable that only says *the
-others are done*.
+done), optionally an evidence link. It replaces the pair of rows used in the
+first real job (*Create Sub Asset*, 2026-12-12). The job's header can then show
+*3 of 4 done* as a count over its own deliverables.
 
 **Status:** `job` **current**; the job pack and Deliverable **describe**.
 
 ### Links between them
 
-All are ordinary `internal-link` Fields from the pack. The *Linked from* band
-gives each target its reverse list for free.
+Ordinary `internal-link` Fields from the pack.
 
 | On | Link | To | Read backwards on the target |
 | --- | --- | --- | --- |
-| log entry | **About** / **Raises** / **Resolves** | issue | the issue's timeline |
+| log entry | **About** / **Resolves** | issue | the issue's story |
 | log entry | **On job** | job | the job's diary |
 | job | **Addresses** | issue | the issue's jobs |
 | job | **Lead**, **Participants** | person | a person's jobs |
@@ -204,16 +226,15 @@ gives each target its reverse list for free.
 ## 5. Depth
 
 - **No job inside a job**, already decided (ELEMENT-MODEL → *job*). **But it
-  leaks:** a plain node inside a job is provisioned its own Jobs lens
-  (`provisionLenses.ts` skips only lenses, lens-surfaced kinds and chrome), so
-  job → node → job can be made. Proposed: a node inside a job or an issue grows
-  no lenses. (ISSUES #83.)
-- **No issue inside an issue**, and no issue or job inside a log entry. An entry
-  that raises an issue makes it on the *thing*, beside the entry.
+  leaks:** a plain node inside a job is provisioned its own Jobs lens, so
+  job → node → job can be made (ISSUES #83). Proposed: a node inside a job
+  grows no lenses.
+- **Issues and log entries hold no records.** An issue is a field; a log entry
+  holds only its own fields. An entry that raises an issue raises it on the
+  *thing*.
 - **Projects are not deep jobs.** A project is a `picked-lens` gathering the
-  jobs and issues it covers; they stay on their things.
-- **Circular links are fine.** Links are references, not ownership, so a loop
-  draws nothing deeper.
+  jobs it covers; they stay on their things.
+- **Circular links are fine.** Links are references, not ownership.
 
 ---
 
@@ -225,17 +246,15 @@ gives each target its reverse list for free.
   available), set by hand. Raising a Breakdown **offers** to set the thing to
   Not available. Nothing sets it automatically; a person's call is the honest
   record.
-- **Open issues show on header cards up the tree** as a count with the worst
-  category (a badge like the Jobs count). It is the Issues lens's own gather,
-  drawn on the header, so it adds no machinery.
+- **Open issues show up the tree** as a count with the worst category on each
+  ancestor's header, beside that ancestor's own issue strip.
 
-**An option, possibly overcomplicated:** the badge stops climbing at the first
+**An option, possibly overcomplicated:** the count stops climbing at the first
 ancestor that has its own Availability Field, so the person who owns that status
-judges whether the station is Degraded or Down, and the site sees their
-decision rather than every pump. Kept here as an idea, not a proposal.
+judges whether the station is Degraded or Down. Kept as an idea, not a
+proposal.
 
-This is the near end of LATER → *Alerts that bubble up* (thresholds, stale
-readings, subscriptions and channels), which stays in LATER.
+This is the near end of LATER → *Alerts that bubble up*, which stays in LATER.
 
 **Status: open.**
 
@@ -243,24 +262,22 @@ readings, subscriptions and channels), which stays in LATER.
 
 ## 7. A person's activity
 
-The Logbook gathers by **place**; a person's activity gathers by **person**: their
-edits (history's `updatedBy`), links pointing at them (`linksTo`, already built,
-which is how a *mention* works), and later edits that change something they
-wrote. It lives in My Maintenance App, belongs to that person, and is where
-notifications would come from. The same gather with a different scope is what a
-manager's report on a person reads (§1.5).
+The Logbook filtered by **person** instead of place: their edits and entries,
+links pointing at them (`linksTo`, already built, which is how a *mention*
+works), and later edits that change something they wrote. It lives in My
+Maintenance App, belongs to that person, and is where notifications would come
+from. A manager's report on a person reads the same query (§1.7).
 
-**Status: describe** (shape only; it rides the history gather in SPEC →
-*Lenses → Anatomy*, not built).
+**Status: describe** (shape only; it is §2's query with another scope).
 
 ---
 
 ## 8. Open questions
 
-1. §2: D (issue raised from the Logbook, its own record) or C (an issue is a
-   marked log entry)?
+1. §3: is `issue` a field kind with a header region, as proposed?
 2. Who may resolve an issue: anyone, the raiser, or the raiser confirming a fix?
-3. A fault that returns: reopen the old issue, or raise a new one linked to it?
-4. Is severity separate from category, or does category carry it?
-5. Can someone without an account raise an issue (a QR code on the pump)?
-6. Is *when it happened* on a log entry a Field or a column?
+3. Is severity separate from category, or does category carry it?
+4. Can someone without an account raise an issue (a QR code on the pump)?
+5. Is *when it happened* on a log entry a Field or a column?
+6. Which events does the Logbook show by default? Every field edit, or only
+   notes, issues and jobs, with edits one filter away?
