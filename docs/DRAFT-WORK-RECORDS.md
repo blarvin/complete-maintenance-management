@@ -132,21 +132,38 @@ like any Field. What makes it more than a text field:
 
 A node shows three layers: **the thing** (its header), **facts** about it
 (Data Card), and its **condition**: the state it is in now. Many Fields
-tell state (Status, Availability, open issues, perhaps readings), so they share
+tell state (Status, Availability, open issues, readings), so they can share
 a section heading on the Data Card, **Condition**, at the top.
+
+**Offered, never forced.** *(Decided.)* Condition is what the starting pack
+suggests, not a rule of the app. An organisation, or one person in their own
+view, can rename it, empty it, or never use it. The same goes for everything a
+pack brings (Fields, node templates, words, `Type Of` labels, lens templates):
+the app ships good defaults and expects some people to find a better way.
 
 This needs no new mechanism. A section is already a view rule: children with
 the same `group` label fold under one heading (SPEC → *Views*, step 5). The
 starting view, a house standard, carries `definition`-scoped rules putting the
 Issue, Status and Availability Definitions in group *Condition*, position
-`top`. Anyone can fork the view and move things. It waits on views being
+`top`. Anyone can fork the view and move things, and a Field the pack didn't
+think of joins the section by the same gesture. It waits on views being
 built (ISSUES #19).
 
 The section shows open issues only. Folded, its heading can carry a count
 (*Condition · 1 open*). The header still gets the small bubbling badge of §6,
 which is an alert, not the issue itself.
 
-**Open:** are readings state tellers (and so in Condition), or facts?
+**Past issues, behind one chevron.** Last in the section, a folded row: *Past
+issues (12)*. Opened, it lists this thing's resolved issues, newest first, each
+with when it was raised and resolved and how often it has come back. Tapping one
+opens its Field Details: its history and the jobs that addressed it. This is a
+lens (every `issue` on this node, state Resolved), the same list *Raise issue*
+searches first (§3b). It needs a lens that filters by a Field's value (SPEC →
+*Lenses → Anatomy*, Filters: not built).
+
+**Readings go where the organisation puts them.** *(Decided.)* A reading is a
+fact about the thing *and* a sign of its state; the pack may suggest Condition,
+and nothing makes it so.
 
 ### 3b. A fault that comes back
 
@@ -160,8 +177,10 @@ technically complete, so *work done* stands in for *fault gone*.
 **The opposite:** the person who sees the fault says whether it is the same
 one, at the moment they see it, in plain words, and the app keeps the answer.
 
-- **Raising offers the past.** On *Raise issue*, the app lists this thing's
-  resolved issues, newest first: *This has happened here before: Not pumping
+- **Raising offers the past.** *Search what's known before adding something
+  new* is already how the app works (search-to-pick, convergence). On *Raise
+  issue*, the app first lists this thing's past issues (the *Past issues* lens
+  of §3a), newest first: *This has happened here before: Not pumping
   (resolved 3 weeks ago). Same again?* **Yes** reopens it; **No** raises a new
   one. Like search-to-pick, no form.
 - **Three cases, told apart by history, not by codes.**
@@ -322,10 +341,9 @@ from. A manager's report on a person reads the same query (§1.7).
 ## 8. Open questions
 
 1. §3: is `issue` a field kind in a Condition section, as proposed?
-2. §3a: are readings in Condition, or facts?
-3. Who may resolve an issue: anyone, the raiser, or the raiser confirming a fix?
-4. Is severity separate from category, or does category carry it?
-5. Can someone without an account raise an issue (a QR code on the pump)?
-6. Is *when it happened* on a log entry a Field or a column?
-7. Which events does the Logbook show by default? Every field edit, or only
+2. Who may resolve an issue: anyone, the raiser, or the raiser confirming a fix?
+3. Is severity separate from category, or does category carry it?
+4. Can someone without an account raise an issue (a QR code on the pump)?
+5. Is *when it happened* on a log entry a Field or a column?
+6. Which events does the Logbook show by default? Every field edit, or only
    notes, issues and jobs, with edits one filter away?
