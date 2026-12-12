@@ -94,7 +94,7 @@ SPEC).
 **An issue is a fact about a thing, so it is field-like, not a node.**
 *(Decided: not node-like. The shape below is proposed.)*
 
-### Proposed: `issue`, a field kind with a header region
+### Proposed: `issue`, a field kind in a Condition section
 
 Each issue is one inline Element on the thing it is about, minted on that node
 like any Field. What makes it more than a text field:
@@ -103,39 +103,87 @@ like any Field. What makes it more than a text field:
   state (Open, Resolved). Category options come from an organisation-owned
   Definition: Breakdown, In Service Fault, Remedial, Service Needed, Safety
   Hazard, Request.
-- **It shows on the header, not the Data Card.** While open, the issue is drawn
-  as a strip on the thing's header card (*● Breakdown: not pumping*), because
-  it describes the state of the thing itself and the header is where you look
-  for that. It stays out of the Data Card so it isn't mistaken for a lasting
-  property like *Rated Flow*. This is the "manifest-driven shell regions" seam
-  already named in ISSUES #20: the kind says which region it draws in.
-- **Resolving takes it off the header.** A resolved issue stays an Element and
-  is never deleted. It is found through the Logbook (its events) and through
-  its own Field Details.
+- **It sits in the Data Card's Condition section** (§3a), with the other
+  Fields that tell the thing's state, apart from its lasting facts like *Rated
+  Flow*. *(Decided: not on the header.)*
+- **Resolving takes it out of the section.** A resolved issue stays an Element
+  and is never deleted. It is found through the Logbook (its events) and
+  through its own Field Details.
 - **Its Field Details are its story.** The History band shows raised, resolved,
   reopened, each with who and when. *Linked from* (today a Node Details band;
   it would need to appear on Field Details too) lists the jobs that address it
   and the log entries about it.
-- **Reopening keeps the count.** A fault that returns is the same issue set back
-  to Open, so its history shows *raised 3 times*. A different fault is a new
-  issue. (Answers the old open question 3, if accepted.)
+- **A fault that comes back** reopens the same issue when the person raising it
+  says it's the same fault (§3b).
 
 ### Where it is made
 
 | From | Gesture | Writes |
 | --- | --- | --- |
-| **The header** | *+ Raise issue* (category, statement) | the issue |
+| **The Condition section** | *+ Raise issue* (category, statement) | the issue |
 | **The Logbook** new-entry row | tick *Raise issue* + category | the note and the issue, linked |
 | **A log entry** about an open issue | tick *Resolves* | the note, and sets the issue Resolved |
-| **The issue's strip** | tap → *Resolve* / *Create job* | the change (or the job) |
+| **The issue's row** | its Tools → *Resolve* / *Create job* | the change (or the job) |
 
 *Create job* makes a job on the same thing, named from the issue, with an
 **Addresses →** link to the issue filled in.
+
+### 3a. The Condition section
+
+A node shows three layers: **the thing** (its header), **facts** about it
+(Data Card), and its **condition**: the state it is in now. Many Fields
+tell state (Status, Availability, open issues, perhaps readings), so they share
+a section heading on the Data Card, **Condition**, at the top.
+
+This needs no new mechanism. A section is already a view rule: children with
+the same `group` label fold under one heading (SPEC → *Views*, step 5). The
+starting view, a house standard, carries `definition`-scoped rules putting the
+Issue, Status and Availability Definitions in group *Condition*, position
+`top`. Anyone can fork the view and move things. It waits on views being
+built (ISSUES #19).
+
+The section shows open issues only. Folded, its heading can carry a count
+(*Condition · 1 open*). The header still gets the small bubbling badge of §6,
+which is an alert, not the issue itself.
+
+**Open:** are readings state tellers (and so in Condition), or facts?
+
+### 3b. A fault that comes back
+
+**What SAP does,** as I understand its Plant Maintenance module: each
+occurrence is a new *notification*, coded from catalogues (object part, damage,
+cause, activity). Recurrence is not something anyone says; it is found
+afterwards, by analysts counting codes in reports (time between repairs, damage
+analysis). In practice the notification usually closes when its work order is
+technically complete, so *work done* stands in for *fault gone*.
+
+**The opposite:** the person who sees the fault says whether it is the same
+one, at the moment they see it, in plain words, and the app keeps the answer.
+
+- **Raising offers the past.** On *Raise issue*, the app lists this thing's
+  resolved issues, newest first: *This has happened here before: Not pumping
+  (resolved 3 weeks ago). Same again?* **Yes** reopens it; **No** raises a new
+  one. Like search-to-pick, no form.
+- **Three cases, told apart by history, not by codes.**
+  1. *The fix didn't work*: reopened soon after resolving. The resolution was
+     wrong, which is worth knowing about the fix.
+  2. *It failed again the same way*: reopened after a run of good service. The
+     interval is the time between failures for this fault on this thing, read
+     straight from history.
+  3. *Same symptom, different cause*: the raiser says No, or splits it later.
+- **The next person sees what was tried.** A reopened issue lists every job
+  that addressed it, each with what was done and how long it held. That is
+  the question at the pump: *what did they do last time?*
+- **Codes are optional.** Category is the only pick list. An organisation that
+  wants cause codes adds an enum Field; nobody has to code a fault before they
+  can report it.
 
 ### Alternatives considered
 
 | Option | Against |
 | --- | --- |
+| **Drawn on the header card** (the second draft) | the header is the thing itself; its condition is a layer of its own (§3a) |
+| **A fold in Node Details** | Details sits behind ⋮; an open breakdown should be seen without asking |
 | **Issue as a node-like record** (the first draft's option D) | an issue is not a thing; it would put a non-material node in the tree beside the pumps |
 | **A text Field named for the category** | no state, so closing means deleting; nowhere to show it apart from lasting facts |
 | **One "Issues" list Field per thing** (a list of open issues as its value) | lean, but a job cannot link to one item in a list, and a returning fault has no identity |
@@ -146,7 +194,6 @@ like any Field. What makes it more than a text field:
 - `issue` composes `OwnValue` with a structured value (category + statement +
   state). The value shape needs a SPEC entry, the way `internal-link`'s target
   has one.
-- The header region is new chrome (ISSUES #20's region half).
 - An `internal-link` targeting a Field is unsettled (LATER → *Is a Field a legal
   `internal-link` target?*). *Addresses →* makes it a yes for `issue` at
   least.
@@ -185,11 +232,11 @@ new-entry row, filters).
 
 ### issue
 
-See §3. **Placement:** inline, drawn in the header region while open.
+See §3. **Placement:** inline, in the Condition section while open.
 **Status: open.**
 
-No `issues` lens: open issues are on each thing's header, and all issues past
-and present are a Logbook filter.
+No `issues` lens: open issues are in each thing's Condition section, and all
+issues past and present are a Logbook filter.
 
 ### job (unchanged kind, richer defaults)
 
@@ -246,8 +293,8 @@ Ordinary `internal-link` Fields from the pack.
   available), set by hand. Raising a Breakdown **offers** to set the thing to
   Not available. Nothing sets it automatically; a person's call is the honest
   record.
-- **Open issues show up the tree** as a count with the worst category on each
-  ancestor's header, beside that ancestor's own issue strip.
+- **Open issues show up the tree** as a small count with the worst category on
+  each ancestor's header: an alert badge, not the issues themselves.
 
 **An option, possibly overcomplicated:** the count stops climbing at the first
 ancestor that has its own Availability Field, so the person who owns that status
@@ -274,10 +321,11 @@ from. A manager's report on a person reads the same query (§1.7).
 
 ## 8. Open questions
 
-1. §3: is `issue` a field kind with a header region, as proposed?
-2. Who may resolve an issue: anyone, the raiser, or the raiser confirming a fix?
-3. Is severity separate from category, or does category carry it?
-4. Can someone without an account raise an issue (a QR code on the pump)?
-5. Is *when it happened* on a log entry a Field or a column?
-6. Which events does the Logbook show by default? Every field edit, or only
+1. §3: is `issue` a field kind in a Condition section, as proposed?
+2. §3a: are readings in Condition, or facts?
+3. Who may resolve an issue: anyone, the raiser, or the raiser confirming a fix?
+4. Is severity separate from category, or does category carry it?
+5. Can someone without an account raise an issue (a QR code on the pump)?
+6. Is *when it happened* on a log entry a Field or a column?
+7. Which events does the Logbook show by default? Every field edit, or only
    notes, issues and jobs, with edits one filter away?
