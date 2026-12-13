@@ -1,7 +1,8 @@
-# DRAFT — Work Records: Logbook, Issues, Jobs, Alerts
+# DRAFT — Work Records: Logbook, Issues, Jobs, Checklists, Alerts
 
 **A working draft, not the spec.** Started 2026-12-12 to hash out how the app
-records work; revised 2026-12-13 from the user's comments on the doc copy. Nothing
+records work; revised 2026-12-13 from the user's comments on the doc copy, then
+simplified (the Logbook holds only what people write) and given checklists. Nothing
 here is settled until it moves into SPECIFICATION.md (the framework and UX) and
 ELEMENT-MODEL.md (the kinds), and this file is then deleted. Where it disagrees
 with those files, they win.
@@ -35,24 +36,28 @@ the user has settled in discussion.
    | **Issue** | present | *this is wrong* (or *needed*) | a field on the thing | the thing is OK again |
    | **Job** | future | *this is to be done* | a node | the work is done |
 
-5. **The Logbook tells what people did; history keeps everything.** *(Decided.)*
-   Every write is in history, for anyone who needs archaeology. The Logbook is
-   the readable account: it shows people's acts, groups a burst of small edits
-   into one line, and hides the rest behind a filter. It doesn't have to show
-   every write, as long as what it shows is rational.
+5. **The Logbook holds what people write; history holds everything.**
+   *(Decided.)* The Logbook is human entries only: notes, observations, photos,
+   submitted checklists. Every write is in history, and a report lens over
+   history shows the event stream to whoever wants it.
 6. **Evidence goes where people will look for it.** A photo or a note can be
    attached to the issue itself, or to a log entry. *(Decided: an issue must be
    able to hold a photo.)*
 7. **Offered, never forced.** *(Decided; PRD principle 13.)* Sections, categories,
-   the job pack and the alert marks below are what the starter pack suggests. An
-   organisation can change or drop any of them.
-8. **Reports may be about people, and should be complete.** Managers will report
+   the job pack, checklists and the alert marks below are what the starter pack
+   suggests. An organisation can change or drop any of them.
+8. **No loose checkboxes.** A tick on its own invites the worst habits: an *I
+   read the Risk Assessment* box on a machine. Ticks live in checklists, and a
+   checklist is run as a job (§5), so every tick belongs to a piece of work, a
+   person and a date. *(Proposed; the user's concern.)* Physical observations
+   that are yes/no are readings, which record who looked and when.
+9. **Reports may be about people, and should be complete.** Managers will report
    on people; the app does not stop them. It makes sure a report about a person
    can show *everything* they did (edits, log entries, issues resolved), not only
    the jobs they closed. *"23 edits, 45 log entries, 2 jobs closed."* *"I fixed
    every fault. You didn't raise jobs for them."* The full report makes that
    point for them.
-9. **A job is not an edit request.** Making a job only to get someone to edit the
+10. **A job is not an edit request.** Making a job only to get someone to edit the
    app is the record wagging the work. A job is real-world work. The app's help
    text should teach this; it has no home yet.
 
@@ -60,36 +65,24 @@ the user has settled in discussion.
 
 ## 2. The Logbook
 
-A Logbook is the list of **events** at or below a node, newest first, with
-filters. It is a query, not a container. *(Decided: direction.)* Two sources
-feed it:
+**A Logbook holds what people write about a thing and everything below it,
+newest first.** *(Decided 2026-12-13.)* Notes, observations (*checked, all
+fine*, *smells of burning*), photos, and submitted checklists (§5). Nothing is
+added to it automatically.
 
-- **History.** Every edit already writes an `ElementHistory` row (who, what,
-  when, before and after).
-- **Log entries.** What someone says that changed no field: *checked, all fine*,
-  *smells of burning*, a photo, a note.
+- **The event stream is a report lens, not the Logbook.** "Every change below
+  here, last week" is a lens over history (SPEC → *Lenses → Reports*), on
+  someone's view or in the tree. It needs the gather over history, which SPEC
+  already names (*Lenses → Anatomy*: a new `SourceSpec` relation, not built).
+- **Issues are raised from the issues surface** (§3.3), not from the Logbook.
+- **Filters** later: by person, date, tag. Few are needed while the Logbook is
+  only human entries.
 
-**An act is one line.** A burst of writes by one person on one record (raising an
-issue, then adding two photos to it) reads as one line: *Dana raised Breakdown:
-not pumping (2 photos)*. Each kind says how its changes read, so rows are
-sentences, not *value changed from null to {…}*. History keeps every write
-separately.
+An earlier draft made the Logbook every event, with bursts of edits grouped
+into one line. It was dropped: grouping needed time windows and act ids, and a
+report lens does the job without them.
 
-**The default shows people's acts.** *(Decided.)* Shown by default: log entries,
-issues raised and resolved, nodes created and deleted, jobs created and done.
-Hidden by default: ordinary field edits. The most important rows are node
-creation and deletion, and issue creation.
-
-**Filters:** a few common sets as buttons at the top (for example *What people
-did* (default), *Issues*, *Jobs*, *Everything*), and a way in to custom filters
-(by kind of event, person, date, Field) and sorts. *(Decided: presets plus
-custom.)*
-
-**Still needed:** a gather over history (SPEC → *Lenses → Anatomy*: a new
-`SourceSpec` relation, not built), the grouping of writes into acts, the
-per-kind sentences, and the filters.
-
-**Status: describe.**
+**Status:** current (the entry gather); **describe** (the history report lens).
 
 ---
 
@@ -147,7 +140,6 @@ readings) can share a section on the Data Card.
 | From | Gesture | Writes |
 | --- | --- | --- |
 | **The issues group** on the card | *+ Raise issue* (category, statement) | the issue |
-| **The Logbook** new-entry row | tick *Raise issue* + category | the note and the issue, linked |
 | **The issue's row** | Tools → *Create job* | a job on the same thing, linked **Addresses →** the issue |
 
 **Raising shows the past first.** Before a new issue is made, the app lists this
@@ -173,7 +165,7 @@ was tried. Category is the only pick list; cause codes are an optional Field.
 
 | Option | Why not (for the first prototype) |
 | --- | --- |
-| **On the header card** | the header is the thing; condition is its own layer. (The header does get **badges**, §6.) |
+| **On the header card** | the header is the thing; condition is its own layer. (The header does get **badges**, §7.) |
 | **A fold in Node Details** | behind ⋮; an open breakdown should be visible without asking |
 | **A node-like record** | an issue is not a thing; it would put a non-material node beside the pumps |
 | **A text Field named for the category** | no state, so closing means deleting |
@@ -211,17 +203,13 @@ photographed. **Composition:** `Children(template: body + tag/flag tails)`.
 readings are added as ordinary fields.
 
 **The row:** a body line; *when* (defaults to now, editable); *who* (from
-`updatedBy`); tags; and one flag, **Raise issue** + category, which also makes
-the issue, linked. Earlier drafts had *About issue…*, *Resolves* and *On job…*
-flags as well; they are dropped for now, because the issue holds its own photos
-and its history already shows when it was resolved.
+`updatedBy`); tags. No flags: issues are raised from the issues surface.
 
 **Status: describe**; **open** (whether *when* is a Field or a column).
 
 ### logbook
 
-The lens, widened to the query of §2. **Status: current** (the entry gather);
-**describe** (history events, grouping, presets, filters).
+Human entries only (§2). **Status: current.**
 
 ### job (unchanged kind, richer defaults)
 
@@ -234,8 +222,8 @@ The lens, widened to the query of §2. **Status: current** (the entry gather);
 **Done** is setting State to Done; its history row is the Logbook event.
 
 **Deliverable** is one row: the statement and its state (not done / done),
-optionally an evidence link. The job's header can show *3 of 4 done*. Checklists
-(future) are the same idea, several to a Field or a node.
+optionally an evidence link. The job's header can show *3 of 4 done*. A
+checklist (§5) is the other common deliverable, often the only one.
 
 **Status:** `job` **current**; the job pack and Deliverable **describe**.
 
@@ -243,13 +231,77 @@ optionally an evidence link. The job's header can show *3 of 4 done*. Checklists
 
 | On | Link | To | Read backwards on the target |
 | --- | --- | --- | --- |
-| log entry | **Raised** (from the *Raise issue* tick) | issue | where it was first reported |
 | job | **Addresses** | issue | the issue's jobs |
 | job | **Lead**, **Participants** | person | a person's jobs |
 
 ---
 
-## 5. Actions on field rows
+## 5. Checklists and scheduled work
+
+**A checklist is run as a job.** *(Proposed 2026-12-13, from the user's lead:
+filling a checklist is a job.)* People say "checklist" for three things, and
+they take three shapes:
+
+| What people mean | Example | Shape |
+| --- | --- | --- |
+| **A check on one thing that stays true** | *Guard fitted* on a lathe | a yes/no **reading**: who looked, when, stale after its interval |
+| **A round across many things** | 30 extinguishers, weekly | a **lens over readings** on those things (the PRD's rounds) *(open: or a job with a checklist, below)* |
+| **A set of checks done together** | the monthly pump check, 12 items | a **checklist**, run as a **job** |
+
+### 5.1 The checklist
+
+- **The template lives in the Library.** *Monthly pump check* is a Definition,
+  non-material and reusable, like a fact type. Its items are its config:
+  pass / fail / not applicable, a number with limits, a short note, a photo.
+  Items exist only inside a checklist (as config-only kinds already do), so
+  there is no loose checkbox to scatter.
+- **A job carries the run.** A `checklist` Field on a job references the
+  template, and its value is the answers. It draws all its items on one card,
+  the job's.
+- **Controls:** *Save* (keep partial answers), *Submit* (answers freeze; offers
+  to set the job Done), *Restart* (clear the answers; history keeps the old
+  ones).
+- **A failed item offers *Raise issue*** on the job's thing, filled in from the
+  item. This is where an inspection turns into an issue.
+- **A submitted run is also a Logbook entry** on the thing: *Monthly pump check
+  — Dana, 3 Dec: 11 pass, 1 fail, 3 not checked*. *(Open: a copy, or a row the
+  Logbook draws from the job.)*
+- **A one-off job can carry one too.** *Replace motor* can have a commissioning
+  checklist as a deliverable.
+
+### 5.2 Scheduled work (PPMs)
+
+- **A schedule is a Field on the thing:** *Monthly pump check: every month,
+  checklist Monthly pump check*. When it falls due, it makes the job, with the
+  checklist attached. Each occurrence is its own job, so history and reports
+  count runs, lateness and results.
+- **Overdue is a signal** (§7.1): a schedule whose job isn't done by its due date
+  signals, so a supervisor can subscribe to staleness. Nobody needs it in a
+  world of people who want to do the job; people who manage will want it.
+- **A run timeout** is the job's due date: a started run not submitted in time is
+  an overdue job.
+
+### 5.3 Keeping it humane
+
+People hate checklists when they're made to tick boxes that don't apply. So:
+*N/A* is always an answer; a partial run can be saved; the fast path is to
+answer the exceptions, then *All others OK*; a submitted run says honestly what
+it holds. Checklists are offered by packs and never required.
+
+### 5.4 Costs
+
+- A `checklist` kind (OwnValue: the answers), its Definition shape (the items as
+  config), and the item kinds, config-only.
+- A `schedule` kind that mints jobs. The first thing in the app that creates
+  records on its own clock, so it needs care offline: two phones must not both
+  mint the same occurrence (a deterministic id per occurrence, like the
+  provisioned lenses).
+
+**Status: open.**
+
+---
+
+## 6. Actions on field rows
 
 Some field kinds carry a state, and changing it is what people come to do:
 resolve an issue, tick a deliverable, set Availability.
@@ -272,13 +324,13 @@ declared by its manifest.
 
 ---
 
-## 6. Badges and alerts
+## 7. Badges and alerts
 
 **Header cards carry badges.** *(Decided: people expect them, and the header has
 room.)* What goes there is the open question, and **the crux is the field kinds
 that send them**, because people add, remove and edit those Fields freely.
 
-### 6.1 Proposed: signals are marked in the Definition
+### 7.1 Proposed: signals are marked in the Definition
 
 A Field **signals** when its value is in a state its Definition marks:
 
@@ -288,6 +340,7 @@ A Field **signals** when its value is in a state its Definition marks:
 | `issue` | a category marked *fault* or *warning*, while Open | Breakdown and Safety Hazard signal; Service Needed doesn't |
 | `number-kv` | outside its alarm limits (already in its config) | Discharge Pressure under 80 psi |
 | reading | stale past its interval | not checked for 40 days |
+| `schedule` | its job not done by the due date | monthly pump check overdue |
 
 This keeps people in charge without a second system. The signal reads the value,
 and people set the value. Status Fields stay user-made, and nothing "bumps" them
@@ -297,7 +350,7 @@ automatically. Raising a Breakdown may *offer* to set Status, but nothing more.
 organisation marks send a signal; the rest are a quiet count. *(Decided: issues
 alone must not set off alerts.)*
 
-### 6.2 Two slots on the header
+### 7.2 Two slots on the header
 
 | Slot | Shows | Bubbles up? |
 | --- | --- | --- |
@@ -308,7 +361,7 @@ How far alerts bubble is open. The simple start is all the way up. Ideas kept
 for later: stop at the first ancestor that has its own Status Field, or let a
 node stop the bubble.
 
-### 6.3 Tap a badge, see the problems
+### 7.3 Tap a badge, see the problems
 
 Tapping the Alerts badge opens a **problems-below lens**. It lists every node
 below with a signalling Field, flattened into one indented list: the node, the
@@ -323,40 +376,48 @@ Subscriptions and channels (push, email) stay in LATER → *Alerts that bubble u
 
 ---
 
-## 7. Depth
+## 8. Depth
 
 - **No job inside a job**, already decided. **But it leaks:** a plain node
   inside a job gets its own Jobs lens, so job → node → job can be made (ISSUES
   #83). Proposed: a node inside a job grows no lenses.
 - **An issue holds only attachments** (field kinds), never nodes, jobs or
-  issues. An entry that raises an issue raises it on the *thing*.
+  issues.
+- **A checklist is not a node** and holds no records; its items exist only
+  inside it (§5).
 - **Projects are not deep jobs.** A project is a `picked-lens` over the jobs it
   covers.
 - **Circular links are fine.** Links are references, not ownership.
 
 ---
 
-## 8. A person's activity
+## 9. A person's activity
 
 The Logbook scoped to a **person** instead of a place: their acts, links pointing
 at them (`linksTo`, already built, which is how a *mention* works), and later
 edits to something they wrote. It lives in My Maintenance App, belongs to that
 person, and is where notifications would come from. A manager's report on a
-person reads the same query (principle 8).
+person reads the same query (principle 9).
 
 **Status: describe** (§2's query with another scope).
 
 ---
 
-## 9. Open questions
+## 10. Open questions
 
 1. Who may resolve an issue: anyone, the raiser, or the raiser confirming a fix?
 2. Is severity separate from category, or do the *fault* / *warning* marks on
-   categories (§6.1) carry it?
+   categories (§7.1) carry it?
 3. Can someone without an account raise an issue (a QR code on the pump)?
 4. Is *when it happened* on a log entry a Field or a column?
 5. Lockable sections: who locks, and what does a view that tries to remove one
    see? (§3.2)
-6. Does the Issues badge roll up from below, or only the Alerts badge? (§6.2)
-7. How far do alerts bubble? (§6.2)
+6. Does the Issues badge roll up from below, or only the Alerts badge? (§7.2)
+7. How far do alerts bubble? (§7.2)
 8. What word replaces *Need* as the category for something missing? (§3.1)
+9. Is a round a lens over readings, or a job whose checklist spans many things?
+   (§5)
+10. Does a submitted checklist copy into the Logbook, or does the Logbook draw it
+    from the job? (§5.1)
+11. Does a schedule mint the next job when one falls due, or when the last one is
+    done? (§5.2)
