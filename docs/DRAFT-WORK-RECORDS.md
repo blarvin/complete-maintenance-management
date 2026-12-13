@@ -60,6 +60,12 @@ the user has settled in discussion.
 10. **A job is not an edit request.** Making a job only to get someone to edit the
    app is the record wagging the work. A job is real-world work. The app's help
    text should teach this; it has no home yet.
+11. **"How do I…?" Usually: add a field.** *(A loose rule of thumb, 2026-12-13.)*
+   A schedule is an *Every* field; a pause is that field emptied; an issue, a
+   deliverable, a checklist and a status are fields; correcting a mistake is
+   setting a value back. When a new need turns up, try a field (and its
+   Definition in the Library) before a new feature, screen or state. Not every
+   answer is a field, but most are.
 
 ---
 
@@ -340,17 +346,16 @@ People hate checklists when they're made to tick boxes that don't apply. So:
 answer the exceptions, then *All others OK*; a submitted run says honestly what
 it holds. Checklists are offered by packs and never required.
 
-### 5.5 Writing checklists in the Library
+### 5.5 Creating in the Library
 
-*(Proposed 2026-12-13; not yet written anywhere else.)* If a checklist is a
-Library Definition, people should be able to **write one in the Library**, not
-only inside a job. Anyone who can edit can author there with a *+ New*; a
-steward curates (marks *Standard*, retires, converges look-alikes). This makes
-the Library **a place to curate and create**, not only a pool of what's been
-coined elsewhere. SPEC's Library is read-and-preview today (previews are
-write-free), so this needs a line in SPEC → The Library when it lands. It
-probably isn't only checklists: any field Definition (an issue category set, an
-enum's options) could be written there first. *Checklist first* keeps it small.
+*(Decided 2026-12-13; not yet in SPEC.)* **Everything in the Library can be
+created there, except kinds.** A checklist, an enum with its options, an issue
+category set, any field Definition: anyone who can edit can write one in the
+Library with *+ New*, without first coining it on a node or in a job. A steward
+curates (marks *Standard*, retires, converges look-alikes). The Library becomes
+**a place to curate and create**, not only a pool of what's been coined
+elsewhere. Kinds stay fixed in code. SPEC's Library is read-and-preview today
+(previews are write-free), so SPEC → The Library needs this when it lands.
 
 ### 5.6 Costs
 
@@ -360,7 +365,7 @@ enum's options) could be written there first. *Checklist first* keeps it small.
 - An *Every* field kind (interval, fixed gap or calendar; empty means paused)
   and *next due* computed from the last submission wherever jobs are read.
 - A Deliverable whose done is derived from a linked checklist.
-- A *+ New* in the Library, for checklists at least.
+- A *+ New* in the Library for every kind of Definition.
 
 **Status: open.**
 
@@ -633,5 +638,3 @@ of things owning their records.
 14. Do fields need *Move to…* (an issue raised on the wrong thing)? (§10.2)
 15. Do issues need a merge, for two raised offline about the same fault? (§10.2)
 16. Do packs ship report-lens templates for the common slices? (§10.1)
-17. Can any field Definition be written in the Library, or checklists only at
-    first? (§5.5)
