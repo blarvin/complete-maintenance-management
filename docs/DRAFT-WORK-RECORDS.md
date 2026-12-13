@@ -37,8 +37,8 @@ the user has settled in discussion.
    | **Job** | future | *this is to be done* | a node | the work is done |
 
 5. **The Logbook holds what people write; history holds everything.**
-   *(Decided.)* The Logbook is human entries only: notes, observations, photos,
-   submitted checklists. Every write is in history, and a report lens over
+   *(Decided.)* The Logbook is human entries only: notes, observations, photos.
+   Checklists belong to their job. Every write is in history, and a report lens over
    history shows the event stream to whoever wants it.
 6. **Evidence goes where people will look for it.** A photo or a note can be
    attached to the issue itself, or to a log entry. *(Decided: an issue must be
@@ -73,8 +73,9 @@ the user has settled in discussion.
 
 **A Logbook holds what people write about a thing and everything below it,
 newest first.** *(Decided 2026-12-13.)* Notes, observations (*checked, all
-fine*, *smells of burning*), photos, and submitted checklists (§5). Nothing is
-added to it automatically.
+fine*, *smells of burning*) and photos. Nothing is added to it automatically:
+a submitted checklist stays part of its job (§5), not the Logbook. *(Decided
+2026-12-13.)*
 
 - **The event stream is a report lens, not the Logbook.** "Every change below
   here, last week" is a lens over history (SPEC → *Lenses → Reports*), on
@@ -286,8 +287,8 @@ others: a value (the answers), config (the items), and a few controls.
   the old ones).
 - **A failed item offers *Raise issue*** on the job's thing, filled in from the
   item.
-- **A submitted run may also leave a Logbook entry** on the thing: *Monthly pump
-  check — Dana, 3 Dec: 11 pass, 1 fail, 3 not checked*. *(Open.)*
+- **It leaves no Logbook entry.** A checklist is part of its job; the run is
+  found on the job and in the checklist's history. *(Decided 2026-12-13.)*
 
 ### 5.2 Scheduled work (PPMs): a job with an *Every* field
 
@@ -647,14 +648,13 @@ filtered to the client's site.
 8. What word replaces *Need* as the category for something missing? (§3.1)
 9. Is a round a lens over readings, or a job whose checklist spans many things?
    (§5)
-10. Does a submitted checklist leave a Logbook entry? (§5.1)
-11. Should Deliverable rows and a checklist made in the job become one kind, or
+10. Should Deliverable rows and a checklist made in the job become one kind, or
     stay two that link (§5.1)?
-12. Should Availability *Not available* pause an *Every* field by itself, on top
+11. Should Availability *Not available* pause an *Every* field by itself, on top
     of pausing by hand (§5.3)?
-13. Does a job link to the things it produced (a planned Pump 5)? (§10.2)
-14. Do fields need *Move to…* (an issue raised on the wrong thing)? (§10.2)
-15. Do issues need a merge, for two raised offline about the same fault? (§10.2)
-16. Do packs ship report-lens templates for the common slices? (§10.1)
-17. How is a view sent to someone: a *Send to…* gesture on the view, or a link
+12. Does a job link to the things it produced (a planned Pump 5)? (§10.2)
+13. Do fields need *Move to…* (an issue raised on the wrong thing)? (§10.2)
+14. Do issues need a merge, for two raised offline about the same fault? (§10.2)
+15. Do packs ship report-lens templates for the common slices? (§10.1)
+16. How is a view sent to someone: a *Send to…* gesture on the view, or a link
     in a log entry? (§10.2)
