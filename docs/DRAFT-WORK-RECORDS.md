@@ -259,61 +259,108 @@ others: a value (the answers), config (the items), and a few controls.
 - **Admitted only by a job.** The `checklist` kind appears in the job's children
   allowlist and nowhere else, which is how the *no loose checkboxes* rule is
   enforced: by the allowlist every kind already declares, not by a special case.
-- **The template is a Library Definition**, like any field kind's. A checklist
-  written inside a job coins its Definition in the same motion, the way the Add
-  Surface coins a fact type today, so it is reusable at once. A steward can mark
-  one *Standard*.
-- **It is a deliverable.** A checklist counts toward the job's *3 of 4 done* and
-  is done when submitted; there is no separate Deliverable row pointing at it. A
-  job that is only a checklist has that one deliverable.
+  This limits where a checklist is *run*, not where it is *written* (§5.5).
+- **The template is a Library Definition**, like any field kind's. It can be
+  written in the Library (§5.5) or inside a job, where it coins its Definition in
+  the same motion, the way the Add Surface coins a fact type today. A steward can
+  mark one *Standard*.
+- **A Deliverable row may stand for it.** *(Revised 2026-12-13.)* Some people
+  like every piece of work on the list: *D1 Take oil sample ☐, D2 Change oil
+  filter ☐, D3 Complete checklist XyZ ☐*. A Deliverable's evidence link can point
+  at the checklist on the same job (field link targets are decided, §3.5), and
+  then the Deliverable **ticks itself** when that checklist is submitted, and
+  unticks if the checklist is restarted: its done is read from the checklist,
+  not stored twice. Others will skip the row and let the checklist count on its
+  own. Both work (*offered, never forced*). The job's *3 of 4 done* counts each
+  piece of work once: a checklist with a Deliverable pointing at it counts as
+  that Deliverable.
 - **Controls:** *Save* (keep partial answers), *Submit* (answers freeze; when it
   is the last open deliverable, offers *Mark the job Done?* in the snackbar or as
-  a tick beside Submit), *Restart* (clear the answers; history keeps the old
-  ones).
+  a tick beside Submit), *Restart* (clear the answers for a new run; history keeps
+  the old ones).
 - **A failed item offers *Raise issue*** on the job's thing, filled in from the
   item.
 - **A submitted run may also leave a Logbook entry** on the thing: *Monthly pump
   check — Dana, 3 Dec: 11 pass, 1 fail, 3 not checked*. *(Open.)*
 
-### 5.2 Scheduled work (PPMs): a standing job
+### 5.2 Scheduled work (PPMs): a job with an *Every* field
 
 **A PPM is a job with an *Every* field.** *(Decided direction, 2026-12-13.)*
-Nothing creates anything on a timer. The job stands; its *Every* field (*every
-month*) makes it come due again, the way a reading goes stale.
 
-- **Done means done this period.** A deliverable or checklist counts as done only
-  if it was completed since the current period began. Last month's run stays as it
-  was, in history; this month's card simply reads as not yet done. No reset is
-  written, so nothing syncs and nothing conflicts. The same rule gives *overdue*
-  and *missed 2 runs*.
+- ***Every* is a field kind holding an interval**: *every 30 days*, *every
+  month*, or a calendar date (*every 1 January*, as statutory inspections often
+  need). A schedule is just this field on a job, and it goes stale the way a
+  reading does.
+- **The job is kept, not copied.** It is one ordinary job, opened once and used
+  again every period: not a template, not a copy per run, not a Standard. (Earlier
+  drafts called this a *standing job*; that only meant *the job stays*.) A
+  library *Standard* PPM is a different thing: the checklist Definition the job
+  uses.
+- **Nothing resets, and nothing runs on a timer.** Submitting writes the
+  checklist's value (answers, who, when) as an ordinary history row. The *Every*
+  field never changes. *Next due* is computed when read: the last submission plus
+  the interval (*fixed gap*), or the next calendar date. Nothing is written when a
+  period ends, so nothing syncs and nothing conflicts.
+- **The card shows the last run** until someone starts the next: *Last run 3 Dec,
+  Dana — due again 3 Jan*. A person starts a new run with *Restart*, which is a
+  human write like any other.
 - **Each run is in history.** Twelve monthly runs are twelve submissions in the
   checklist's history, read by a report lens (not built) or one by one in Field
   Details meanwhile.
-- **Fixed gap or calendar.** The *Every* field says whether the next due date
-  counts from the last completion (*a month after it was done*) or from fixed
-  dates (*every 1 January*, as statutory inspections often need).
-- **Overdue is a signal** (§7.1), so a supervisor can subscribe to it.
-- **A run timeout** is the period itself: a run started and not submitted before
-  the period ends is a missed run.
-- **The Jobs list** shows a standing job quietly when it isn't due (*next due 3
-  Jan*) and as open when it is.
+- **Overdue is a signal** (§7.1), so a supervisor can subscribe to it. A run
+  started and not submitted when the next is due reads as *missed*.
+- **The Jobs list** shows the job quietly when it isn't due (*next due 3 Jan*)
+  and as open when it is.
 - **Credit goes to the submitter**, not the job's Lead, which stays the same from
   period to period.
 
-### 5.3 Keeping it humane
+### 5.3 Mistakes, early runs and pauses: it's all just values
+
+A submitted checklist, a job marked Done and a status reading are the same thing
+underneath: **a field value, set by a person, kept as a history row.** Nothing is
+"submitted" in a sense that can't be taken back, so the edge cases need no
+features of their own.
+
+- **Submitted in error.** Undo straight away; later, set the value back (or
+  restore the right row from Field Details history). The mistake and its
+  correction both stay in history, which is the honest record. The same goes for
+  a job marked Done too soon, or a reading taken on the wrong pump.
+- **Run any time.** A PPM can be run early; *next due* simply counts from the
+  new run (*fixed gap*) or stays on the calendar date. A job can be reopened by
+  setting State back to Open.
+- **Pause** is setting the *Every* value to empty: no next due, no overdue, no
+  alert. The field reads *paused* rather than vanishing, so it is plain the job
+  is scheduled work that is stopped. To resume, set the interval again, or
+  restore it from the field's history. No pause feature, no pause state.
+
+### 5.4 Keeping it humane
 
 People hate checklists when they're made to tick boxes that don't apply. So:
 *N/A* is always an answer; a partial run can be saved; the fast path is to
 answer the exceptions, then *All others OK*; a submitted run says honestly what
 it holds. Checklists are offered by packs and never required.
 
-### 5.4 Costs
+### 5.5 Writing checklists in the Library
+
+*(Proposed 2026-12-13; not yet written anywhere else.)* If a checklist is a
+Library Definition, people should be able to **write one in the Library**, not
+only inside a job. Anyone who can edit can author there with a *+ New*; a
+steward curates (marks *Standard*, retires, converges look-alikes). This makes
+the Library **a place to curate and create**, not only a pool of what's been
+coined elsewhere. SPEC's Library is read-and-preview today (previews are
+write-free), so this needs a line in SPEC → The Library when it lands. It
+probably isn't only checklists: any field Definition (an issue category set, an
+enum's options) could be written there first. *Checklist first* keeps it small.
+
+### 5.6 Costs
 
 - A `checklist` kind (OwnValue: the answers; config: the items) and the item
   kinds, config-only. The items' authoring can reuse the *+ Add option* rows the
   enum config already has.
-- An *Every* field kind (interval + fixed-gap-or-calendar), and the *done this
-  period* rule wherever deliverables and checklists are read.
+- An *Every* field kind (interval, fixed gap or calendar; empty means paused)
+  and *next due* computed from the last submission wherever jobs are read.
+- A Deliverable whose done is derived from a linked checklist.
+- A *+ New* in the Library, for checklists at least.
 
 **Status: open.**
 
@@ -358,7 +405,7 @@ A Field **signals** when its value is in a state its Definition marks:
 | `issue` | a category marked *fault* or *warning*, while Open | Breakdown and Safety Hazard signal; Service Needed doesn't |
 | `number-kv` | outside its alarm limits (already in its config) | Discharge Pressure under 80 psi |
 | reading | stale past its interval | not checked for 40 days |
-| *Every* (on a job) | not done this period | monthly pump check overdue |
+| *Every* (on a job) | past next due, not paused | monthly pump check overdue |
 
 This keeps people in charge without a second system. The signal reads the value,
 and people set the value. Status Fields stay user-made, and nothing "bumps" them
@@ -435,9 +482,9 @@ organisation with no pack: no Definitions, no categories, no lenses.
 Deliverable kind, name, statement, Create (5) → two more, picking the coined
 Definition (4 each). **About 21 moves; about 14 with a job pack.**
 *Exposes:* three rows all labelled *Deliverable:*, the same label noise as the
-first real job. A job's deliverables may want to be **one list, written in the
-job**, and that list is a checklist made in the job (§5.1). Deliverables and
-checklists may be one kind.
+first real job. A job's deliverables could instead be **one list, written in the
+job**: a checklist made in the job (§5.1). Both stay possible; Deliverable rows
+can also stand for a checklist and tick themselves (§5.1).
 
 **A checklist PPM (blank).** Open the pump (1) → new job *Monthly pump check*
 (3) → open it (1) → *+*, Checklist kind, name (3) → six items: text, answer kind
@@ -449,9 +496,8 @@ pump costs about 12, picking the same checklist.
 **A job with the company-standard risk checklist.** Open the crane (1) → new
 job (3) → open it (1) → *+*, Checklist kind, show checklists, pick *Lifting
 risk assessment (Standard)*, Create (5). **About 10 moves**, then the run.
-*Exposes:* where did the steward write it? Checklists are admitted only by jobs,
-so today the steward would need a job to coin it in. **The Library may need its
-own *+ New* for checklists** (open question).
+Before that, the steward wrote it in the Library: *+ New*, Checklist, name,
+items, Create, mark *Standard* (§5.5), with no job needed.
 
 **Raise an issue and see an alert (blank).** Open the pump (1) → *+ Raise issue*
 (1) → no past issues to offer → category list is empty: type *Breakdown*, mark
@@ -510,8 +556,9 @@ month the PPM comes round regardless.
 
 **The asset is out of service, and its PPM keeps ringing.** A pump is away for
 three months of overhaul; *Monthly pump check overdue* alerts every month.
-*Exposes:* an *Every* field needs a **pause**, or Availability *Not available*
-should silence it (open question).
+*Answer:* someone empties the *Every* field (paused, §5.3) and restores it
+after the overhaul. Whether Availability *Not available* should also silence it
+by itself is left open.
 
 **A need for something that doesn't exist yet.** On the pump station, raise
 *Need: a fifth pump* (5) → *Create job* (2) → in the station, add *Pump 5* with
@@ -578,12 +625,13 @@ of things owning their records.
 9. Is a round a lens over readings, or a job whose checklist spans many things?
    (§5)
 10. Does a submitted checklist leave a Logbook entry? (§5.1)
-11. Are a job's deliverables and a checklist made in the job one kind? (§10.1)
-12. Does the Library get its own *+ New* for checklists, so a steward can write
-    one without a job? (§10.1)
-13. How does an *Every* field pause: by hand, or when Availability is *Not
-    available*? (§10.2)
-14. Does a job link to the things it produced (a planned Pump 5)? (§10.2)
-15. Do fields need *Move to…* (an issue raised on the wrong thing)? (§10.2)
-16. Do issues need a merge, for two raised offline about the same fault? (§10.2)
-17. Do packs ship report-lens templates for the common slices? (§10.1)
+11. Should Deliverable rows and a checklist made in the job become one kind, or
+    stay two that link (§5.1)?
+12. Should Availability *Not available* pause an *Every* field by itself, on top
+    of pausing by hand (§5.3)?
+13. Does a job link to the things it produced (a planned Pump 5)? (§10.2)
+14. Do fields need *Move to…* (an issue raised on the wrong thing)? (§10.2)
+15. Do issues need a merge, for two raised offline about the same fault? (§10.2)
+16. Do packs ship report-lens templates for the common slices? (§10.1)
+17. Can any field Definition be written in the Library, or checklists only at
+    first? (§5.5)
