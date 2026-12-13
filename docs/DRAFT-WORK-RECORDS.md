@@ -612,6 +612,24 @@ the alerts go; restore brings them back. *Exposes:* Delete may want a warning:
 being its descendants, and its alerts bubble under the new site. A good property
 of things owning their records.
 
+**Tell my manager what I did this week.** *(The user's idea, 2026-12-13.)* The
+other stories have the manager looking; here the field user speaks up first.
+My Maintenance App (1) → my activity lens (§9) (1) → filter: 9–13 Dec (2), under
+Site B (2) → *Save as view*, name *Dana — week 50* (2) → send it to the manager
+(2). **About 10 moves.** Views are already shared (SPEC → *Views*: anyone can use
+any view by name), so sending is only pointing at it: a link to the manager,
+which shows in their activity the way a mention does. *Exposes:* views have no
+*Send to…* yet (open question). The report is the person's own framing, but its
+content is history, so it can't be padded, and the manager can widen the filter
+to see what was left out (principle 9).
+
+**A standing weekly report.** The same view, but the date filter says *last 7
+days* instead of fixed dates. Dana sends it once; the manager keeps it on their
+shelf and opens it on Fridays. **0 moves a week** for either of them. *Exposes:*
+a date filter needs both forms: fixed, for a report that should stay as sent,
+and rolling, for one that stays live. A contractor can do the same for a client,
+filtered to the client's site.
+
 ---
 
 ## 11. Open questions
@@ -638,3 +656,5 @@ of things owning their records.
 14. Do fields need *Move to…* (an issue raised on the wrong thing)? (§10.2)
 15. Do issues need a merge, for two raised offline about the same fault? (§10.2)
 16. Do packs ship report-lens templates for the common slices? (§10.1)
+17. How is a view sent to someone: a *Send to…* gesture on the view, or a link
+    in a log entry? (§10.2)
