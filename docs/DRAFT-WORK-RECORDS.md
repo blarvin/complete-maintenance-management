@@ -1,13 +1,14 @@
 # DRAFT — Work Records: Logbook, Issues, Jobs, Alerts
 
 **A working draft, not the spec.** Started 2026-12-12 to hash out how the app
-records work. Nothing here is decided until it moves into SPECIFICATION.md (the
-framework and UX) and ELEMENT-MODEL.md (the kinds), and this file is then
-deleted. Where it disagrees with those files, they win.
+records work; revised 2026-12-13 from the user's comments on the doc copy. Nothing
+here is settled until it moves into SPECIFICATION.md (the framework and UX) and
+ELEMENT-MODEL.md (the kinds), and this file is then deleted. Where it disagrees
+with those files, they win.
 
-Kind entries follow ELEMENT-MODEL's shape and status words: `describe`
-(composition settled, build deferred) and `open` (a design question remains).
-**Decided** marks what the user has settled in discussion.
+Kind entries use ELEMENT-MODEL's status words: `describe` (composition settled,
+build deferred) and `open` (a design question remains). **Decided** marks what
+the user has settled in discussion.
 
 ---
 
@@ -19,284 +20,239 @@ Kind entries follow ELEMENT-MODEL's shape and status words: `describe`
    something has to be *said* (raised, planned, handed on), never a gate in
    front of the work.
 2. **Nodes are concrete things.** The app encourages a node for each real,
-   material thing, and gives other shapes (fields, log entries) to less
-   concrete ideas. *(Decided.)* **The one deliberate exception is the job**,
-   kept as a node because it gathers work products: photos, deliverables,
-   sub-nodes. *(Decided.)*
+   material thing, and gives other shapes (fields, log entries) to less concrete
+   ideas. **The one deliberate exception is the job**, kept as a node because it
+   gathers work products: photos, deliverables, sub-nodes. *(Decided.)*
 3. **Records attach to things.** People appear in them as the ones who did,
    raised or took part, never as the record's subject.
-4. **Three tenses.**
+4. **Three tenses.** An issue and a job end differently, which is why they stay
+   separate. A job done while its issue stays open (*fixed, still not pumping*)
+   is the most useful fact in maintenance, and a merged ticket would hide it.
 
    | Record | Tense | Says | Shape | Ends when |
    | --- | --- | --- | --- | --- |
    | **Event** (log entry or edit) | past | *this happened* | a row in the Logbook | never: it stays true |
-   | **Issue** | present | *this is wrong* (or *needed*) | a fact on the thing | the thing is OK again |
+   | **Issue** | present | *this is wrong* (or *needed*) | a field on the thing | the thing is OK again |
    | **Job** | future | *this is to be done* | a node | the work is done |
 
-   An issue and a job end differently, which is why they stay separate. A job
-   done while its issue stays open (*fixed, still not pumping*) is the most
-   useful fact in maintenance, and a merged ticket would hide it.
-5. **Every action is an event.** *(Decided.)* Raising an issue, resolving it,
-   finishing a job and changing a field all appear in the Logbook, whichever
-   surface they were done on.
-6. **Facts stay lean; acts carry the evidence.** The photo of the leak, the
-   note, the meter reading belong to the event that recorded them (a log
-   entry), not to the issue. The issue says *what is wrong*; its events say how
-   anyone knows.
-7. **Reports may be about people, and should be complete.** Managers will report
+5. **The Logbook tells what people did; history keeps everything.** *(Decided.)*
+   Every write is in history, for anyone who needs archaeology. The Logbook is
+   the readable account: it shows people's acts, groups a burst of small edits
+   into one line, and hides the rest behind a filter. It doesn't have to show
+   every write, as long as what it shows is rational.
+6. **Evidence goes where people will look for it.** A photo or a note can be
+   attached to the issue itself, or to a log entry. *(Decided: an issue must be
+   able to hold a photo.)*
+7. **Offered, never forced.** *(Decided; PRD principle 13.)* Sections, categories,
+   the job pack and the alert marks below are what the starter pack suggests. An
+   organisation can change or drop any of them.
+8. **Reports may be about people, and should be complete.** Managers will report
    on people; the app does not stop them. It makes sure a report about a person
-   can show *everything* they did (edits, log entries, issues resolved), not
-   only the jobs they closed. *"23 edits, 45 log entries, 2 jobs closed."*
-   *"I fixed every fault. You didn't raise jobs for them."* The full report
-   makes that point for them.
-8. **A job is not an edit request.** Making a job only to get someone to edit
-   the app is the record wagging the work. A job is real-world work. The app's
-   help text should teach this; it has no home yet.
+   can show *everything* they did (edits, log entries, issues resolved), not only
+   the jobs they closed. *"23 edits, 45 log entries, 2 jobs closed."* *"I fixed
+   every fault. You didn't raise jobs for them."* The full report makes that
+   point for them.
+9. **A job is not an edit request.** Making a job only to get someone to edit the
+   app is the record wagging the work. A job is real-world work. The app's help
+   text should teach this; it has no home yet.
 
 ---
 
-## 2. The Logbook is a query
+## 2. The Logbook
 
-*(Decided: direction.)* A Logbook is the sequential list of **every event** at
-or below a node, user-made and otherwise, filterable. It is a query, not a
-container. Two sources feed it:
+A Logbook is the list of **events** at or below a node, newest first, with
+filters. It is a query, not a container. *(Decided: direction.)* Two sources
+feed it:
 
 - **History.** Every edit already writes an `ElementHistory` row (who, what,
-  when, before and after). Raising an issue, resolving one, a job's state
-  changing, a field changing: all of it is already recorded there.
-- **Log entries.** What someone says that is not an edit: *checked, all fine*,
-  *noticed a smell of burning*, a photo, a note. A `log-entry` is the record of
-  an act that changed no field.
+  when, before and after).
+- **Log entries.** What someone says that changed no field: *checked, all fine*,
+  *smells of burning*, a photo, a note.
 
-So **an action never writes two records to get into the Logbook.** Raising an
-issue from the issue surface writes the issue; its history row is the event.
-Raising one from the Logbook's new-entry row writes the note *and* the issue,
-linked, because the note had something to say (and may carry a photo).
+**An act is one line.** A burst of writes by one person on one record (raising an
+issue, then adding two photos to it) reads as one line: *Dana raised Breakdown:
+not pumping (2 photos)*. Each kind says how its changes read, so rows are
+sentences, not *value changed from null to {…}*. History keeps every write
+separately.
 
-What the Logbook still needs:
+**The default shows people's acts.** *(Decided.)* Shown by default: log entries,
+issues raised and resolved, nodes created and deleted, jobs created and done.
+Hidden by default: ordinary field edits. The most important rows are node
+creation and deletion, and issue creation.
 
-- A gather over history (SPEC → *Lenses → Anatomy*: "a gather over history is a
-  new `SourceSpec` relation", not built).
-- **Event rows that read as sentences**, not raw history: *Dana raised
-  Breakdown: not pumping*, not *value changed from null to {…}*. Each kind
-  says how its changes read (a small manifest hook).
-- **Filters**: by kind of event (notes, issues, jobs, field changes), by
-  person, by date. The default probably hides plain field edits and shows the
-  rest.
+**Filters:** a few common sets as buttons at the top (for example *What people
+did* (default), *Issues*, *Jobs*, *Everything*), and a way in to custom filters
+(by kind of event, person, date, Field) and sorts. *(Decided: presets plus
+custom.)*
 
-**Status: describe** (the history gather and filters are Lenses work already in
-SPEC).
+**Still needed:** a gather over history (SPEC → *Lenses → Anatomy*: a new
+`SourceSpec` relation, not built), the grouping of writes into acts, the
+per-kind sentences, and the filters.
+
+**Status: describe.**
 
 ---
 
-## 3. What is the Issue surface?
+## 3. Issues
 
-**An issue is a fact about a thing, so it is field-like, not a node.**
-*(Decided: not node-like. The shape below is proposed.)*
+**An issue is a field-like fact about a thing, not a node.** *(Decided:
+2026-12-13, the shape to prototype first, because it uses what exists.)*
 
-### Proposed: `issue`, a field kind in a Condition section
+### 3.1 The `issue` field kind
 
-Each issue is one inline Element on the thing it is about, minted on that node
-like any Field. What makes it more than a text field:
+Each issue is one Element on the thing it is about, minted on that node like any
+Field.
 
-- **Its value is structured:** category, a short statement (*not pumping*), and
-  state (Open, Resolved). Category options come from an organisation-owned
-  Definition: Breakdown, In Service Fault, Remedial, Service Needed, Safety
-  Hazard, Request.
-- **It sits in the Data Card's Condition section** (§3a), with the other
-  Fields that tell the thing's state, apart from its lasting facts like *Rated
-  Flow*. *(Decided: not on the header.)*
-- **Resolving is editing its value, never deleting.** State is part of the
-  value, so resolving is the ordinary edit: double-tap the row, pick
-  *Resolved*. The snackbar says *Resolved · Undo*. The row leaves the
-  section because the section shows open issues only, and appears in *Past
-  issues*. Delete stays what it is everywhere: for a mistake (an issue raised
-  on the wrong thing), restorable like any Field. See §4a.
-- **Its Field Details are its story.** The History band shows raised, resolved,
-  reopened, each with who and when. *Linked from* (today a Node Details band;
-  it would need to appear on Field Details too) lists the jobs that address it
-  and the log entries about it.
-- **A fault that comes back** reopens the same issue when the person raising it
-  says it's the same fault (§3b).
+- **Value:** category, a short statement (*not pumping*), and state (Open,
+  Resolved). Categories come from an organisation-owned Definition. Starter
+  pack: Breakdown, In Service Fault, Remedial, Service Needed, Safety Hazard,
+  and **Need** (something missing rather than broken: *the station needs a fifth
+  pump*, a project to organise). *Need* is a placeholder word.
+- **Attachments.** An issue can hold photos and notes. They are its children,
+  field kinds only (no nodes, jobs or issues), shown in its Field Details, not on
+  the Data Card row. *(Decided: needed.)*
+- **Resolving is editing the value, never deleting.** Double-tap the row, pick
+  *Resolved*; the snackbar says *Resolved · Undo*. The row leaves the open list
+  and appears under *Past issues*. Delete stays for mistakes (an issue on the
+  wrong thing), restorable like any Field.
+- **Field Details are its story.** History shows raised, resolved and reopened,
+  with who and when. *Linked from* lists the jobs that address it. (Today
+  *Linked from* is only on Node Details; it would come to Field Details.)
 
-### Where it is made
+### 3.2 Where issues sit on the card
+
+A node shows **the thing** (header), **facts** (Data Card), and its
+**condition**. Fields that tell state (Status, Availability, open issues,
+readings) can share a section on the Data Card.
+
+- **The starter pack puts the section last**, after the static facts (nameplate
+  first), with readings and then issues at its end. *(The user's preference;
+  packs and views can rearrange it.)*
+- **A section is a view rule** (SPEC → *Views*, step 5): a `group` label on the
+  Definitions, carried by the starting view. That makes it removable by any view.
+  **Lockable sections**, and packs that ship a view with the section in it, are
+  the answers in sight. *(Open.)*
+- **Prototype:** views aren't built yet (ISSUES #19), so the prototype draws open
+  issues as a fixed group at the bottom of the Data Card, keyed on the kind. That
+  is the "default the section from the kind" idea already in LATER → *Sections*.
+- **Past issues, behind one chevron.** The last row of the group, folded: *Past
+  issues (12)*. Opened, it lists resolved issues newest first, with when raised,
+  when resolved, and how often each came back. It's a lens over this node's
+  `issue` Fields with state Resolved, so it needs a lens that filters by a value
+  (SPEC → *Lenses → Anatomy*, Filters: not built).
+- **Readings go where the organisation puts them.** *(Decided.)*
+
+### 3.3 Raising, and a fault that comes back
 
 | From | Gesture | Writes |
 | --- | --- | --- |
-| **The Condition section** | *+ Raise issue* (category, statement) | the issue |
+| **The issues group** on the card | *+ Raise issue* (category, statement) | the issue |
 | **The Logbook** new-entry row | tick *Raise issue* + category | the note and the issue, linked |
-| **A log entry** about an open issue | tick *Resolves* | the note, and sets the issue Resolved |
-| **The issue's row** | its Tools → *Resolve* / *Create job* | the change (or the job) |
+| **The issue's row** | Tools → *Create job* | a job on the same thing, linked **Addresses →** the issue |
 
-*Create job* makes a job on the same thing, named from the issue, with an
-**Addresses →** link to the issue filled in.
+**Raising shows the past first.** Before a new issue is made, the app lists this
+thing's past issues: *This has happened here before: Not pumping (resolved 3
+weeks ago). Same again?* **Yes** reopens it; **No** raises a new one. Searching
+what's known before adding something is already how the app works
+(search-to-pick, convergence).
 
-### 3a. The Condition section
+The person who sees the fault says whether it is the same one, when they see it.
+That is the opposite of SAP, where (as I understand its Plant Maintenance module)
+each occurrence is a new coded notification, and recurrence is found afterwards
+by analysts counting codes. History then tells three cases apart:
 
-A node shows three layers: **the thing** (its header), **facts** about it
-(Data Card), and its **condition**: the state it is in now. Many Fields
-tell state (Status, Availability, open issues, readings), so they can share
-a section heading on the Data Card, **Condition**, at the top.
+1. **The fix didn't work:** reopened soon after resolving.
+2. **It failed again the same way:** reopened after good service. The gap is the
+   time between failures for this fault on this thing.
+3. **Same symptom, different cause:** the raiser says No.
 
-**Offered, never forced.** *(Decided.)* Condition is what the starting pack
-suggests, not a rule of the app. An organisation, or one person in their own
-view, can rename it, empty it, or never use it. The same goes for everything a
-pack brings (Fields, node templates, words, `Type Of` labels, lens templates):
-the app ships good defaults and expects some people to find a better way.
+A reopened issue lists every job that addressed it, so the next person sees what
+was tried. Category is the only pick list; cause codes are an optional Field.
 
-This needs no new mechanism. A section is already a view rule: children with
-the same `group` label fold under one heading (SPEC → *Views*, step 5). The
-starting view, a house standard, carries `definition`-scoped rules putting the
-Issue, Status and Availability Definitions in group *Condition*, position
-`top`. Anyone can fork the view and move things, and a Field the pack didn't
-think of joins the section by the same gesture. It waits on views being
-built (ISSUES #19).
+### 3.4 Alternatives considered
 
-The section shows open issues only. Folded, its heading can carry a count
-(*Condition · 1 open*). The header still gets the small bubbling badge of §6,
-which is an alert, not the issue itself.
-
-**Past issues, behind one chevron.** Last in the section, a folded row: *Past
-issues (12)*. Opened, it lists this thing's resolved issues, newest first, each
-with when it was raised and resolved and how often it has come back. Tapping one
-opens its Field Details: its history and the jobs that addressed it. This is a
-lens (every `issue` on this node, state Resolved), the same list *Raise issue*
-searches first (§3b). It needs a lens that filters by a Field's value (SPEC →
-*Lenses → Anatomy*, Filters: not built).
-
-**Readings go where the organisation puts them.** *(Decided.)* A reading is a
-fact about the thing *and* a sign of its state; the pack may suggest Condition,
-and nothing makes it so.
-
-### 3b. A fault that comes back
-
-**What SAP does,** as I understand its Plant Maintenance module: each
-occurrence is a new *notification*, coded from catalogues (object part, damage,
-cause, activity). Recurrence is not something anyone says; it is found
-afterwards, by analysts counting codes in reports (time between repairs, damage
-analysis). In practice the notification usually closes when its work order is
-technically complete, so *work done* stands in for *fault gone*.
-
-**The opposite:** the person who sees the fault says whether it is the same
-one, at the moment they see it, in plain words, and the app keeps the answer.
-
-- **Raising offers the past.** *Search what's known before adding something
-  new* is already how the app works (search-to-pick, convergence). On *Raise
-  issue*, the app first lists this thing's past issues (the *Past issues* lens
-  of §3a), newest first: *This has happened here before: Not pumping
-  (resolved 3 weeks ago). Same again?* **Yes** reopens it; **No** raises a new
-  one. Like search-to-pick, no form.
-- **Three cases, told apart by history, not by codes.**
-  1. *The fix didn't work*: reopened soon after resolving. The resolution was
-     wrong, which is worth knowing about the fix.
-  2. *It failed again the same way*: reopened after a run of good service. The
-     interval is the time between failures for this fault on this thing, read
-     straight from history.
-  3. *Same symptom, different cause*: the raiser says No, or splits it later.
-- **The next person sees what was tried.** A reopened issue lists every job
-  that addressed it, each with what was done and how long it held. That is
-  the question at the pump: *what did they do last time?*
-- **Codes are optional.** Category is the only pick list. An organisation that
-  wants cause codes adds an enum Field; nobody has to code a fault before they
-  can report it.
-
-### Alternatives considered
-
-| Option | Against |
+| Option | Why not (for the first prototype) |
 | --- | --- |
-| **Drawn on the header card** (the second draft) | the header is the thing itself; its condition is a layer of its own (§3a) |
-| **A fold in Node Details** | Details sits behind ⋮; an open breakdown should be seen without asking |
-| **Issue as a node-like record** (the first draft's option D) | an issue is not a thing; it would put a non-material node in the tree beside the pumps |
-| **A text Field named for the category** | no state, so closing means deleting; nowhere to show it apart from lasting facts |
-| **One "Issues" list Field per thing** (a list of open issues as its value) | lean, but a job cannot link to one item in a list, and a returning fault has no identity |
-| **An issue is just a log entry marked open** | puts a changing state on a past-tense event |
+| **On the header card** | the header is the thing; condition is its own layer. (The header does get **badges**, §6.) |
+| **A fold in Node Details** | behind ⋮; an open breakdown should be visible without asking |
+| **A node-like record** | an issue is not a thing; it would put a non-material node beside the pumps |
+| **A text Field named for the category** | no state, so closing means deleting |
+| **One "Issues" list Field per thing** | a link *could* point at one item in a list (§3.5), but each issue needs its own history, attachments and reopen count, which a list item doesn't have |
+| **A log entry marked open** | puts a changing state on a past-tense event |
 
-### Costs
+### 3.5 Links that point at fields
 
-- `issue` composes `OwnValue` with a structured value (category + statement +
-  state). The value shape needs a SPEC entry, the way `internal-link`'s target
-  has one.
-- An `internal-link` targeting a Field is unsettled (LATER → *Is a Field a legal
-  `internal-link` target?*). *Addresses →* makes it a yes for `issue` at
-  least.
+**An `internal-link` may target a Field.** *(Decided: yes.)* *Addresses →* on a
+job is the first use. This settles LATER → *Is a Field a legal `internal-link`
+target?*, which is to be updated when this draft lands.
+
+Finer targets are the direction: one item in a list, a Field's value, something
+in its Details, a history row. *(Direction, for LATER.)*
+
+### 3.6 Costs
+
+- `issue` composes `OwnValue` (category + statement + state) **and**
+  `Children` (attachments, field kinds only). The value shape needs a SPEC entry.
 - *Linked from* on Field Details.
+- Field-targeted links (§3.5).
+- The past-issues lens needs value filters.
 
-**Status: open** (the shape above is a proposal).
+**Status: describe** for the shape; **open** in the details above.
 
 ---
 
-## 4. The kinds
+## 4. The other kinds
 
 ### log-entry
 
 **Purpose:** an act that changed no field: something said, seen, checked or
-photographed.
+photographed. **Composition:** `Children(template: body + tag/flag tails)`.
+**Placement:** a row in the Logbook; opens to its details, where photos and
+readings are added as ordinary fields.
 
-**Composition:** `Children(template: body + tag/flag tails)` (as ELEMENT-MODEL
-has it; this draft fills the template in). **Placement:** a row in the Logbook;
-opens to its details, where photos and readings are added as ordinary fields.
+**The row:** a body line; *when* (defaults to now, editable); *who* (from
+`updatedBy`); tags; and one flag, **Raise issue** + category, which also makes
+the issue, linked. Earlier drafts had *About issue…*, *Resolves* and *On job…*
+flags as well; they are dropped for now, because the issue holds its own photos
+and its history already shows when it was resolved.
 
-**The row:** a body line; *when* (defaults to now, editable, because people log
-after the fact); *who* (from `updatedBy`, never typed); tags; and flags that
-act on commit: **Raise issue** + category, **About issue…** (picks an open
-issue on this thing and links to it), **Resolves** (once an issue is picked),
-**On job…** (links to an open job on this thing).
-
-**Status: describe** (the flags); **open** (whether *when* is a Field or a
-column).
+**Status: describe**; **open** (whether *when* is a Field or a column).
 
 ### logbook
 
-The lens, widened from gathering `log-entry` Elements to the query of §2.
-
-**Status: current** (the entry gather); **describe** (events from history, the
-new-entry row, filters).
-
-### issue
-
-See §3. **Placement:** inline, in the Condition section while open.
-**Status: open.**
-
-No `issues` lens: open issues are in each thing's Condition section, and all
-issues past and present are a Logbook filter.
+The lens, widened to the query of §2. **Status: current** (the entry gather);
+**describe** (history events, grouping, presets, filters).
 
 ### job (unchanged kind, richer defaults)
 
-**Purpose:** work to be done to a thing. A node: holds any fields and sub-nodes
-(a node gathering the job's photos, say).
+**Purpose:** work to be done to a thing. A node: holds fields and sub-nodes.
 
-**Born with** (a small *job pack*, every Field optional and deletable):
-**State** (Open, Done), **Due**, **Lead** (→ person), **Participants**
-(→ people), **Deliverables**, and **Addresses** (→ issue) when made from one.
+**Born with** (a small *job pack*, every Field optional): **State** (Open, Done),
+**Due**, **Lead** (→ person), **Participants** (→ people), **Deliverables**, and
+**Addresses** (→ issue) when made from one.
 
-**Done** is setting State to Done. Its history row is the Logbook event, so no
-log entry is needed; one can be added if there's something to say.
+**Done** is setting State to Done; its history row is the Logbook event.
 
-**A Deliverable Field** is one row: the statement and its state (not done /
-done), optionally an evidence link. It replaces the pair of rows used in the
-first real job (*Create Sub Asset*, 2026-12-12). The job's header can then show
-*3 of 4 done* as a count over its own deliverables.
+**Deliverable** is one row: the statement and its state (not done / done),
+optionally an evidence link. The job's header can show *3 of 4 done*. Checklists
+(future) are the same idea, several to a Field or a node.
 
 **Status:** `job` **current**; the job pack and Deliverable **describe**.
 
 ### Links between them
 
-Ordinary `internal-link` Fields from the pack.
-
 | On | Link | To | Read backwards on the target |
 | --- | --- | --- | --- |
-| log entry | **About** / **Resolves** | issue | the issue's story |
-| log entry | **On job** | job | the job's diary |
+| log entry | **Raised** (from the *Raise issue* tick) | issue | where it was first reported |
 | job | **Addresses** | issue | the issue's jobs |
 | job | **Lead**, **Participants** | person | a person's jobs |
 
 ---
 
-## 4a. Actions on field rows
+## 5. Actions on field rows
 
-Some field kinds carry a state, and changing that state is the thing people
-come to do: resolve an issue, tick a deliverable, set Availability. The
-question is where that action lives without new kinds of buttons in the rows.
+Some field kinds carry a state, and changing it is what people come to do:
+resolve an issue, tick a deliverable, set Availability.
 
 **Proposed: the value is the action.** The tap rules already let a kind decide
 what its value does:
@@ -304,75 +260,103 @@ what its value does:
 | Gesture | Today | Issue | Deliverable |
 | --- | --- | --- | --- |
 | **One tap on the value** | a link follows its target; most kinds do nothing | nothing (resolving by accident is too easy) | ticks or unticks it, with *Done · Undo* |
-| **Double-tap on the value** | edit | edit: statement, category, state (*Resolved*) | edit the statement |
-| **Left chevron** | Field Details: History, Config, Tools | the same, and *Linked from* (its jobs and entries) | the same |
+| **Double-tap on the value** | edit | edit: statement, category, state | edit the statement |
+| **Left chevron** | Field Details: History, Config, Tools | the same, plus attachments and *Linked from* | the same |
 | **Tools band** | Delete | *Create job*, then Delete | Delete |
 
-So the rule a user learns stays short: **touch the value to change it; open
-the chevron for everything else.** A kind's own extra actions (*Create job*)
-go in its Tools band, above Delete, declared by the kind's manifest, so the
-chevron stays the one place to look.
-
-A *Remove issue* button near the top of Field Details would work too, but it
-adds a new place for actions, and it says *remove* when the act is *resolve*.
+The rule a user learns: **touch the value to change it; open the chevron for
+everything else.** A kind's own actions go in its Tools band, above Delete,
+declared by its manifest.
 
 **Status: open.**
 
-## 5. Depth
+---
 
-- **No job inside a job**, already decided (ELEMENT-MODEL → *job*). **But it
-  leaks:** a plain node inside a job is provisioned its own Jobs lens, so
-  job → node → job can be made (ISSUES #83). Proposed: a node inside a job
-  grows no lenses.
-- **Issues and log entries hold no records.** An issue is a field; a log entry
-  holds only its own fields. An entry that raises an issue raises it on the
-  *thing*.
-- **Projects are not deep jobs.** A project is a `picked-lens` gathering the
-  jobs it covers; they stay on their things.
+## 6. Badges and alerts
+
+**Header cards carry badges.** *(Decided: people expect them, and the header has
+room.)* What goes there is the open question, and **the crux is the field kinds
+that send them**, because people add, remove and edit those Fields freely.
+
+### 6.1 Proposed: signals are marked in the Definition
+
+A Field **signals** when its value is in a state its Definition marks:
+
+| Kind | What marks a signalling value | Example |
+| --- | --- | --- |
+| `enum-kv` | an option marked *fault* or *warning* in the config | Status: *Out of service* is a fault |
+| `issue` | a category marked *fault* or *warning*, while Open | Breakdown and Safety Hazard signal; Service Needed doesn't |
+| `number-kv` | outside its alarm limits (already in its config) | Discharge Pressure under 80 psi |
+| reading | stale past its interval | not checked for 40 days |
+
+This keeps people in charge without a second system. The signal reads the value,
+and people set the value. Status Fields stay user-made, and nothing "bumps" them
+automatically. Raising a Breakdown may *offer* to set Status, but nothing more.
+
+**Not every issue rings.** Assets always have issues. Only categories the
+organisation marks send a signal; the rest are a quiet count. *(Decided: issues
+alone must not set off alerts.)*
+
+### 6.2 Two slots on the header
+
+| Slot | Shows | Bubbles up? |
+| --- | --- | --- |
+| **Issues** | a quiet count of this thing's own open issues | no *(open)* |
+| **Alerts** | the worst signal here or anywhere below, with a count | yes |
+
+How far alerts bubble is open. The simple start is all the way up. Ideas kept
+for later: stop at the first ancestor that has its own Status Field, or let a
+node stop the bubble.
+
+### 6.3 Tap a badge, see the problems
+
+Tapping the Alerts badge opens a **problems-below lens**. It lists every node
+below with a signalling Field, flattened into one indented list: the node, the
+Field that signals, and the issue it links to, if any. One tap from a site to
+what is wrong under it. The same lens is available from the header menu (*Show
+everything below with a fault*), and it's an ordinary lens: a gather over
+descendants, filtered by signal.
+
+Subscriptions and channels (push, email) stay in LATER → *Alerts that bubble up*.
+
+**Status: open.**
+
+---
+
+## 7. Depth
+
+- **No job inside a job**, already decided. **But it leaks:** a plain node
+  inside a job gets its own Jobs lens, so job → node → job can be made (ISSUES
+  #83). Proposed: a node inside a job grows no lenses.
+- **An issue holds only attachments** (field kinds), never nodes, jobs or
+  issues. An entry that raises an issue raises it on the *thing*.
+- **Projects are not deep jobs.** A project is a `picked-lens` over the jobs it
+  covers.
 - **Circular links are fine.** Links are references, not ownership.
 
 ---
 
-## 6. Alerts and availability
+## 8. A person's activity
 
-**The simple version (proposed first):**
+The Logbook scoped to a **person** instead of a place: their acts, links pointing
+at them (`linksTo`, already built, which is how a *mention* works), and later
+edits to something they wrote. It lives in My Maintenance App, belongs to that
+person, and is where notifications would come from. A manager's report on a
+person reads the same query (principle 8).
 
-- **Availability** is an ordinary `enum-kv` Field (Available, Degraded, Not
-  available), set by hand. Raising a Breakdown **offers** to set the thing to
-  Not available. Nothing sets it automatically; a person's call is the honest
-  record.
-- **Open issues show up the tree** as a small count with the worst category on
-  each ancestor's header: an alert badge, not the issues themselves.
-
-**An option, possibly overcomplicated:** the count stops climbing at the first
-ancestor that has its own Availability Field, so the person who owns that status
-judges whether the station is Degraded or Down. Kept as an idea, not a
-proposal.
-
-This is the near end of LATER → *Alerts that bubble up*, which stays in LATER.
-
-**Status: open.**
+**Status: describe** (§2's query with another scope).
 
 ---
 
-## 7. A person's activity
+## 9. Open questions
 
-The Logbook filtered by **person** instead of place: their edits and entries,
-links pointing at them (`linksTo`, already built, which is how a *mention*
-works), and later edits that change something they wrote. It lives in My
-Maintenance App, belongs to that person, and is where notifications would come
-from. A manager's report on a person reads the same query (§1.7).
-
-**Status: describe** (shape only; it is §2's query with another scope).
-
----
-
-## 8. Open questions
-
-1. §3: is `issue` a field kind in a Condition section, as proposed?
-2. Who may resolve an issue: anyone, the raiser, or the raiser confirming a fix?
-3. Is severity separate from category, or does category carry it?
-4. Can someone without an account raise an issue (a QR code on the pump)?
-5. Is *when it happened* on a log entry a Field or a column?
-6. Which events does the Logbook show by default? Every field edit, or only
-   notes, issues and jobs, with edits one filter away?
+1. Who may resolve an issue: anyone, the raiser, or the raiser confirming a fix?
+2. Is severity separate from category, or do the *fault* / *warning* marks on
+   categories (§6.1) carry it?
+3. Can someone without an account raise an issue (a QR code on the pump)?
+4. Is *when it happened* on a log entry a Field or a column?
+5. Lockable sections: who locks, and what does a view that tries to remove one
+   see? (§3.2)
+6. Does the Issues badge roll up from below, or only the Alerts badge? (§6.2)
+7. How far do alerts bubble? (§6.2)
+8. What word replaces *Need* as the category for something missing? (§3.1)
