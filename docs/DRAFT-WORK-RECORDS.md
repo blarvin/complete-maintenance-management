@@ -250,36 +250,55 @@ they take three shapes:
 
 ### 5.1 The checklist
 
-- **The template lives in the Library.** *Monthly pump check* is a Definition,
-  non-material and reusable, like a fact type. Its items are its config:
-  pass / fail / not applicable, a number with limits, a short note, a photo.
-  Items exist only inside a checklist (as config-only kinds already do), so
-  there is no loose checkbox to scatter.
-- **A job carries the run.** A `checklist` Field on a job references the
-  template, and its value is the answers. It draws all its items on one card,
-  the job's.
-- **Controls:** *Save* (keep partial answers), *Submit* (answers freeze; offers
-  to set the job Done), *Restart* (clear the answers; history keeps the old
+**A checklist is a composite field kind**, no different in principle from the
+others: a value (the answers), config (the items), and a few controls.
+
+- **The only home of a true checkbox.** Its items are config-only kinds (as
+  `compound` already is): pass / fail / not applicable, a tick, a number with
+  limits, a short note, a photo. No item can be added to a node on its own.
+- **Admitted only by a job.** The `checklist` kind appears in the job's children
+  allowlist and nowhere else, which is how the *no loose checkboxes* rule is
+  enforced: by the allowlist every kind already declares, not by a special case.
+- **The template is a Library Definition**, like any field kind's. A checklist
+  written inside a job coins its Definition in the same motion, the way the Add
+  Surface coins a fact type today, so it is reusable at once. A steward can mark
+  one *Standard*.
+- **It is a deliverable.** A checklist counts toward the job's *3 of 4 done* and
+  is done when submitted; there is no separate Deliverable row pointing at it. A
+  job that is only a checklist has that one deliverable.
+- **Controls:** *Save* (keep partial answers), *Submit* (answers freeze; when it
+  is the last open deliverable, offers *Mark the job Done?* in the snackbar or as
+  a tick beside Submit), *Restart* (clear the answers; history keeps the old
   ones).
 - **A failed item offers *Raise issue*** on the job's thing, filled in from the
-  item. This is where an inspection turns into an issue.
-- **A submitted run is also a Logbook entry** on the thing: *Monthly pump check
-  — Dana, 3 Dec: 11 pass, 1 fail, 3 not checked*. *(Open: a copy, or a row the
-  Logbook draws from the job.)*
-- **A one-off job can carry one too.** *Replace motor* can have a commissioning
-  checklist as a deliverable.
+  item.
+- **A submitted run may also leave a Logbook entry** on the thing: *Monthly pump
+  check — Dana, 3 Dec: 11 pass, 1 fail, 3 not checked*. *(Open.)*
 
-### 5.2 Scheduled work (PPMs)
+### 5.2 Scheduled work (PPMs): a standing job
 
-- **A schedule is a Field on the thing:** *Monthly pump check: every month,
-  checklist Monthly pump check*. When it falls due, it makes the job, with the
-  checklist attached. Each occurrence is its own job, so history and reports
-  count runs, lateness and results.
-- **Overdue is a signal** (§7.1): a schedule whose job isn't done by its due date
-  signals, so a supervisor can subscribe to staleness. Nobody needs it in a
-  world of people who want to do the job; people who manage will want it.
-- **A run timeout** is the job's due date: a started run not submitted in time is
-  an overdue job.
+**A PPM is a job with an *Every* field.** *(Decided direction, 2026-12-13.)*
+Nothing creates anything on a timer. The job stands; its *Every* field (*every
+month*) makes it come due again, the way a reading goes stale.
+
+- **Done means done this period.** A deliverable or checklist counts as done only
+  if it was completed since the current period began. Last month's run stays as it
+  was, in history; this month's card simply reads as not yet done. No reset is
+  written, so nothing syncs and nothing conflicts. The same rule gives *overdue*
+  and *missed 2 runs*.
+- **Each run is in history.** Twelve monthly runs are twelve submissions in the
+  checklist's history, read by a report lens (not built) or one by one in Field
+  Details meanwhile.
+- **Fixed gap or calendar.** The *Every* field says whether the next due date
+  counts from the last completion (*a month after it was done*) or from fixed
+  dates (*every 1 January*, as statutory inspections often need).
+- **Overdue is a signal** (§7.1), so a supervisor can subscribe to it.
+- **A run timeout** is the period itself: a run started and not submitted before
+  the period ends is a missed run.
+- **The Jobs list** shows a standing job quietly when it isn't due (*next due 3
+  Jan*) and as open when it is.
+- **Credit goes to the submitter**, not the job's Lead, which stays the same from
+  period to period.
 
 ### 5.3 Keeping it humane
 
@@ -290,12 +309,11 @@ it holds. Checklists are offered by packs and never required.
 
 ### 5.4 Costs
 
-- A `checklist` kind (OwnValue: the answers), its Definition shape (the items as
-  config), and the item kinds, config-only.
-- A `schedule` kind that mints jobs. The first thing in the app that creates
-  records on its own clock, so it needs care offline: two phones must not both
-  mint the same occurrence (a deterministic id per occurrence, like the
-  provisioned lenses).
+- A `checklist` kind (OwnValue: the answers; config: the items) and the item
+  kinds, config-only. The items' authoring can reuse the *+ Add option* rows the
+  enum config already has.
+- An *Every* field kind (interval + fixed-gap-or-calendar), and the *done this
+  period* rule wherever deliverables and checklists are read.
 
 **Status: open.**
 
@@ -340,7 +358,7 @@ A Field **signals** when its value is in a state its Definition marks:
 | `issue` | a category marked *fault* or *warning*, while Open | Breakdown and Safety Hazard signal; Service Needed doesn't |
 | `number-kv` | outside its alarm limits (already in its config) | Discharge Pressure under 80 psi |
 | reading | stale past its interval | not checked for 40 days |
-| `schedule` | its job not done by the due date | monthly pump check overdue |
+| *Every* (on a job) | not done this period | monthly pump check overdue |
 
 This keeps people in charge without a second system. The signal reads the value,
 and people set the value. Status Fields stay user-made, and nothing "bumps" them
@@ -403,7 +421,148 @@ person reads the same query (principle 9).
 
 ---
 
-## 10. Open questions
+## 10. User stories
+
+Paths through the drafted design, to find its holes. **A move** is one tap, one
+pick, or one typed entry (a name and Enter count as one). Counts are rough
+estimates against this draft, not the app today. *Blank* means a new
+organisation with no pack: no Definitions, no categories, no lenses.
+
+### 10.1 The paths asked for
+
+**A job with three work deliverables (blank).** Add the pump (3) → open it (1)
+→ new job in its Jobs card (3) → open the job (1) → first deliverable: *+*,
+Deliverable kind, name, statement, Create (5) → two more, picking the coined
+Definition (4 each). **About 21 moves; about 14 with a job pack.**
+*Exposes:* three rows all labelled *Deliverable:*, the same label noise as the
+first real job. A job's deliverables may want to be **one list, written in the
+job**, and that list is a checklist made in the job (§5.1). Deliverables and
+checklists may be one kind.
+
+**A checklist PPM (blank).** Open the pump (1) → new job *Monthly pump check*
+(3) → open it (1) → *+*, Checklist kind, name (3) → six items: text, answer kind
+(2 each, 12) → Create (1) → *+*, Every kind, name, interval, fixed or calendar,
+Create (6). **About 27 moves.** *Exposes:* authoring the items is most of it;
+a default answer kind (pass / fail / N/A) saves one move an item. The second
+pump costs about 12, picking the same checklist.
+
+**A job with the company-standard risk checklist.** Open the crane (1) → new
+job (3) → open it (1) → *+*, Checklist kind, show checklists, pick *Lifting
+risk assessment (Standard)*, Create (5). **About 10 moves**, then the run.
+*Exposes:* where did the steward write it? Checklists are admitted only by jobs,
+so today the steward would need a job to coin it in. **The Library may need its
+own *+ New* for checklists** (open question).
+
+**Raise an issue and see an alert (blank).** Open the pump (1) → *+ Raise issue*
+(1) → no past issues to offer → category list is empty: type *Breakdown*, mark
+it *fault* (2) → statement (1) → Raise (1). **About 6 moves.** The site's header
+then shows an Alerts badge. *Exposes:* in a blank app the category has to be
+coined at the first raise, and its *fault* mark set then or later by a steward.
+There's no Status field yet, so *offer to set Status* has nothing to offer:
+perhaps *add one?*
+
+**Subscribe to an alert.** Open the site (1) → ⋮ → *Alerts: subscribe* (2) →
+scope: here and below (1) → channel (1). **About 5 moves.** *Exposes:* you
+can't subscribe from the badge, because there is no badge while all is well; so
+subscribing lives in the header menu. Channels are LATER.
+
+**A manager sees every issue and alert on an asset, and where each comes
+from.** Open the site (1) → tap the Alerts badge (1): the problems-below list,
+flattened, each row the node's path, the signalling field and its issue → tap a
+row (1) to reveal it in place. **About 3 moves.** *Exposes:* issues that don't
+signal aren't in that list; the list wants a toggle, *also open issues that
+don't alert* (open question 6).
+
+**Read a Logbook, then other slices of the same asset.** Open the pump (1) →
+expand Logbook (1): human entries, newest first. Slices are report lenses:
+*changes below here, last 7 days*, *issues raised and resolved*, *jobs done*,
+*readings taken*. In a blank app, each one has to be built: *+ Add lens* on the
+view's shelf, source, what it shows, a filter, a name (about 6 moves each).
+*Exposes:* **packs should ship lens templates** for the common slices (*Activity
+of this thing*), making each one about 2 moves.
+
+**The same for a person.** My Maintenance App (1) → Account (1) → *Open my
+record* (1) → their activity lens (1). Someone else: Organisation (1) → the
+person (1) → activity (1). Their open jobs: ⋮ → *Linked from: Lead ← …* (2).
+*Exposes:* "my jobs" is three taps deep; it may want a place of its own in My
+Maintenance App.
+
+### 10.2 Further paths, brainstormed
+
+**Fix it without raising anything.** A technician replaces a seal and writes
+*Replaced seal* in the pump's Logbook (3 moves). No issue, no job. The manager
+sees the work in the Logbook and in the technician's activity. Principle 1 holds.
+
+**The fault comes back.** *+ Raise issue* on the pump → *Happened here before:
+Not pumping (resolved 3 weeks ago). Same again?* → Yes (3 moves). The issue
+reopens, and its history now says *raised 3 times*.
+
+**Two people raise the same fault.** Dana raises *not pumping* at 9:00. At 9:10
+Sam starts to raise one and is shown *Open now: Not pumping (Dana, 10 min ago).
+Same?* → Yes, and adds his photo. *Exposes:* **the raise search must offer open
+issues, not only past ones.** Offline, both can still raise one, and then
+**issues need a merge** (convergence for issues).
+
+**A failed check becomes a job.** In *Monthly pump check*, *Seal dry?* fails (1)
+→ *Raise issue* offered, filled in (2) → on the issue, *Create job* (2) →
+Submit the check as it stands (1). **About 6 moves**, three linked records. Next
+month the PPM comes round regardless.
+
+**The asset is out of service, and its PPM keeps ringing.** A pump is away for
+three months of overhaul; *Monthly pump check overdue* alerts every month.
+*Exposes:* an *Every* field needs a **pause**, or Availability *Not available*
+should silence it (open question).
+
+**A need for something that doesn't exist yet.** On the pump station, raise
+*Need: a fifth pump* (5) → *Create job* (2) → in the station, add *Pump 5* with
+Status *Planned* (5). *Exposes:* the job addresses the issue, but nothing ties
+the job to the node it created. **A job may want a link to the things it
+produced** (open question).
+
+**An issue on the wrong thing.** Raised on Pump 3, meant for Pump 4. Today the
+only way is delete and raise again, losing its photos and history. *Exposes:*
+**fields may need *Move to…*** (open question).
+
+**The steward revises the standard risk checklist.** Definitions are never
+edited in place (they fork), so jobs in flight keep the version they started
+with. *Change… → fix for everyone* (convergence) moves the open ones to the new
+version. Works as specced; worth a test.
+
+**Shift handover.** The incoming supervisor opens the site → *Since yesterday
+6 pm* lens on their shelf (1): log entries and changes below. **2 moves**, if the
+lens exists. *Exposes:* the strongest case for a pack-shipped report lens.
+
+**An audit.** *Every submitted lifting risk assessment on Crane 2 this year, who
+submitted it, and any fails*: a report lens over the checklist's history, with
+filters, printed to PDF. *Exposes:* reports over checklist answers need the
+answers to be readable per item, not as one blob.
+
+**A contractor completes a PPM.** The contractor is a person in the
+organisation; acting as them, they submit the checklist. The run is credited to
+them, not to the job's Lead.
+
+**A manager tries to add an "I read the Risk Assessment" box to a machine.**
+The Add Surface offers no checkbox kind. The nearest is a two-option enum,
+which the app can't prevent. *Exposes:* the rule limits the habit but can't
+remove it; help text has to carry the rest (principle 8).
+
+**Offline conflict on a PPM.** A technician submits the checklist offline at
+10:00. The supervisor marks the job Done from the office at 10:30 without it.
+The technician syncs at noon. Both are in history, the checklist counts as
+submitted, and *Done without the checklist* is visible to anyone who looks.
+Works as designed; worth a test.
+
+**Delete an asset with open issues and a PPM.** Soft delete hides them all and
+the alerts go; restore brings them back. *Exposes:* Delete may want a warning:
+*2 open issues, 1 PPM*.
+
+**Move an asset to another site.** Its issues, jobs, PPM and Logbook go with it,
+being its descendants, and its alerts bubble under the new site. A good property
+of things owning their records.
+
+---
+
+## 11. Open questions
 
 1. Who may resolve an issue: anyone, the raiser, or the raiser confirming a fix?
 2. Is severity separate from category, or do the *fault* / *warning* marks on
@@ -412,12 +571,19 @@ person reads the same query (principle 9).
 4. Is *when it happened* on a log entry a Field or a column?
 5. Lockable sections: who locks, and what does a view that tries to remove one
    see? (§3.2)
-6. Does the Issues badge roll up from below, or only the Alerts badge? (§7.2)
+6. Does the Issues badge roll up from below, or only the Alerts badge? Does the
+   problems-below list show non-alerting issues? (§7.2, §10.1)
 7. How far do alerts bubble? (§7.2)
 8. What word replaces *Need* as the category for something missing? (§3.1)
 9. Is a round a lens over readings, or a job whose checklist spans many things?
    (§5)
-10. Does a submitted checklist copy into the Logbook, or does the Logbook draw it
-    from the job? (§5.1)
-11. Does a schedule mint the next job when one falls due, or when the last one is
-    done? (§5.2)
+10. Does a submitted checklist leave a Logbook entry? (§5.1)
+11. Are a job's deliverables and a checklist made in the job one kind? (§10.1)
+12. Does the Library get its own *+ New* for checklists, so a steward can write
+    one without a job? (§10.1)
+13. How does an *Every* field pause: by hand, or when Availability is *Not
+    available*? (§10.2)
+14. Does a job link to the things it produced (a planned Pump 5)? (§10.2)
+15. Do fields need *Move to…* (an issue raised on the wrong thing)? (§10.2)
+16. Do issues need a merge, for two raised offline about the same fault? (§10.2)
+17. Do packs ship report-lens templates for the common slices? (§10.1)
