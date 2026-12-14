@@ -531,9 +531,12 @@ Whether that replaces the `approval` kind is an open question.
 are where approval happens. Email or push, when channels land (LATER), carry a
 link into the app, not an approve button.
 
-**Not proposed:** holding edits (stays in LATER); routing by the *editor's*
-reporting line, which SPEC describes today. This draft routes by the *thing's*
-Approver; whether both are needed is open.
+**All of these are options.** *(Decided 2026-12-14: the app enables them all.)*
+An organisation can route approval by the *thing's* Approver (above), by the
+*editor's* reporting line (SPEC today), or by a field the approver fills in
+(*Approved by*, §14.2), and use any of them together or none. Whether a view
+shows a waiting field's new value or its last approved one is a view setting.
+**Not proposed:** holding edits (stays in LATER).
 
 ### 10.3 Costs
 
@@ -792,9 +795,323 @@ their phone buzzes only because they chose push for mentions. **3 moves.**
 15. Do packs ship report-lens templates for the common slices? (§12.1)
 16. How is a view sent to someone: a *Send to…* gesture on the view, or a
     mention (§11)? (§12.2)
-17. Is approval routed by the thing's Approver (proposed), the editor's
-    reporting line (SPEC today), or both? (§10.2)
-18. Does a marked *Done* option replace the `approval` kind for sign-offs?
-    (§10.2)
-19. When a field awaits approval, which value do views show by default: the
-    current one (marked) or the last approved one? (§10.1)
+17. Does a marked *Done* option replace the `approval` kind for sign-offs, or
+    do both stay? (§10.2)
+18. Where do job templates live: a job kept in a *Job templates* node and
+    copied, or somewhere else? (§14.9)
+19. Does a job get *Start next run* for its Deliverables, or should PPM tasks
+    always be a checklist? (§14.5)
+
+---
+
+## 14. Appendix: example jobs, drawn as the app would show them
+
+*(Drafted 2026-12-14 at the user's request.)* Every one of these is an ordinary
+`job` node made of the parts above: fields, Deliverables, a checklist, an
+*Every* field, links. Nothing here is a new kind. The differences are the
+options each organisation picks: a starter pack could offer these as starting
+points, and anyone can change them. *Work order*, *Task order*, *PPM* and
+*Project* are values of `Type Of`, not kinds.
+
+Each is shown as it might look part-way through its life, because the states
+teach more than a blank form.
+
+### 14.1 How to read the trees
+
+Drawn in the plain style the user has pondered as a theme: text and a few
+symbols.
+
+```text
+Pump 3 › Jobs ›          where the job lives: in a thing's Jobs lens
+▾ Job: name              a node, open (▸ folded)
+    Label: value         a field
+    Lead: → Dana         a link (to a person, issue, job, organisation)
+    ☐ / ☑ statement      a Deliverable, not done / done
+    ☰ Name  3/5          a checklist and its progress; its items indented:
+        ✓ ✗ – ·          passed / failed / not applicable / not answered
+    ⟳ Every: …           the schedule (§5.2)
+    ⏳ / ✔               awaiting approval / approved (§10)
+    (from Site B)        a value read from above: an inherited Approver
+    ← note               a remark on the drawing, not part of the app
+```
+
+### 14.2 Approval options, across all of them
+
+| Option | How it's set up | Shown as |
+| --- | --- | --- |
+| **None** | nothing marked | plain values |
+| **Approver route** | an option or Definition marked *needs approval*, and an Approver found above (§10.2), or on the job itself | `State: Done ⏳` until approved |
+| **Field route** | an *Approved by* link field that the approver fills in; who and when are in its history | `Approved by: → Lee ✔ 12 Dec` |
+| **Acceptance** | the same two routes, by the requester: an *Accepted by* field, or the job's own Approver set to the requester with *Accepted* marked | `Accepted by: → Kim` |
+
+The field route is lighter but rests on trust: anyone who can edit could fill
+it in. The Approver route is what enforces. Both are offered; an organisation
+can use either, both, or neither.
+
+### 14.3 Work orders
+
+**A breakdown work order, raised from an issue. No approval.**
+
+```text
+Pump 3 › Jobs ›
+▾ Job: Pump 3 not pumping
+    Type Of: Breakdown work order
+    State: Open
+    Addresses: → Issue: Not pumping (Breakdown, open)
+    Lead: → Dana
+    Due: today
+    ☑ Find the cause
+    ☐ Repair
+    ☐ Test run
+    Photo: impeller, blocked          ← added while working
+```
+
+Done on the job doesn't resolve the issue: *fixed, still not pumping* stays
+sayable (principle 4).
+
+**A planned work order, signed off by the usual Approver.**
+
+```text
+Pump 3 › Jobs ›
+▾ Job: Replace mechanical seal
+    Type Of: Work order
+    State: Done  ⏳ awaiting approval
+        Approver: → Site Engineer (from Site B)
+    Addresses: → Issue: Seal weeping
+    Lead: → Dana
+    Participants: → Sam
+    Due: 20 Dec
+    ☑ Isolate and drain
+    ☑ Fit new seal
+    ☑ Test run, no leak
+    Photo: seal fitted
+```
+
+*Options:* an Approver on the job itself instead of inherited; or *Done* not
+marked, and nothing waits.
+
+**A work order with a field sign-off and the requester's acceptance.**
+
+```text
+Workshop › Jobs ›
+▾ Job: Rewire bench lights
+    Type Of: Work order
+    State: Done
+    Requested by: → Kim (Production)
+    Lead: → Sam
+    ☑ Rewire onto the RCD circuit
+    ☑ Test and tag
+    Approved by: → Lee  ✔ 12 Dec
+    Accepted by: →                    ← Kim fills this in when satisfied
+```
+
+### 14.4 Task orders
+
+**A small task order: one task, and a pre-start checklist of the non-task
+things** (risk assessment read, permit, tools, training: what a company puts
+between a person and the work).
+
+```text
+Line 2 › Conveyor 4 › Jobs ›
+▾ Job: Swap drive belt
+    Type Of: Task order
+    State: Open
+    Lead: → Sam
+    ☰ Before you start (Standard)  3/4
+        ✓ Risk assessment RA-114 read
+        ✓ Permit to work issued
+        ✓ Right tools: belt tensioner
+        · Trained on Conveyor 4 lock-out
+    ☐ Swap drive belt
+```
+
+The pre-start ticks live in a checklist on a job, so each belongs to a person,
+a date and a piece of work (principle 8). Nothing stops the belt being swapped
+before the checklist is submitted; history shows the order things were done in.
+
+**A task order that is only a checklist** (a list of tasks, no separate
+Deliverables).
+
+```text
+Line 2 › Jobs ›
+▾ Job: Prepare Line 2 for shutdown
+    Type Of: Task order
+    State: Open
+    Lead: → Kim
+    Due: 23 Dec, 18:00
+    ☰ Shutdown tasks  5/8
+        ✓ Run hoppers empty
+        ✓ Isolate conveyors 1–4
+        ✓ Drain wash-down lines
+        ✓ Lock out the press
+        ✓ Tag the panel
+        · Clean the sensors
+        · Photo of each lock-out
+        · Hand keys to security
+```
+
+### 14.5 PPMs (scheduled work)
+
+**Checklist only.** The commonest PPM: the job is little more than its
+checklist and its schedule.
+
+```text
+Pump 3 › Jobs ›
+▾ Job: Monthly pump check
+    Type Of: PPM
+    ⟳ Every: 1 month after the last run · next due 3 Jan
+    Lead: → Dana
+    ☰ Monthly pump check (Standard)  submitted 3 Dec, Dana · 11 ✓ 1 ✗
+        ✓ Seal dry
+        ✗ Bearing noise   → Issue: Bearing noise
+        ✓ Discharge pressure 92 psi
+        …
+```
+
+**Deliverables and a checklist,** one Deliverable standing for it (§5.1).
+
+```text
+Gearbox 2 › Jobs ›
+▾ Job: Quarterly gearbox service
+    Type Of: PPM
+    ⟳ Every: 3 months after the last run · next due 1 Mar
+    Lead: → Sam
+    ☐ Take oil sample
+    ☐ Change oil filter
+    ☐ Complete the inspection → ☰ Gearbox inspection   ← ticks itself
+    ☰ Gearbox inspection  0/6
+        · …
+```
+
+**No checklist, Deliverables only.**
+
+```text
+Conveyor 4 › Jobs ›
+▾ Job: Grease bearings
+    Type Of: PPM
+    ⟳ Every: 1 week after the last run · next due Mon
+    ☑ Grease drive-end bearings       ← ticked last week
+    ☑ Grease tail-end bearings
+```
+
+*Exposes:* last week's ticks still read ticked. A checklist has *Restart*;
+Deliverables have nothing like it. **Proposed:** the job gets *Start next run*,
+a human write that unticks its Deliverables and restarts its checklist, with
+history keeping the last run. Or: tell people to use a checklist for PPM tasks.
+
+**A statutory inspection: calendar dates, an outside inspector, approval.**
+
+```text
+Site B › Air receiver AR-1 › Jobs ›
+▾ Job: Written-scheme examination
+    Type Of: Statutory inspection
+    ⟳ Every: 14 months from 1 Jan 2026 · next due 1 Mar 2027
+    Contractor: → Acme Inspection Ltd
+    Inspector: → J. Patel (Acme)
+    ☑ Examination done
+    Certificate: AR-1-2026.pdf
+    State: Done  ⏳ awaiting approval
+        Approver: → Site Engineer (from Site B)
+```
+
+**A paused PPM** (§5.3).
+
+```text
+Pump 4 › Jobs ›
+▾ Job: Monthly pump check
+    Type Of: PPM
+    ⟳ Every: paused  (was 1 month; emptied 2 Dec by Lee: pump away for overhaul)
+```
+
+### 14.6 Projects
+
+**With sub-tasks: a job whose Deliverables link to other jobs.** No job inside
+a job: each sub-job lives on its own thing, and the project's Deliverable ticks
+itself when that job is Done, by the same rule as a checklist (§5.1).
+
+```text
+Pump station › Jobs ›
+▾ Job: Pump station upgrade
+    Type Of: Project
+    State: Open    2 of 4 done
+    Addresses: → Issue: Need: a fifth pump
+    Lead: → Lee
+    Due: 31 Mar
+    ☑ → Job: Pour Pump 5 base                  ← ticks itself
+    ☑ → Job: Pull new supply cable
+    ☐ → Job: Fit and commission Pump 5
+    ☐ → Job: Update the P&ID drawings
+
+Pump station › Pump 5 › Jobs ›
+▸ Job: Fit and commission Pump 5
+        Linked from: Deliverable ← Pump station upgrade   ← free, from the link
+```
+
+**Without sub-tasks:** an ordinary job with a long due date, several
+Participants and many Deliverables. It's a project because its `Type Of` says
+so.
+
+**As a lens, with no project job:** a `picked-lens` on the site, or on a
+manager's view shelf, gathering the jobs it covers (§8).
+
+```text
+Site B
+    ▸ Winter readiness   (picked: 6 jobs, 4 done)
+```
+
+### 14.7 External work
+
+**A contractor request: quote approved, work accepted by the requester.**
+
+```text
+Site B › Store roof › Jobs ›
+▾ Job: Repair roof leak over the store
+    Type Of: External work request
+    State: Ordered      ← Requested · Quoted · Ordered · Done · Accepted
+    Requested by: → Kim
+    Contractor: → Top Roofing Ltd
+    Quote: £1,850  ✔ 9 Dec
+        Approver: → Facilities Manager (from Site B)
+    PO number: 4410-221
+    ☐ Repair the leak
+    Photos: before
+    Accepted by: →                    ← Kim, after checking it in the rain
+```
+
+The quote waits for approval because the *Quote* Definition is marked; the work
+is accepted by a field.
+
+**A contractor's PPM.** The same as *Checklist only* above, with *Contractor: →
+Acme Fire Ltd*; the contractor's person submits the checklist and gets the
+credit (§5.2).
+
+### 14.8 Permission before work starts
+
+**A hot-work permit, by a field the approver sets.**
+
+```text
+Boiler house › Jobs ›
+▾ Job: Weld bracket on the flue
+    Type Of: Hot work
+    Permit: Requested    ← Requested · Granted · Closed; Granted is marked
+    Lead: → Sam
+    ☰ Hot work pre-start  0/5
+    ☐ Weld bracket
+    ☰ Fire watch, 60 minutes after  0/3
+```
+
+When the Area Authority sets *Granted*, it's approved as written. If Sam sets it
+instead, it reads *Granted ⏳*. *Exposes:* approve-after records the shortcut
+but doesn't stop it. A hard stop needs held edits (LATER) or access.
+
+### 14.9 What these expose
+
+- **PPM Deliverables need a *Start next run*** (§14.5).
+- **A Deliverable can link to a job**, ticking itself when that job is Done:
+  the same derived rule as a checklist, and it gives projects their sub-tasks
+  without nesting.
+- **Where templates live is open.** The simplest answer is a job kept somewhere
+  (a *Job templates* node) and copied with copy and paste, which already exists
+  for lenses. No template system.
+- **Pre-start checklists can't block work.** That's deliberate (approve after,
+  never hold), and history shows the order.
