@@ -80,6 +80,9 @@ the user has settled in discussion.
    task assignment, and it's there for them (§14), but the app's defaults, its
    order of buttons and its help text lean towards *just do it, and raise what
    you can't* (§3.6).
+13. **Live unless it says so.** *(Proposed 2026-12-14.)* Everyone is always
+   looking through a view, so no view may show a false picture. Anything that
+   isn't the live value says what it is, where it sits (§15).
 
 ---
 
@@ -845,6 +848,8 @@ their phone buzzes only because they chose push for mentions. **3 moves.**
     do both stay? (§10.2)
 18. Where do job templates live: a job kept in a *Job templates* node and
     copied, or somewhere else? (§14.9)
+19. Is there ever an *as at* picture of the whole tree (the plant on 1 Jan), or
+    is the past only ever seen through lenses and history? (§15)
 
 ---
 
@@ -1159,3 +1164,45 @@ but doesn't stop it. A hard stop needs held edits (LATER) or access.
   for lenses. No template system.
 - **Pre-start checklists can't block work.** That's deliberate (approve after,
   never hold), and history shows the order.
+
+---
+
+## 15. Live or not: views can be untidy, never false
+
+*(Proposed 2026-12-14, from the user's question: can a view be false?)* Belongs
+in SPEC → *Views* and *Lenses* when it lands.
+
+**What SPEC already guarantees.** A view only arranges: order, groups, hidden,
+highlighted. It never touches values, names or places ("a view can be untidy,
+never wrong"). So the tree itself can't be falsified by a view. Past values
+appear only in **lenses**, which can show history and filter by a date range,
+a person or a value (SPEC → *Lenses → Anatomy*), and reports are lenses. That
+is where a warped picture could come from, and also the approval display
+(§10), which may show the last approved value instead of the newest.
+
+**Proposed: three rules, all about drawing, none needing a service.**
+
+1. **The tree is always live.** Cards and field rows show current values, in
+   every view. No view rule shows a past value, and no view filters the tree by
+   date. The past is seen through lenses and history, never by changing the
+   cards. That keeps *you are always in a view* safe.
+2. **What isn't live says so where it sits.** A past value never draws without
+   its date: *140 psi · 3 Dec*. A lens filtered by date shows its range in its
+   header: *Changes · 1–7 Dec*. A value is never drawn without its field's
+   label (or a column header). The approval display marks its value: *150
+   (approved) · 160 waiting*.
+3. **What's left out is counted.** Hidden rows already show as *Hidden here
+   (3)* in Node Details; a filtered lens says *12 of 40* and its filters read
+   as words. Omission is the likelier way to mislead than falsehood, so it is
+   always disclosed.
+
+**The view chip.** The current view's name is always on screen (where the
+person badge is, or beside it), so nobody forgets they're looking through one.
+Tapping it shows the view's rules as readable rows, as the Views list already
+does. A shelf lens that isn't live carries its own range label, so the view as
+a whole needs no *non-live* flag: rule 1 means the tree never is.
+
+**Costs:** a date stamp on any non-current value; a range label on filtered
+lenses; *N of M* on filtered lenses; the view chip.
+
+**Status: open.**
