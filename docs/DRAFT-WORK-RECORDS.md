@@ -164,7 +164,7 @@ readings) can share a section on the Data Card.
 | From | Gesture | Writes |
 | --- | --- | --- |
 | **The issues group** on the card | *+ Raise issue* (category, statement) | the issue |
-| **The issue's row** | Tools → *Ask someone* | a note on the issue with a *To:* person (a mention, §11) |
+| **The issue's row** | Tools → *Ask someone* | a one-line log entry on the thing: *To:* a person, *About →* the issue (§3.6) |
 | **The issue's row** | Tools → *Create job* | a job on the same thing, linked **Addresses →** the issue |
 
 **Raising shows the past first.** Before a new issue is made, the app lists this
@@ -208,20 +208,26 @@ in its Details, a history row. *(Direction, for LATER.)*
 
 ### 3.6 Fixing an issue without a job
 
-*(Proposed 2026-12-14, from principle 12.)* The usual way work gets asked for
-needs no job:
+*(Proposed 2026-12-14, from principle 12; revised the same day: this is what
+the Logbook is for.)* The usual way work gets asked for needs no job, and the
+**Logbook** is where asking and telling happen, in brief one-liners with
+mentions and links (§11):
 
 1. Someone **raises** the issue on the thing.
-2. A manager **asks** someone to fix it: *Ask someone* on the issue adds a note
-   with a *To:* (a mention, §11). It shows in that person's activity.
-3. They **fix** it and **resolve** the issue; history says who and when. If
-   they like, they add a note: *Replaced impeller*.
+2. A manager **asks** someone to fix it: *Ask someone* on the issue writes a
+   one-line log entry on the thing: *To: Dana*, *About → Not pumping*, *can you
+   look today?* It shows in Dana's activity.
+3. Dana **fixes** it and **resolves** the issue; history says who and when.
+   Resolving offers **Say what you did**: another one-liner in the Logbook,
+   *About →* the issue, *Cleared blocked impeller*.
 
-Three records, all ordinary: an issue, a note with a mention, a value change.
-How the app nudges this way, with nothing enforced:
+Ordinary records only: an issue, two log entries with links, a value change.
+Work that wants more than a line (photos, parts, time, several steps) is a job,
+and a technician can make one after the fact (*job*, §4). How the app nudges
+this way, with nothing enforced:
 
 - *Ask someone* sits above *Create job* in the issue's Tools.
-- Resolving offers *Say what you did?* (an optional note), never requires it.
+- *Say what you did* is offered on resolving, never required.
 - A person's activity (§9) credits fixes, resolves and facts set, not only jobs
   closed (principle 9).
 - The Jobs lens's empty state says it plainly: *Most work needs no job. Fix it,
@@ -259,13 +265,21 @@ Human entries only (§2). **Status: current.**
 
 ### job (unchanged kind, richer defaults)
 
-**Purpose:** work to be done to a thing. A node: holds fields and sub-nodes.
+**Purpose:** work on a thing, to be done or already done. A node: holds fields
+and sub-nodes.
+
+**A job can be a record of work already done.** *(The user, 2026-12-14.)*
+Technicians often want to record a job they've just done: what, how long,
+which parts, photos. That is the same kind, born *Done*. There may be no
+difference at all between a job I did and a job someone asked me to do; where
+there is one, it is fields (*Requested by*, *Due*, *Approved by*), which is to
+say a template, and an organisation's practice. Example in §14.3.
 
 **Born with** (a small *job pack*, every Field optional): **State** (Open, Done),
 **Due**, **Lead** (→ person), **Participants** (→ people), **Deliverables**, and
 **Addresses** (→ issue) when made from one.
 
-**Done** is setting State to Done; its history row is the Logbook event.
+**Done** is setting State to Done; who and when are in its history.
 
 **Deliverable** is one row: the statement and its state (not done / done),
 optionally an evidence link. The job's header can show *3 of 4 done*. A
@@ -321,10 +335,19 @@ others: a value (the answers), config (the items), and a few controls.
   row and let the checklist count on its own. Both work (*offered, never forced*). The job's *3 of 4 done* counts each
   piece of work once: a checklist with a Deliverable pointing at it counts as
   that Deliverable.
-- **Controls:** *Save* (keep partial answers), *Submit* (answers freeze; when it
-  is the last open deliverable, offers *Mark the job Done?* in the snackbar or as
-  a tick beside Submit), *Restart* (clear the answers for a new run; history keeps
-  the old ones).
+- **Answers save as they're typed,** like every field. There is no *Save*.
+- ***Submit* is a value, not a save.** *(Revised 2026-12-14.)* The checklist's
+  value carries a run state, *open* or *done*; *Submit* sets it to *done*, an
+  ordinary write with who and when in history. It matters only where something
+  reads it: an *Every* field (next due counts from it), a Deliverable that links
+  to it (Submit offers the tick), the job (*Mark the job Done?* when it was the
+  last open piece of work), or an approval mark on *done* (§10). A one-off list
+  with none of those can ignore Submit: its answers are the record.
+- ***Restart*** clears the answers and sets the run state back to *open*; history
+  keeps the last run. Also just a value.
+- **Letting the boss know** is not automatic. It's a mention in the Logbook
+  (*Monthly check done @Lee, one fail*), or the boss subscribes to the overdue
+  signal (§7.1).
 - **A failed item offers *Raise issue*** on the job's thing, filled in from the
   item.
 - **It leaves no Logbook entry.** A checklist is part of its job; the run is
@@ -343,8 +366,9 @@ others: a value (the answers), config (the items), and a few controls.
   drafts called this a *standing job*; that only meant *the job stays*.) A
   library *Standard* PPM is a different thing: the checklist Definition the job
   uses.
-- **Nothing resets, and nothing runs on a timer.** Submitting writes the
-  checklist's value (answers, who, when) as an ordinary history row. The *Every*
+- **Nothing resets, and nothing runs on a timer.** The answers were saved as
+  they were typed; Submitting sets the run state to *done*, an ordinary history
+  row. The *Every*
   field never changes. *Next due* is computed when read: the last submission plus
   the interval (*fixed gap*), or the next calendar date. Nothing is written when a
   period ends, so nothing syncs and nothing conflicts.
@@ -383,7 +407,7 @@ features of their own.
 ### 5.4 Keeping it humane
 
 People hate checklists when they're made to tick boxes that don't apply. So:
-*N/A* is always an answer; a partial run can be saved; the fast path is to
+*N/A* is always an answer; a partial run simply stays as it is; the fast path is to
 answer the exceptions, then *All others OK*; a submitted run says honestly what
 it holds. Checklists are offered by packs and never required.
 
@@ -897,7 +921,24 @@ The field route is lighter but rests on trust: anyone who can edit could fill
 it in. The Approver route is what enforces. Both are offered; an organisation
 can use either, both, or neither.
 
-### 14.3 Work orders
+### 14.3 Work orders, and work already done
+
+**A work record: a job I already did.** Made after the fact, born *Done*. No
+request, no approval; the fields say what the Logbook's one line can't.
+
+```text
+Pump 3 › Jobs ›
+▾ Job: Rebuilt Pump 3 impeller housing
+    Type Of: Work record
+    State: Done
+    Done by: → Dana
+    When: 12 Dec, 09:30–13:00
+    Addresses: → Issue: Not pumping   ← resolved at the same time
+    Parts: impeller (P3-114), housing gasket
+    Photo: worn impeller
+    Photo: rebuilt housing
+    Note: clearance was 2 mm worn; replaced rather than skimmed
+```
 
 **A breakdown work order, raised from an issue. No approval.**
 
@@ -1159,9 +1200,9 @@ but doesn't stop it. A hard stop needs held edits (LATER) or access.
 - **A Deliverable can link to a job.** Marking that job Done offers the tick,
   as a checklist's Submit does; this gives projects their sub-tasks without
   nesting, and without derived values.
-- **Where templates live is open.** The simplest answer is a job kept somewhere
-  (a *Job templates* node) and copied with copy and paste, which already exists
-  for lenses. No template system.
+- **A template is strictly a set of fields.** Where templates live is open; the
+  simplest answer is a job kept somewhere (a *Job templates* node) and copied
+  with copy and paste, which already exists for lenses. No template system.
 - **Pre-start checklists can't block work.** That's deliberate (approve after,
   never hold), and history shows the order.
 
