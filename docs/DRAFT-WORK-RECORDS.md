@@ -60,12 +60,16 @@ the user has settled in discussion.
 10. **A job is not an edit request.** Making a job only to get someone to edit the
    app is the record wagging the work. A job is real-world work. The app's help
    text should teach this; it has no home yet.
-11. **"How do I…?" Usually: add a field.** *(A loose rule of thumb, 2026-12-13.)*
-   A schedule is an *Every* field; a pause is that field emptied; an issue, a
-   deliverable, a checklist and a status are fields; correcting a mistake is
-   setting a value back. When a new need turns up, try a field (and its
-   Definition in the Library) before a new feature, screen or state. Not every
-   answer is a field, but most are.
+11. **"How do I…?" Usually: a field or a lens, not a service.** *(A loose rule
+   of thumb, 2026-12-13/14.)* A schedule is an *Every* field; a pause is that
+   field emptied; an issue, a deliverable, a checklist and a status are fields;
+   correcting a mistake is setting a value back; a problems list, a report and a
+   notification feed are lenses. When a new need turns up, try a field (and its
+   Definition in the Library) or a lens before a new feature, screen or state.
+   Don't add side computation either: no background jobs, no timers, no
+   notification service. Due dates, alerts, approvals and mentions are read from
+   values and history when someone looks. Not every answer is a field or a lens,
+   but most are.
 
 ---
 
@@ -474,14 +478,115 @@ person reads the same query (principle 9).
 
 ---
 
-## 10. User stories
+## 10. Approvals
+
+**What's written so far is little.** PRD §8.3 (Horizon) names *change approval*
+up the reporting line and *sign-off* that records what was signed; PRD open
+question 4 asks which edits wait. SPEC has the pack's `Approver` link as
+groundwork ("nothing resolves or enforces it") and says *approval follows the
+seat*, with holding an edit back "its own design". LATER → *Positions, access and
+approval* item 8 says the same: held edits need a design beside sync.
+ELEMENT-MODEL describes an `approval` kind for sign-off, a reference frozen at
+what was signed.
+
+### 10.1 Proposed: approve after, never hold
+
+*(Proposed 2026-12-14; the user's aim: an organisation controls what becomes the
+lasting record, at a fine grain, easily.)* **Every edit lands at once, as today.
+An edit that needs approval shows as *awaiting approval* until someone approves
+it.** Nothing is held back.
+
+- **Holding edits is the expensive road.** It needs pending writes beside sync,
+  and offline edits make it worse. Approving after needs neither: an offline
+  edit syncs late and waits like any other.
+- **The record stays honest.** *Set pressure changed to 160 by Dana, awaiting
+  approval (was 150)* is true at once. Hiding it would be less true.
+- **The lasting record is a lens, not a second store.** A report, a view or an
+  export can show *approved values only*: for each field, its last approved
+  value. That is how the organisation controls what counts as the record.
+
+### 10.2 Built from what's there
+
+| Need | Answered by | Already exists? |
+| --- | --- | --- |
+| **Which fields need approval** | a mark on the Definition, set by a steward: *Changes need approval*. Finer: one option (*Done* on job State, *Back in service* on Status), or one issue category (resolving a *Safety Hazard*), as the signal marks in §7.1 do | the mark pattern (Standard, fault) |
+| **Where, and who approves** | the `Approver` link on any node, read down the tree, nearest first. It points at a person, or at a position once they land, so it follows the seat | the link is in the pack; inheritance is `SourceSpec` `ancestors/transitive` |
+| **Approving** | a history row on the field: approved, by whom, when, naming the row it approves (ELEMENT-MODEL open question 11's first route) | history rows |
+| **Rejecting** | set the value back (§5.3), with a reason; the rejected row shows struck through with its reason. This answers PRD open question 3 for marked fields | setting a value back |
+| **Telling the approver** | *awaiting approval* is a signal (§7.1): it badges and bubbles, and *Awaiting my approval* is the problems-below lens (§7.3) filtered to it | signals, the lens |
+| **Approving many** | *Approve all* in that lens | a lens action |
+
+**Granularity comes from combining the two marks.** A field waits for approval
+when its Definition (or option, or category) is marked **and** an Approver is
+found above it. *Relief valve set pressures need approval* is one mark in the
+Library; *only on Site B* is one Approver link on Site B. With no Approver
+above, nothing waits (*offered, never forced*). An approver's own edits are
+approved as they're written.
+
+**Sign-off of a whole piece of work** (a job, a checklist run) may be the same
+mechanism: mark job State's *Done* option, and *Done* waits for the supervisor.
+Whether that replaces the `approval` kind is an open question.
+
+**The app comes first.** The mark on the row and the *Awaiting my approval* lens
+are where approval happens. Email or push, when channels land (LATER), carry a
+link into the app, not an approve button.
+
+**Not proposed:** holding edits (stays in LATER); routing by the *editor's*
+reporting line, which SPEC describes today. This draft routes by the *thing's*
+Approver; whether both are needed is open.
+
+### 10.3 Costs
+
+- The *needs approval* mark on Definitions, options and categories.
+- An approve history row (a new `action`, or `observe` with a role), naming the
+  row it approves.
+- The Approver read by inheritance.
+- *Awaiting approval* as a signal; *approved values only* as a lens setting.
+
+**Status: open.**
+
+---
+
+## 11. Mentions
+
+**A mention is a link to a person.** *(Proposed 2026-12-14.)* Today a link to a
+person already shows on their record (*Linked from*, the `linksTo` scan), and
+their activity (§9) reads it.
+
+- **Every link to you lands in your activity**: Lead, Participants, Approver,
+  and a mention. That *is* the in-app notification: a lens over links, not a
+  service.
+- **A mention is a field, not rich text.** A log entry, or a note on an issue,
+  gets a *To:* link field to a person. Typing *@Sam* in the body can be a
+  shortcut that adds it; the body stays plain text.
+- **Push is the listener's choice.** A person may subscribe to their own
+  activity (*push me when I'm mentioned*), on a channel, when channels land.
+  The sender can't force a buzz.
+
+| | Who decides who hears | How often |
+| --- | --- | --- |
+| **Mention** | the sender | once |
+| **Subscription** | the listener | ongoing |
+| **Signal** | the Definition's mark | while the value says so |
+
+**Where:** log entries and issue notes, yes. Status fields and issues
+themselves, no: who should hear about a fault subscribes to its signal, and a
+person who wants to tell someone writes a note with a *To:*. Jobs already have
+Lead and Participants. Sending a view (open question 16) is likely a mention
+too: a note with a *To:* and a link to the view.
+
+**Status: open.**
+
+---
+
+## 12. User stories
 
 Paths through the drafted design, to find its holes. **A move** is one tap, one
 pick, or one typed entry (a name and Enter count as one). Counts are rough
 estimates against this draft, not the app today. *Blank* means a new
 organisation with no pack: no Definitions, no categories, no lenses.
 
-### 10.1 The paths asked for
+### 12.1 The paths asked for
 
 **A job with three work deliverables (blank).** Add the pump (3) → open it (1)
 → new job in its Jobs card (3) → open the job (1) → first deliverable: *+*,
@@ -539,7 +644,7 @@ person (1) → activity (1). Their open jobs: ⋮ → *Linked from: Lead ← …
 *Exposes:* "my jobs" is three taps deep; it may want a place of its own in My
 Maintenance App.
 
-### 10.2 Further paths, brainstormed
+### 12.2 Further paths, brainstormed
 
 **Fix it without raising anything.** A technician replaces a seal and writes
 *Replaced seal* in the pump's Logbook (3 moves). No issue, no job. The manager
@@ -551,7 +656,7 @@ reopens, and its history now says *raised 3 times*.
 
 **Two people raise the same fault.** Dana raises *not pumping* at 9:00. At 9:10
 Sam starts to raise one and is shown *Open now: Not pumping (Dana, 10 min ago).
-Same?* → Yes, and adds his photo. *Exposes:* **the raise search must offer open
+Same?* → Yes, and adds a photo. *Exposes:* **the raise search must offer open
 issues, not only past ones.** Offline, both can still raise one, and then
 **issues need a merge** (convergence for issues).
 
@@ -631,9 +736,38 @@ a date filter needs both forms: fixed, for a report that should stay as sent,
 and rolling, for one that stays live. A contractor can do the same for a client,
 filtered to the client's site.
 
+**A steward sets up approvals.** Library → *Relief valve set pressure* → Tools →
+*Changes need approval* (3). Site B → *+*, Approver, pick *Site Engineer* (4).
+**About 7 moves.** Nothing else waits, anywhere.
+
+**A set pressure is changed.** Dana sets it to 160 (2). The row reads *160,
+awaiting approval (was 150)*; Site B's header shows an Alerts badge. The
+engineer taps it (1) → the row in *Awaiting my approval* → *Approve* (1).
+**2 moves to approve.**
+
+**A typo is rejected.** Dana records 1400 for 140 psi. The engineer taps
+*Reject*, types *should be 140* (2). The value goes back; 1400 stays in history,
+struck through, with the reason. An inspector sees both.
+
+**A job waits for sign-off.** *Done* on job State is marked; Kim marks the job
+Done (1). It reads *Done, awaiting sign-off* until the supervisor approves.
+The Jobs list counts it as done, flagged.
+
+**Offline edits.** A fitter changes three marked fields in a basement with no
+signal. At noon they sync and wait for approval like any others. Nothing
+conflicts, because nothing was held.
+
+**The approver leaves.** The Approver link points at a person who has left, so
+nobody's lens shows the waiting edits. *Exposes:* the Approver should point at
+a position, and a vacant seat with edits waiting should itself signal.
+
+**A mention.** Dana writes in the pump's Logbook *Seal weeping again, @Sam can
+you look Thursday?* (3). The @ adds a *To: Sam* field. Sam's activity shows it;
+their phone buzzes only because they chose push for mentions. **3 moves.**
+
 ---
 
-## 11. Open questions
+## 13. Open questions
 
 1. Who may resolve an issue: anyone, the raiser, or the raiser confirming a fix?
 2. Is severity separate from category, or do the *fault* / *warning* marks on
@@ -643,7 +777,7 @@ filtered to the client's site.
 5. Lockable sections: who locks, and what does a view that tries to remove one
    see? (§3.2)
 6. Does the Issues badge roll up from below, or only the Alerts badge? Does the
-   problems-below list show non-alerting issues? (§7.2, §10.1)
+   problems-below list show non-alerting issues? (§7.2, §12.1)
 7. How far do alerts bubble? (§7.2)
 8. What word replaces *Need* as the category for something missing? (§3.1)
 9. Is a round a lens over readings, or a job whose checklist spans many things?
@@ -652,9 +786,15 @@ filtered to the client's site.
     stay two that link (§5.1)?
 11. Should Availability *Not available* pause an *Every* field by itself, on top
     of pausing by hand (§5.3)?
-12. Does a job link to the things it produced (a planned Pump 5)? (§10.2)
-13. Do fields need *Move to…* (an issue raised on the wrong thing)? (§10.2)
-14. Do issues need a merge, for two raised offline about the same fault? (§10.2)
-15. Do packs ship report-lens templates for the common slices? (§10.1)
-16. How is a view sent to someone: a *Send to…* gesture on the view, or a link
-    in a log entry? (§10.2)
+12. Does a job link to the things it produced (a planned Pump 5)? (§12.2)
+13. Do fields need *Move to…* (an issue raised on the wrong thing)? (§12.2)
+14. Do issues need a merge, for two raised offline about the same fault? (§12.2)
+15. Do packs ship report-lens templates for the common slices? (§12.1)
+16. How is a view sent to someone: a *Send to…* gesture on the view, or a
+    mention (§11)? (§12.2)
+17. Is approval routed by the thing's Approver (proposed), the editor's
+    reporting line (SPEC today), or both? (§10.2)
+18. Does a marked *Done* option replace the `approval` kind for sign-offs?
+    (§10.2)
+19. When a field awaits approval, which value do views show by default: the
+    current one (marked) or the last approved one? (§10.1)
