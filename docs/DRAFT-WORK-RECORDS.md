@@ -69,7 +69,17 @@ the user has settled in discussion.
    Don't add side computation either: no background jobs, no timers, no
    notification service. Due dates, alerts, approvals and mentions are read from
    values and history when someone looks. Not every answer is a field or a lens,
-   but most are.
+   but most are. **Sophistication goes inside a field**, not between fields: a
+   field can grow into a rich component (charts, widgets, buttons, functions of
+   its own), declared by its manifest. What to avoid is machinery that couples
+   fields to each other behind people's backs.
+12. **Jobs are optional; the app quietly teaches doing.** *(The user, 2026-12-14.)*
+   Systems that try to control people fail. What's needed is that people find
+   and raise issues, fix them, set and add facts, and that the record says who
+   did what, when. None of that needs a job. Managers will want some job and
+   task assignment, and it's there for them (§14), but the app's defaults, its
+   order of buttons and its help text lean towards *just do it, and raise what
+   you can't* (§3.6).
 
 ---
 
@@ -151,6 +161,7 @@ readings) can share a section on the Data Card.
 | From | Gesture | Writes |
 | --- | --- | --- |
 | **The issues group** on the card | *+ Raise issue* (category, statement) | the issue |
+| **The issue's row** | Tools → *Ask someone* | a note on the issue with a *To:* person (a mention, §11) |
 | **The issue's row** | Tools → *Create job* | a job on the same thing, linked **Addresses →** the issue |
 
 **Raising shows the past first.** Before a new issue is made, the app lists this
@@ -192,7 +203,28 @@ target?*, which is to be updated when this draft lands.
 Finer targets are the direction: one item in a list, a Field's value, something
 in its Details, a history row. *(Direction, for LATER.)*
 
-### 3.6 Costs
+### 3.6 Fixing an issue without a job
+
+*(Proposed 2026-12-14, from principle 12.)* The usual way work gets asked for
+needs no job:
+
+1. Someone **raises** the issue on the thing.
+2. A manager **asks** someone to fix it: *Ask someone* on the issue adds a note
+   with a *To:* (a mention, §11). It shows in that person's activity.
+3. They **fix** it and **resolve** the issue; history says who and when. If
+   they like, they add a note: *Replaced impeller*.
+
+Three records, all ordinary: an issue, a note with a mention, a value change.
+How the app nudges this way, with nothing enforced:
+
+- *Ask someone* sits above *Create job* in the issue's Tools.
+- Resolving offers *Say what you did?* (an optional note), never requires it.
+- A person's activity (§9) credits fixes, resolves and facts set, not only jobs
+  closed (principle 9).
+- The Jobs lens's empty state says it plainly: *Most work needs no job. Fix it,
+  and the record keeps itself.*
+
+### 3.7 Costs
 
 - `issue` composes `OwnValue` (category + statement + state) **and**
   `Children` (attachments, field kinds only). The value shape needs a SPEC entry.
@@ -278,11 +310,12 @@ others: a value (the answers), config (the items), and a few controls.
 - **A Deliverable row may stand for it.** *(Revised 2026-12-13.)* Some people
   like every piece of work on the list: *D1 Take oil sample ☐, D2 Change oil
   filter ☐, D3 Complete checklist XyZ ☐*. A Deliverable's evidence link can point
-  at the checklist on the same job (field link targets are decided, §3.5), and
-  then the Deliverable **ticks itself** when that checklist is submitted, and
-  unticks if the checklist is restarted: its done is read from the checklist,
-  not stored twice. Others will skip the row and let the checklist count on its
-  own. Both work (*offered, never forced*). The job's *3 of 4 done* counts each
+  at the checklist on the same job (field link targets are decided, §3.5).
+  *(Revised 2026-12-14.)* A Deliverable is a value like any other (*not done* /
+  *done*), so nothing ticks it behind anyone's back: when the checklist is
+  submitted, *Submit* **offers** to tick the Deliverables that link to it (one
+  tap, a human write), and a restart is setting them back. Others will skip the
+  row and let the checklist count on its own. Both work (*offered, never forced*). The job's *3 of 4 done* counts each
   piece of work once: a checklist with a Deliverable pointing at it counts as
   that Deliverable.
 - **Controls:** *Save* (keep partial answers), *Submit* (answers freeze; when it
@@ -369,7 +402,7 @@ elsewhere. Kinds stay fixed in code. SPEC's Library is read-and-preview today
   enum config already has.
 - An *Every* field kind (interval, fixed gap or calendar; empty means paused)
   and *next due* computed from the last submission wherever jobs are read.
-- A Deliverable whose done is derived from a linked checklist.
+- *Submit* offering to tick the Deliverables that link to the checklist.
 - A *+ New* in the Library for every kind of Definition.
 
 **Status: open.**
@@ -501,9 +534,10 @@ it.** Nothing is held back.
   edit syncs late and waits like any other.
 - **The record stays honest.** *Set pressure changed to 160 by Dana, awaiting
   approval (was 150)* is true at once. Hiding it would be less true.
-- **The lasting record is a lens, not a second store.** A report, a view or an
-  export can show *approved values only*: for each field, its last approved
-  value. That is how the organisation controls what counts as the record.
+- **The lasting record is a reading of history, not a second store.** Where the
+  organisation says so, readers see a field's last approved value, with the
+  waiting one beside it, marked. Reports and exports can ask for *approved
+  values only*.
 
 ### 10.2 Built from what's there
 
@@ -534,8 +568,15 @@ link into the app, not an approve button.
 **All of these are options.** *(Decided 2026-12-14: the app enables them all.)*
 An organisation can route approval by the *thing's* Approver (above), by the
 *editor's* reporting line (SPEC today), or by a field the approver fills in
-(*Approved by*, §14.2), and use any of them together or none. Whether a view
-shows a waiting field's new value or its last approved one is a view setting.
+(*Approved by*, §14.2), and use any of them together or none.
+
+**Which value counts while an edit waits** (the new one, marked, or the last
+approved one) is set with the *needs approval* mark, on the Definition. *(Revised
+2026-12-14: earlier this said "a view setting".)* It decides what the record
+says, so it's the organisation's: a Steward sets it, and access protects it like
+any Standard. A view, which anyone may change for themselves, can filter or
+highlight waiting values but can't change which one counts. One field differing
+from its Definition waits for LATER → *Standard below the Definition*.
 **Not proposed:** holding edits (stays in LATER).
 
 ### 10.3 Costs
@@ -544,7 +585,7 @@ shows a waiting field's new value or its last approved one is a view setting.
 - An approve history row (a new `action`, or `observe` with a role), naming the
   row it approves.
 - The Approver read by inheritance.
-- *Awaiting approval* as a signal; *approved values only* as a lens setting.
+- *Awaiting approval* as a signal; *which value counts* in the mark's config.
 
 **Status: open.**
 
@@ -598,7 +639,7 @@ Definition (4 each). **About 21 moves; about 14 with a job pack.**
 *Exposes:* three rows all labelled *Deliverable:*, the same label noise as the
 first real job. A job's deliverables could instead be **one list, written in the
 job**: a checklist made in the job (§5.1). Both stay possible; Deliverable rows
-can also stand for a checklist and tick themselves (§5.1).
+can also stand for a checklist, offered a tick when it's submitted (§5.1).
 
 **A checklist PPM (blank).** Open the pump (1) → new job *Monthly pump check*
 (3) → open it (1) → *+*, Checklist kind, name (3) → six items: text, answer kind
@@ -764,6 +805,11 @@ conflicts, because nothing was held.
 nobody's lens shows the waiting edits. *Exposes:* the Approver should point at
 a position, and a vacant seat with edits waiting should itself signal.
 
+**Asked to fix it, no job.** Kim raised *Not pumping* on Pump 3. The manager
+opens it → *Ask someone* → *To: Dana*, *can you look today?* (3). Dana fixes it
+and resolves the issue (2), adds *Cleared blocked impeller* (1). **6 moves, no
+job**, and Dana's activity shows the fix.
+
 **A mention.** Dana writes in the pump's Logbook *Seal weeping again, @Sam can
 you look Thursday?* (3). The @ adds a *To: Sam* field. Sam's activity shows it;
 their phone buzzes only because they chose push for mentions. **3 moves.**
@@ -799,8 +845,6 @@ their phone buzzes only because they chose push for mentions. **3 moves.**
     do both stay? (§10.2)
 18. Where do job templates live: a job kept in a *Job templates* node and
     copied, or somewhere else? (§14.9)
-19. Does a job get *Start next run* for its Deliverables, or should PPM tasks
-    always be a checklist? (§14.5)
 
 ---
 
@@ -978,7 +1022,7 @@ Gearbox 2 › Jobs ›
     Lead: → Sam
     ☐ Take oil sample
     ☐ Change oil filter
-    ☐ Complete the inspection → ☰ Gearbox inspection   ← ticks itself
+    ☐ Complete the inspection → ☰ Gearbox inspection   ← Submit offers the tick
     ☰ Gearbox inspection  0/6
         · …
 ```
@@ -994,10 +1038,10 @@ Conveyor 4 › Jobs ›
     ☑ Grease tail-end bearings
 ```
 
-*Exposes:* last week's ticks still read ticked. A checklist has *Restart*;
-Deliverables have nothing like it. **Proposed:** the job gets *Start next run*,
-a human write that unticks its Deliverables and restarts its checklist, with
-history keeping the last run. Or: tell people to use a checklist for PPM tasks.
+Last week's ticks still read ticked until someone starts this week's run by
+setting them back: a Deliverable is a value, so that is one tap each, and
+history keeps last week's. No *Start next run* machinery. A checklist suits PPM
+tasks better when there are many.
 
 **A statutory inspection: calendar dates, an outside inspector, approval.**
 
@@ -1026,8 +1070,9 @@ Pump 4 › Jobs ›
 ### 14.6 Projects
 
 **With sub-tasks: a job whose Deliverables link to other jobs.** No job inside
-a job: each sub-job lives on its own thing, and the project's Deliverable ticks
-itself when that job is Done, by the same rule as a checklist (§5.1).
+a job: each sub-job lives on its own thing. When a sub-job is marked Done, the
+app offers to tick the project Deliverable that links to it, the same offer a
+checklist's Submit makes (§5.1).
 
 ```text
 Pump station › Jobs ›
@@ -1037,7 +1082,7 @@ Pump station › Jobs ›
     Addresses: → Issue: Need: a fifth pump
     Lead: → Lee
     Due: 31 Mar
-    ☑ → Job: Pour Pump 5 base                  ← ticks itself
+    ☑ → Job: Pour Pump 5 base                  ← ticked when offered
     ☑ → Job: Pull new supply cable
     ☐ → Job: Fit and commission Pump 5
     ☐ → Job: Update the P&ID drawings
@@ -1106,10 +1151,9 @@ but doesn't stop it. A hard stop needs held edits (LATER) or access.
 
 ### 14.9 What these expose
 
-- **PPM Deliverables need a *Start next run*** (§14.5).
-- **A Deliverable can link to a job**, ticking itself when that job is Done:
-  the same derived rule as a checklist, and it gives projects their sub-tasks
-  without nesting.
+- **A Deliverable can link to a job.** Marking that job Done offers the tick,
+  as a checklist's Submit does; this gives projects their sub-tasks without
+  nesting, and without derived values.
 - **Where templates live is open.** The simplest answer is a job kept somewhere
   (a *Job templates* node) and copied with copy and paste, which already exists
   for lenses. No template system.
