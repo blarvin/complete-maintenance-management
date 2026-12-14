@@ -125,9 +125,14 @@ Field.
   pack: Breakdown, In Service Fault, Remedial, Service Needed, Safety Hazard,
   and **Need** (something missing rather than broken: *the station needs a fifth
   pump*, a project to organise). *Need* is a placeholder word.
-- **Attachments.** An issue can hold photos and notes. They are its children,
-  field kinds only (no nodes, jobs or issues), shown in its Field Details, not on
-  the Data Card row. *(Decided: needed.)*
+- **Notes and photos, problem and resolution.** *(Decided; revised 2026-12-14.)*
+  A good issue field has sub-fields: problem notes, problem photos, resolution
+  notes, resolution photos. They are its children, field kinds only (no nodes,
+  jobs or issues), shown in its Field Details, not on the Data Card row. A note
+  can carry a mention (§11). Yes, this overlaps a job; that's fine. If a job
+  fixed it, someone may write *Resolved via → Job: Replace relay* in the
+  resolution note, or just resolve it. Nothing forces the entry, and no job
+  resolves an issue by itself (perhaps some day).
 - **Resolving is editing the value, never deleting.** Double-tap the row, pick
   *Resolved*; the snackbar says *Resolved · Undo*. The row leaves the open list
   and appears under *Past issues*. Delete stays for mistakes (an issue on the
@@ -164,8 +169,13 @@ readings) can share a section on the Data Card.
 | From | Gesture | Writes |
 | --- | --- | --- |
 | **The issues group** on the card | *+ Raise issue* (category, statement) | the issue |
-| **The issue's row** | Tools → *Ask someone* | a one-line log entry on the thing: *To:* a person, *About →* the issue (§3.6) |
-| **The issue's row** | Tools → *Create job* | a job on the same thing, linked **Addresses →** the issue |
+| **The issue's row** | Tools → *Create job* (folded) | mints a job on the same thing, with an **Addresses →** link to the issue |
+
+**Create job is the one convenience,** and a simple one with no side effects: it
+mints a job and adds one link field. The fields come from a previous job copied
+as a template, or from ticking the ones wanted. Whether that link is protected
+from casual removal is open (SPEC locks no values; its history would at least
+show who removed it).
 
 **Raising shows the past first.** Before a new issue is made, the app lists this
 thing's past issues: *This has happened here before: Not pumping (resolved 3
@@ -208,26 +218,32 @@ in its Details, a history row. *(Direction, for LATER.)*
 
 ### 3.6 Fixing an issue without a job
 
-*(Proposed 2026-12-14, from principle 12; revised the same day: this is what
-the Logbook is for.)* The usual way work gets asked for needs no job, and the
-**Logbook** is where asking and telling happen, in brief one-liners with
-mentions and links (§11):
+*(Proposed 2026-12-14, from principle 12; revised twice that day, the user's
+flow.)* Issues and Logbooks are on every part of the tree and both cascade, so
+both are always near to hand. Nothing writes for anyone; the issue doesn't
+touch the Logbook, and no button exists between them:
 
-1. Someone **raises** the issue on the thing.
-2. A manager **asks** someone to fix it: *Ask someone* on the issue writes a
-   one-line log entry on the thing: *To: Dana*, *About → Not pumping*, *can you
-   look today?* It shows in Dana's activity.
-3. Dana **fixes** it and **resolves** the issue; history says who and when.
-   Resolving offers **Say what you did**: another one-liner in the Logbook,
-   *About →* the issue, *Cleared blocked impeller*.
+1. **Dana raises** *Relay K4 burnt* on the relay. She needn't write in the
+   Logbook too, and has no reason to. She may mention Nigel in the issue's
+   problem note.
+2. **Nigel sees it** bubble up to the asset (or gets the mention). He taps the
+   badge on the asset, or on the panel, anywhere above the relay, and lands on
+   the issue.
+3. **Nigel asks** in the relay's Logbook, a one-liner he writes himself: *I'm
+   assigning this to @Tom, please replace the relay*, with a link to the issue.
+   It shows in Tom's activity.
+4. **Or, for more control,** Nigel uses *Create job* on the issue (call it a
+   work order or task order, they're words), and puts Tom in *Lead* or
+   *Participants*, whatever his organisation is used to.
+5. **Tom fixes it and resolves the issue**, with a resolution note if he likes.
+   History says who and when.
 
-Ordinary records only: an issue, two log entries with links, a value change.
-Work that wants more than a line (photos, parts, time, several steps) is a job,
-and a technician can make one after the fact (*job*, §4). How the app nudges
-this way, with nothing enforced:
+Ordinary records only. Work that wants more than a line (photos, parts, time,
+several steps) is a job, and a technician can make one after the fact (*job*,
+§4). How the app nudges this way, with nothing enforced:
 
-- *Ask someone* sits above *Create job* in the issue's Tools.
-- *Say what you did* is offered on resolving, never required.
+- Badges take people straight to the issue, and the Logbook is right there.
+- *Create job* is folded under the issue, not the first thing on it.
 - A person's activity (§9) credits fixes, resolves and facts set, not only jobs
   closed (principle 9).
 - The Jobs lens's empty state says it plainly: *Most work needs no job. Fix it,
@@ -236,7 +252,7 @@ this way, with nothing enforced:
 ### 3.7 Costs
 
 - `issue` composes `OwnValue` (category + statement + state) **and**
-  `Children` (attachments, field kinds only). The value shape needs a SPEC entry.
+  `Children` (problem and resolution notes and photos, field kinds only). The value shape needs a SPEC entry.
 - *Linked from* on Field Details.
 - Field-targeted links (§3.5).
 - The past-issues lens needs value filters.
@@ -640,9 +656,9 @@ their activity (§9) reads it.
 | **Subscription** | the listener | ongoing |
 | **Signal** | the Definition's mark | while the value says so |
 
-**Where:** log entries and issue notes, yes. Status fields and issues
-themselves, no: who should hear about a fault subscribes to its signal, and a
-person who wants to tell someone writes a note with a *To:*. Jobs already have
+**Where:** log entries and an issue's notes, yes. Status fields, no: who
+should hear about a fault subscribes to its signal, and a person who wants to
+tell someone writes a log entry or an issue note with a *To:*. Jobs already have
 Lead and Participants. Sending a view (open question 16) is likely a mention
 too: a note with a *To:* and a link to the view.
 
@@ -832,10 +848,12 @@ conflicts, because nothing was held.
 nobody's lens shows the waiting edits. *Exposes:* the Approver should point at
 a position, and a vacant seat with edits waiting should itself signal.
 
-**Asked to fix it, no job.** Kim raised *Not pumping* on Pump 3. The manager
-opens it → *Ask someone* → *To: Dana*, *can you look today?* (3). Dana fixes it
-and resolves the issue (2), adds *Cleared blocked impeller* (1). **6 moves, no
-job**, and Dana's activity shows the fix.
+**Assigned through the Logbook, no job.** Dana raises *Relay K4 burnt* on the
+relay, problem note *@Nigel* (5). Nigel taps the badge on the asset (1) and
+lands on the issue; in the relay's Logbook he writes *Assigning this to @Tom,
+please replace the relay*, linking the issue (3). Tom replaces it and resolves
+the issue with a resolution note (3). **About 12 moves across three people, no
+job**, and nothing wrote anything for anyone.
 
 **A mention.** Dana writes in the pump's Logbook *Seal weeping again, @Sam can
 you look Thursday?* (3). The @ adds a *To: Sam* field. Sam's activity shows it;
@@ -870,8 +888,8 @@ their phone buzzes only because they chose push for mentions. **3 moves.**
     mention (§11)? (§12.2)
 17. Does a marked *Done* option replace the `approval` kind for sign-offs, or
     do both stay? (§10.2)
-18. Where do job templates live: a job kept in a *Job templates* node and
-    copied, or somewhere else? (§14.9)
+18. Is the *Addresses →* link that *Create job* mints protected from casual
+    removal, and how, given SPEC locks no values? (§3.3)
 19. Is there ever an *as at* picture of the whole tree (the plant on 1 Jan), or
     is the past only ever seen through lenses and history? (§15)
 
@@ -1200,9 +1218,10 @@ but doesn't stop it. A hard stop needs held edits (LATER) or access.
 - **A Deliverable can link to a job.** Marking that job Done offers the tick,
   as a checklist's Submit does; this gives projects their sub-tasks without
   nesting, and without derived values.
-- **A template is strictly a set of fields.** Where templates live is open; the
-  simplest answer is a job kept somewhere (a *Job templates* node) and copied
-  with copy and paste, which already exists for lenses. No template system.
+- **A template is strictly a set of fields to mint a node with.** *(The user,
+  2026-12-14.)* Copy a previous job as a template: that's what copying is for.
+  Mint-time fields, defaults and required fields, and gathering templates into
+  the Library, come later.
 - **Pre-start checklists can't block work.** That's deliberate (approve after,
   never hold), and history shows the order.
 
