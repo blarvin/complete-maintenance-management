@@ -94,13 +94,18 @@ fine*, *smells of burning*), decisions. Nothing is added to it automatically:
 a checklist's answers stay in the checklist (§5), not the Logbook. *(Decided
 2026-12-13.)*
 
+**It is where people ask and tell:** one-liners to ask someone (*@Tom, can you
+replace the relay?*) or say what you did (*Replaced seal*), with mentions (§11)
+and links to the thing or issue. Work that wants more than a line is a job (§4).
+
 - **The event stream is a report lens, not the Logbook.** "Every change below
   here, last week" is a lens over history (SPEC → *Lenses → Reports*), on
   someone's view or in the tree. It needs the gather over history, which SPEC
   already names (*Lenses → Anatomy*: a new `SourceSpec` relation, not built).
 - **Issues are raised from the issues surface** (§3.3), not from the Logbook.
 - **Filters** later: by person, date, tag. Few are needed while the Logbook is
-  only human entries.
+  only human entries. Preset filter buttons and custom filters and sorts belong
+  to report lenses, which aren't specced yet (LATER → Reports).
 
 An earlier draft made the Logbook every event, with bursts of edits grouped
 into one line. It was dropped: grouping needed time windows and act ids, and a
@@ -129,8 +134,8 @@ Field.
   A good issue field has sub-fields: problem notes, problem photos, resolution
   notes, resolution photos. They are its children, field kinds only (no tree
   nodes, jobs or issues), shown in its Field Details, not on the Data Card row. A note
-  can carry a mention (§11), or potentially an Issue can have a person-linking
-  sub-field such as *Assignee*. Yes, this overlaps a job; that's fine. If a job
+  can carry a mention (§11); a person-linking *Assignee* sub-field is parked in
+  LATER → *Issue assignee*. Yes, this overlaps a job; that's fine. If a job
   fixed it, someone may write *Resolved via → Job: Replace relay* in the
   resolution note, or just resolve it, right in the Issue field. Nothing forces
   the entry, and no job resolves an issue by itself.
@@ -396,6 +401,12 @@ the Deliverable:** it can carry an interval, *⟳ every 1 month*, which makes it
 - **The Jobs list** shows the job quietly when nothing is due (*next due 3 Jan*)
   and as open when something is.
 - **Credit** goes to whoever answered and whoever ticked, not to the Lead.
+- **A run window or timeout** is another field on the job, next to the
+  Deliverable it's about and naming it (*Finish within: 2 days of due*, or
+  *Missed if not ticked by: due + 3 days*). *(The user, 2026-12-14.)* It relates
+  to the Deliverable by reference only: people read it, and nothing computes
+  from it or enforces it. A half-answered checklist with an overdue Deliverable
+  simply shows as overdue, which is honest.
 
 Earlier drafts had a separate *Every* field on the job reading a run state on the
 checklist. Putting the interval in the Deliverable keeps each schedule inside
