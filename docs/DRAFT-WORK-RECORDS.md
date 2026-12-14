@@ -21,7 +21,7 @@ the user has settled in discussion.
    something has to be *said* (raised, planned, handed on), never a gate in
    front of the work.
 2. **Nodes are concrete things.** The app encourages a node for each real,
-   material thing, and gives other shapes (fields, log entries) to less concrete
+   material thing, and gives other shapes (fields, log entries, sections) to less concrete
    ideas. **The one deliberate exception is the job**, kept as a node because it
    gathers work products: photos, deliverables, sub-nodes. *(Decided.)*
 3. **Records attach to things.** People appear in them as the ones who did,
@@ -32,12 +32,12 @@ the user has settled in discussion.
 
    | Record | Tense | Says | Shape | Ends when |
    | --- | --- | --- | --- | --- |
-   | **Event** (log entry or edit) | past | *this happened* | a row in the Logbook | never: it stays true |
+   | **Event** (log entry or edit) | past | *this happened* | a row in the Logbook, a history row | never: it stays true |
    | **Issue** | present | *this is wrong* (or *needed*) | a field on the thing | the thing is OK again |
    | **Job** | future | *this is to be done* | a node | the work is done |
 
 5. **The Logbook holds what people write; history holds everything.**
-   *(Decided.)* The Logbook is human entries only: notes, observations, photos.
+   *(Decided.)* The Logbook is human entries only: notes, observations, decisions.
    Checklists stay where they sit. Every write is in history, and a report lens over
    history shows the event stream to whoever wants it.
 6. **Evidence goes where people will look for it.** A photo or a note can be
@@ -49,7 +49,7 @@ the user has settled in discussion.
 8. **No loose checkboxes.** A tick on its own invites the worst habits: an *I
    read the Risk Assessment* box on a machine. Ticks live in checklists, and every
    item in a checklist is a reading, so every tick has a person and a date (§5).
-   Work to plan, schedule or sign off puts the checklist in a job. *(Proposed; the user's concern.)* Physical observations
+   Working to plan, to schedule or to sign-off means the checklist must go in a job. *(Proposed; the user's concern.)* Physical observations
    that are yes/no are readings, which record who looked and when.
 9. **Reports may be about people, and should be complete.** Managers will report
    on people; the app does not stop them. It makes sure a report about a person
@@ -90,7 +90,7 @@ the user has settled in discussion.
 
 **A Logbook holds what people write about a thing and everything below it,
 newest first.** *(Decided 2026-12-13.)* Notes, observations (*checked, all
-fine*, *smells of burning*) and photos. Nothing is added to it automatically:
+fine*, *smells of burning*), decisions. Nothing is added to it automatically:
 a checklist's answers stay in the checklist (§5), not the Logbook. *(Decided
 2026-12-13.)*
 
@@ -127,12 +127,13 @@ Field.
   pump*, a project to organise). *Need* is a placeholder word.
 - **Notes and photos, problem and resolution.** *(Decided; revised 2026-12-14.)*
   A good issue field has sub-fields: problem notes, problem photos, resolution
-  notes, resolution photos. They are its children, field kinds only (no nodes,
-  jobs or issues), shown in its Field Details, not on the Data Card row. A note
-  can carry a mention (§11). Yes, this overlaps a job; that's fine. If a job
+  notes, resolution photos. They are its children, field kinds only (no tree
+  nodes, jobs or issues), shown in its Field Details, not on the Data Card row. A note
+  can carry a mention (§11), or potentially an Issue can have a person-linking
+  sub-field such as *Assignee*. Yes, this overlaps a job; that's fine. If a job
   fixed it, someone may write *Resolved via → Job: Replace relay* in the
-  resolution note, or just resolve it. Nothing forces the entry, and no job
-  resolves an issue by itself (perhaps some day).
+  resolution note, or just resolve it, right in the Issue field. Nothing forces
+  the entry, and no job resolves an issue by itself.
 - **Resolving is editing the value, never deleting.** Double-tap the row, pick
   *Resolved*; the snackbar says *Resolved · Undo*. The row leaves the open list
   and appears under *Past issues*. Delete stays for mistakes (an issue on the
@@ -140,6 +141,10 @@ Field.
 - **Field Details are its story.** History shows raised, resolved and reopened,
   with who and when. *Linked from* lists the jobs that address it. (Today
   *Linked from* is only on Node Details; it would come to Field Details.)
+- **Raising an issue** *(the user, 2026-12-14)*: just like adding any fact field,
+  add an issue using the Add Surface, reworded in context as *Raise issue* and
+  scoped to issue kinds. Reuse: the Add Surface offers previous (closed) issues
+  first, or a new one can be named.
 
 ### 3.2 Where issues sit on the card
 
@@ -151,8 +156,8 @@ readings) can share a section on the Data Card.
   first), with readings and then issues at its end. *(The user's preference;
   packs and views can rearrange it.)*
 - **A section is a view rule** (SPEC → *Views*, step 5): a `group` label on the
-  Definitions, carried by the starting view. That makes it removable by any view.
-  **Lockable sections**, and packs that ship a view with the section in it, are
+  Definitions, carried by the starting view. That makes it removable/settable by any view.
+  **Lockable sections**, and packs that ship a view with sections in it, are
   the answers in sight. *(Open.)*
 - **Prototype:** views aren't built yet (ISSUES #19), so the prototype draws open
   issues as a fixed group at the bottom of the Data Card, keyed on the kind. That
@@ -168,7 +173,7 @@ readings) can share a section on the Data Card.
 
 | From | Gesture | Writes |
 | --- | --- | --- |
-| **The issues group** on the card | *+ Raise issue* (category, statement) | the issue |
+| **The issues group** on the card | *+ Raise issue*: the Add Surface, scoped to issues (§3.1) | the issue |
 | **The issue's row** | Tools → *Create job* (folded) | mints a job on the same thing, with an **Addresses →** link to the issue |
 
 **Create job is the one convenience,** and a simple one with no side effects: it
@@ -177,11 +182,11 @@ as a template, or from ticking the ones wanted. Whether that link is protected
 from casual removal is open (SPEC locks no values; its history would at least
 show who removed it).
 
-**Raising shows the past first.** Before a new issue is made, the app lists this
-thing's past issues: *This has happened here before: Not pumping (resolved 3
-weeks ago). Same again?* **Yes** reopens it; **No** raises a new one. Searching
-what's known before adding something is already how the app works
-(search-to-pick, convergence).
+**Raising shows the past first.** Raising is adding (§3.1), so the Add Surface's
+search-to-pick lists this thing's issues, open and past, before anything new:
+*Not pumping (resolved 3 weeks ago).* **Picking** one reopens it (or adds to an
+open one); **naming** a new one raises it. Nothing new to build: it's the
+search-to-pick and convergence the app already has.
 
 The person who sees the fault says whether it is the same one, when they see it.
 That is the opposite of SAP, where (as I understand its Plant Maintenance module)
