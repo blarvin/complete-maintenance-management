@@ -325,8 +325,9 @@ checklist (§5) is the other common deliverable, often the only one.
 ## 5. Checklists and scheduled work
 
 *(Rewritten 2026-12-14, after re-reading PRD and SPEC as a whole. A checklist is
-a field of readings. "Done" lives in a field on the job, a Deliverable. The
-schedule lives in that Deliverable. Nothing else holds hidden state.)* People
+a field of readings, with runs of its own (revised again the same day). When a
+job manages it, "done" lives in a field on the job, a Deliverable, and the
+schedule lives in that Deliverable. Nothing holds hidden state.)* People
 say "checklist" for three things, and they take three shapes:
 
 | What people mean | Example | Shape |
@@ -341,8 +342,15 @@ say "checklist" for three things, and they take three shapes:
   ordinary field of a **reading** kind (SPEC → *Readings*): pass / fail / N/A, a
   number with limits, a short note, a photo. Answering an item is an
   observation: who, when, and stale after the item's interval if it has one.
-  Answers save as they're typed, like every field. There is no *Save*, no
-  *Submit* and no run state hidden inside it.
+  Answers save as they're typed, like every field.
+- **Runs: *Finish run* and *New run*.** *(Decided 2026-12-14.)* Without runs, a
+  list can be half ticked and abandoned, and no coherent picture results.
+  *Finish run* writes one row to the checklist's own history: who, when, and a
+  snapshot of the answers (*12/12 · 11 ✓ 1 ✗*, or *stopped at 7/12*), so each
+  run is a finite, unified record, partial runs included. *New run* clears the
+  answers; the last run stays in history. Both act on the checklist alone:
+  nothing outside the field reads or changes. They work the same on a thing or
+  in a job.
 - **The only home of a true checkbox.** An item can't be added to a node on its
   own (principle 8).
 - **It can sit on a thing, or in a job.** *(Revised 2026-12-14: earlier only a
@@ -352,25 +360,31 @@ say "checklist" for three things, and they take three shapes:
   job (§5.2).
 - **Functions inside the field** (a rich field, principle 11): progress (*9 of
   12*); *All others OK*, confirming the unanswered items in one gesture, as a
-  person's act; *Clear answers* for a new run, with history keeping the last. A
-  failed item offers *Raise issue* on the thing.
+  person's act; *Finish run* and *New run* (above). A failed item offers *Raise
+  issue* on the thing.
 - **The template is a Library Definition**: written in the Library (§5.6) or
   coined in place, the way the Add Surface coins a fact type today. A steward can
   mark one *Standard*.
-- **It leaves no Logbook entry.** Its runs are in its items' histories and in the
-  Deliverable that marks them done (§5.2).
+- **It leaves no Logbook entry.** Its runs are in its own history, and its
+  answers in its items' histories.
 
-### 5.2 Done lives in a field on the job
+### 5.2 When the job manages the checklist: a Deliverable
 
-A checklist doesn't say it's done; the job does, with a **Deliverable**, called
-whatever the organisation likes (*Checklist X*, *Monthly check*, *D3*).
+A checklist's runs record what was answered; whether the *job* is done with it
+is the job's business, said with a **Deliverable**, called whatever the
+organisation likes (*Checklist X*, *Monthly check*, *D3*). **That's optional.**
+*(Decided 2026-12-14.)* A checklist in a job needn't be managed through a
+Deliverable: the immaterial ones management likes adding to jobs (a pre-start
+check, §14.4) stand on their own runs. Recurring checklists, PPMs above all, are
+best managed by a job (§5.3), so the checklist stays a lean field.
 
 - **The Deliverable links to the checklist** (its evidence link; field link
   targets are decided, §3.5). **Ticking it is the submit**: a value, who and when
-  in its history. Unticking it, after *Clear answers*, is the restart.
+  in its history. Unticking it, with a *New run* on the checklist, is the
+  restart.
 - **It is what everything reads.** Approval marks its *done* (§10); the job's
   *3 of 4 done* counts it; reports count it; the schedule lives in it (§5.3).
-  The checklist itself only holds answers.
+  The checklist itself holds only answers and runs.
 - **Letting the boss know** is not automatic: a mention in the Logbook (*Monthly
   check done @Lee, one fail*), or the boss subscribes to the overdue signal
   (§7.1).
@@ -450,7 +464,7 @@ elsewhere. Kinds stay fixed in code. SPEC's Library is read-and-preview today
 ### 5.7 Costs
 
 - A `checklist` kind: children are reading-kind items; progress, *All others
-  OK* and *Clear answers* inside the field.
+  OK*, *Finish run* and *New run* inside the field; a run row in its history.
 - A Deliverable kind: *not done* / *done*, an optional evidence link, and an
   optional owned interval that makes *done* go stale.
 - A *+ New* in the Library for every kind of Definition.
@@ -883,8 +897,7 @@ their phone buzzes only because they chose push for mentions. **3 moves.**
 8. What word replaces *Need* as the category for something missing? (§3.1)
 9. Is a round a lens over readings, or a job whose checklist spans many things?
    (§5)
-10. Does a naked checklist on a thing need anything to say a run is done, or
-    are its readings enough? (§5.1)
+10. Decided 2026-12-14: a checklist marks a run with *Finish run* (§5.1).
 11. Should Availability *Not available* pause a recurring Deliverable by itself, on top
     of pausing by hand (§5.4)?
 12. Does a job link to the things it produced (a planned Pump 5)? (§12.2)
