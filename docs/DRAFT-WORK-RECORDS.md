@@ -366,15 +366,17 @@ say "checklist" for three things, and they take three shapes:
 | What people mean | Example | Shape |
 | --- | --- | --- |
 | **A check on one thing that stays true** | *Guard fitted* on a lathe | a yes/no **reading**: who looked, when, stale after its interval |
-| **A round across many things** | 30 extinguishers, weekly | either; the app has no *round* concept *(decided 2026-12-15)*: a **lens over readings** on those things (the PRD's rounds), or a **job with a checklist** whose items name them. The pack shows one of each (§14.5, §12.1) |
+| **A round across many things** | 30 extinguishers, weekly | a **lens over readings** on those things (the PRD's rounds). The app has no *round* concept; the pack ships an example round lens (§12.1) *(decided 2026-12-15)* |
 | **A set of checks done together** | a forklift's daily pre-use check; the monthly pump check | a **checklist** field: on the thing itself, or in a **job** when it's work to plan, schedule or sign off |
 
-**The two rounds record different truths.** The lens round records on the
-things: each extinguisher's own *Checked* reading is fresh, and stale on the one
-that was missed. The job round records in the job: the checklist knows *Ext 12
-✓*, but Extinguisher 12 itself shows nothing. The job round is quicker to set
-up; only the lens round shows the result on the things. **The job round's gap is
-open** (§13, question 20).
+**A round is a lens round, not a job's checklist.** *(Decided 2026-12-15.)* The
+lens round records on the things: each extinguisher's own *Checked* reading is
+fresh, and stale on the one that was missed. A checklist in a job would record
+in the job: it would know *Ext 12 ✓* while Extinguisher 12 itself showed
+nothing. Checklist items that point at the things' own readings were considered
+and dropped: the same round as the lens, tracked a second way. The lens round
+is faithful to the tree. What a checklist of items *not* in the tree is for is
+open (§13, question 20).
 
 **A live lens row edits like the field.** *(Decided 2026-12-15.)* A lens that
 shows a Field's current value (no date filter) shows the Field itself, so the
@@ -1009,11 +1011,12 @@ Numbers are kept from the first list so the discussion can refer to them.
 
 17. Does a marked *Done* option replace the `approval` kind for sign-offs, or
     do both stay? Three ways are set out in §10.2.
-20. A job round records in the job, not on the things it checks (§5): the
-    checklist says *Ext 12 ✓*, and Extinguisher 12 shows nothing. A checklist
-    with side effects on the things is ruled out (principle 11). Ideas welcome.
-    One: each item carries a link to the thing it's about, so the thing's
-    *Linked from* shows the run, read backwards with nothing written to it.
+20. What is a checklist of items that aren't in the tree for (*Exits 1 and 2
+    clear*, *Oil sampled*, *Oil sample posted*)? Rounds are lens rounds (§5),
+    so this is what's left. A proposal under discussion: checks on the
+    *condition* of things are readings in the tree, at whatever node the
+    organisation models; a checklist holds the *conduct* of work (steps,
+    attestations), and lives in a job.
 
 **Settled 2026-12-15** (each written into its section):
 
