@@ -128,8 +128,9 @@ Field.
 - **Value:** category, a short statement (*not pumping*), and state (Open,
   Resolved). Categories come from an organisation-owned Definition. Starter
   pack: Breakdown, In Service Fault, Remedial, Service Needed, Safety Hazard,
-  and **Need** (something missing rather than broken: *the station needs a fifth
-  pump*, a project to organise). *Need* is a placeholder word.
+  and **Need Request** (something missing rather than broken: *the station needs
+  a fifth pump*, a project to organise). *(The user, 2026-12-15: clunky but
+  unambiguous; an organisation can rename it like any category.)*
 - **Notes and photos, problem and resolution.** *(Decided; revised 2026-12-14.)*
   A good issue field has sub-fields: problem notes, problem photos, resolution
   notes, resolution photos. They are its children, field kinds only (no tree
@@ -139,6 +140,13 @@ Field.
   fixed it, someone may write *Resolved via → Job: Replace relay* in the
   resolution note, or just resolve it, right in the Issue field. Nothing forces
   the entry, and no job resolves an issue by itself.
+- **Anyone with Contributor access or higher may resolve.** *(Decided
+  2026-12-15.)* Resolving is an edit to the shared record, which is what
+  Contributor means (SPEC → *Access and house standards*). There's no
+  *raiser confirms* step. An organisation that wants a check marks resolving
+  that category as needing approval (§10).
+- **Raising needs an account.** *(Decided 2026-12-15.)* Only a person in the
+  organisation raises an issue. No anonymous raising, no QR-code intake.
 - **Resolving is editing the value, never deleting.** Double-tap the row, pick
   *Resolved*; the snackbar says *Resolved · Undo*. The row leaves the open list
   and appears under *Past issues*. Delete stays for mistakes (an issue on the
@@ -183,9 +191,9 @@ readings) can share a section on the Data Card.
 
 **Create job is the one convenience,** and a simple one with no side effects: it
 mints a job and adds one link field. The fields come from a previous job copied
-as a template, or from ticking the ones wanted. Whether that link is protected
-from casual removal is open (SPEC locks no values; its history would at least
-show who removed it).
+as a template, or from ticking the ones wanted. The link is an ordinary field,
+with no protection against removal. *(Decided 2026-12-15.)* SPEC locks no
+values, and its history shows who removed it.
 
 **Raising shows the past first.** Raising is adding (§3.1), so the Add Surface's
 search-to-pick lists this thing's issues, open and past, before anything new:
@@ -280,10 +288,18 @@ photographed. **Composition:** `Children(template: body + tag/flag tails)`.
 **Placement:** a row in the Logbook; opens to its details, where photos and
 readings are added as ordinary fields.
 
-**The row:** a body line; *when* (defaults to now, editable); *who* (from
-`updatedBy`); tags. No flags: issues are raised from the issues surface.
+**The row:** a body line; *when*; *who* (from `updatedBy`); tags. No flags:
+issues are raised from the issues surface.
 
-**Status: describe**; **open** (whether *when* is a Field or a column).
+***When* is a Field, drawn as a column.** *(Proposed 2026-12-15.)* SPEC adds no
+Element columns (*capabilities add behaviour, not columns*), and today's
+`log-entry` is already a node whose details are ordinary Fields. So *when it
+happened* is an optional child Field, added only to backdate (*seal replaced
+Tuesday, written up Thursday*). With none, the row shows when the entry was
+written, from its create row in history. Either way the row draws it in the
+same place, as a column. The storage is a Field; what people see is the column.
+
+**Status: describe.**
 
 ### logbook
 
@@ -333,8 +349,15 @@ say "checklist" for three things, and they take three shapes:
 | What people mean | Example | Shape |
 | --- | --- | --- |
 | **A check on one thing that stays true** | *Guard fitted* on a lathe | a yes/no **reading**: who looked, when, stale after its interval |
-| **A round across many things** | 30 extinguishers, weekly | a **lens over readings** on those things (the PRD's rounds) *(open: or a job with a checklist)* |
+| **A round across many things** | 30 extinguishers, weekly | either; the app has no *round* concept *(decided 2026-12-15)*: a **lens over readings** on those things (the PRD's rounds), or a **job with a checklist** whose items name them. The pack shows one of each (§14.5, §12.1) |
 | **A set of checks done together** | a forklift's daily pre-use check; the monthly pump check | a **checklist** field: on the thing itself, or in a **job** when it's work to plan, schedule or sign off |
+
+**The two rounds record different truths.** The lens round records on the
+things: each extinguisher's own *Checked* reading is fresh, and stale on the one
+that was missed. The job round records in the job: the checklist knows *Ext 12
+✓*, but Extinguisher 12 itself shows nothing. The job round is quicker to set
+up; only the lens round shows the result on the things. A lens round needs a
+lens row that can take a reading in place, which lenses don't do yet.
 
 ### 5.1 The checklist: a field of readings
 
@@ -350,7 +373,9 @@ say "checklist" for three things, and they take three shapes:
   run is a finite, unified record, partial runs included. *New run* clears the
   answers; the last run stays in history. Both act on the checklist alone:
   nothing outside the field reads or changes. They work the same on a thing or
-  in a job.
+  in a job. **A run ends only when a person ends it.** *(The user, 2026-12-15.)*
+  Answers save as they're typed, so nothing is lost, but the *run* is the unit of
+  record. Someone has to choose to finish it, skip it or restart it.
 - **The only home of a true checkbox.** An item can't be added to a node on its
   own (principle 8).
 - **It can sit on a thing, or in a job.** *(Revised 2026-12-14: earlier only a
@@ -442,6 +467,9 @@ edge cases need no features of their own.
   alert. It reads *paused*, so it's plain this is scheduled work that's stopped.
   To resume, set the interval again, or restore it from history. No pause
   feature, no pause state.
+- **Nothing pauses by itself.** *(Decided 2026-12-15.)* Availability *Not
+  available* doesn't pause a Deliverable. A field changing another field is the
+  side effect principle 11 rules out, now and for a long while.
 
 ### 5.5 Keeping it humane
 
@@ -680,8 +708,8 @@ their activity (§9) reads it.
 **Where:** log entries and an issue's notes, yes. Status fields, no: who
 should hear about a fault subscribes to its signal, and a person who wants to
 tell someone writes a log entry or an issue note with a *To:*. Jobs already have
-Lead and Participants. Sending a view (open question 16) is likely a mention
-too: a note with a *To:* and a link to the view.
+Lead and Participants. A view isn't sent: people tell each other its name, and
+anyone can use it (§12.2, decided 2026-12-15).
 
 **Status: open.**
 
@@ -744,7 +772,8 @@ expand Logbook (1): human entries, newest first. Slices are report lenses:
 *readings taken*. In a blank app, each one has to be built: *+ Add lens* on the
 view's shelf, source, what it shows, a filter, a name (about 6 moves each).
 *Exposes:* **packs should ship lens templates** for the common slices (*Activity
-of this thing*), making each one about 2 moves.
+of this thing*), making each one about 2 moves. *(Decided 2026-12-15: yes, and
+report templates generally.)*
 
 **The same for a person.** My Maintenance App (1) → Account (1) → *Open my
 record* (1) → their activity lens (1). Someone else: Organisation (1) → the
@@ -776,18 +805,21 @@ month the PPM comes round regardless.
 **The asset is out of service, and its PPM keeps ringing.** A pump is away for
 three months of overhaul; *Monthly pump check overdue* alerts every month.
 *Answer:* someone empties the Deliverable's interval (paused, §5.4) and restores it
-after the overhaul. Whether Availability *Not available* should also silence it
-by itself is left open.
+after the overhaul. Availability *Not available* doesn't silence it by itself
+(§5.4, decided 2026-12-15).
 
 **A need for something that doesn't exist yet.** On the pump station, raise
-*Need: a fifth pump* (5) → *Create job* (2) → in the station, add *Pump 5* with
+*Need Request: a fifth pump* (5) → *Create job* (2) → in the station, add *Pump 5* with
 Status *Planned* (5). *Exposes:* the job addresses the issue, but nothing ties
-the job to the node it created. **A job may want a link to the things it
-produced** (open question).
+the job to the node it created. *(Decided 2026-12-15.)* **Nothing links them
+automatically** (§5.4). Anyone may add a link field to the job (*Produced → Pump
+5*), and it's a kindness when they do.
 
 **An issue on the wrong thing.** Raised on Pump 3, meant for Pump 4. Today the
-only way is delete and raise again, losing its photos and history. *Exposes:*
-**fields may need *Move to…*** (open question).
+only way is delete and raise again, losing its photos and history. *(Decided
+2026-12-15.)* **Fields will get *Move to…*, LATER** (LATER → *Move a Field to
+another node*). Copy-as-template comes first, because it does much more; a move
+only fixes a misplacement.
 
 **The steward revises the standard risk checklist.** Definitions are never
 edited in place (they fork), so jobs in flight keep the version they started
@@ -829,11 +861,11 @@ of things owning their records.
 **Tell my manager what I did this week.** *(The user's idea, 2026-12-13.)* The
 other stories have the manager looking; here the field user speaks up first.
 My Maintenance App (1) → my activity lens (§9) (1) → filter: 9–13 Dec (2), under
-Site B (2) → *Save as view*, name *Dana — week 50* (2) → send it to the manager
-(2). **About 10 moves.** Views are already shared (SPEC → *Views*: anyone can use
-any view by name), so sending is only pointing at it: a link to the manager,
-which shows in their activity the way a mention does. *Exposes:* views have no
-*Send to…* yet (open question). The report is the person's own framing, but its
+Site B (2) → *Save as view*, name *Dana — week 50* (2). **About 8 moves.** Then
+Dana tells the manager its name, over coffee. Views are already shared (SPEC →
+*Views*: anyone can use any view by name), so there's **no *Send to…***
+*(decided 2026-12-15)*. A log entry or note with a link to the view works too, if
+she'd rather write it down. The report is the person's own framing, but its
 content is history, so it can't be padded, and the manager can widen the filter
 to see what was left out (principle 9).
 
@@ -884,34 +916,39 @@ their phone buzzes only because they chose push for mentions. **3 moves.**
 
 ## 13. Open questions
 
-1. Who may resolve an issue: anyone, the raiser, or the raiser confirming a fix?
-2. Is severity separate from category, or do the *fault* / *warning* marks on
-   categories (§7.1) carry it?
-3. Can someone without an account raise an issue (a QR code on the pump)?
-4. Is *when it happened* on a log entry a Field or a column?
+Numbers are kept from the first list so the discussion can refer to them.
+
+**Still open:**
+
+2. Severity, and the badge slots it's shown in (§7): is severity a level
+   (green / amber / red) set by the marks on categories, options and limits, and
+   which slots does a header card have?
 5. Lockable sections: who locks, and what does a view that tries to remove one
    see? (§3.2)
 6. Does the Issues badge roll up from below, or only the Alerts badge? Does the
    problems-below list show non-alerting issues? (§7.2, §12.1)
-7. How far do alerts bubble? (§7.2)
-8. What word replaces *Need* as the category for something missing? (§3.1)
-9. Is a round a lens over readings, or a job whose checklist spans many things?
-   (§5)
-10. Decided 2026-12-14: a checklist marks a run with *Finish run* (§5.1).
-11. Should Availability *Not available* pause a recurring Deliverable by itself, on top
-    of pausing by hand (§5.4)?
-12. Does a job link to the things it produced (a planned Pump 5)? (§12.2)
-13. Do fields need *Move to…* (an issue raised on the wrong thing)? (§12.2)
-14. Do issues need a merge, for two raised offline about the same fault? (§12.2)
-15. Do packs ship report-lens templates for the common slices? (§12.1)
-16. How is a view sent to someone: a *Send to…* gesture on the view, or a
-    mention (§11)? (§12.2)
+7. How far do alerts bubble, and can a view quiet them? (§7.2)
+10. A checklist run ends by a person's act (§5.1): is *skip* its own act, and
+    what does *New run* do to an unfinished run?
+14. Issue merge, for two raised offline about the same fault (§12.2): on the
+    card where they sit, or a Library surface like Convergence?
 17. Does a marked *Done* option replace the `approval` kind for sign-offs, or
     do both stay? (§10.2)
-18. Is the *Addresses →* link that *Create job* mints protected from casual
-    removal, and how, given SPEC locks no values? (§3.3)
-19. Is there ever an *as at* picture of the whole tree (the plant on 1 Jan), or
-    is the past only ever seen through lenses and history? (§15)
+
+**Settled 2026-12-15** (each written into its section):
+
+1. Anyone with Contributor access or higher resolves (§3.1).
+3. No account, no raising (§3.1).
+4. *When* on a log entry is an optional Field, drawn as a column (§4, proposed).
+8. *Need Request* (§3.1).
+9. No *round* concept: a lens or a job, both shown as examples (§5).
+11. Nothing pauses a Deliverable by itself (§5.4).
+12. No automatic link from a job to what it produced; anyone may add one (§12.2).
+13. *Move to…* for Fields, LATER; copy-as-template first (§12.2).
+15. Packs ship lens and report templates (§12.1).
+16. No *Send to…*: people tell each other a view's name (§12.2).
+18. The *Addresses →* link isn't protected (§3.3).
+19. No *as at* tree for now: LATER (§15).
 
 ---
 
@@ -1159,7 +1196,7 @@ Pump station › Jobs ›
 ▾ Job: Pump station upgrade
     Type Of: Project
     State: Open    2 of 4 done
-    Addresses: → Issue: Need: a fifth pump
+    Addresses: → Issue: Need Request: a fifth pump
     Lead: → Lee
     Due: 31 Mar
     ☑ → Job: Pour Pump 5 base                  ← ticked when offered
@@ -1279,5 +1316,10 @@ a whole needs no *non-live* flag: rule 1 means the tree never is.
 
 **Costs:** a date stamp on any non-current value; a range label on filtered
 lenses; *N of M* on filtered lenses; the view chip.
+
+**No *as at* tree for now.** *(Decided 2026-12-15: LATER → *The tree as at a
+date*.)* The past is seen through lenses and history. A whole-tree picture of a
+past date would be a separate, read-only mode labelled with its date, never a
+view (rule 1).
 
 **Status: open.**
