@@ -169,9 +169,15 @@ readings) can share a section on the Data Card.
   first), with readings and then issues at its end. *(The user's preference;
   packs and views can rearrange it.)*
 - **A section is a view rule** (SPEC → *Views*, step 5): a `group` label on the
-  Definitions, carried by the starting view. That makes it removable/settable by any view.
-  **Lockable sections**, and packs that ship a view with sections in it, are
-  the answers in sight. *(Open.)*
+  Definitions, carried by the starting view. Any view can set or remove it.
+- **No locked sections.** *(Decided 2026-12-15.)* A view changes only what its
+  users see. A view that drops the issues section leaves them scattered among the
+  readings and facts: untidy, never false (§15). The baseline is SPEC's
+  **Starting View**, which a Steward sets, and packs can ship a view with
+  sections in it. With no rule at all, the section defaults from the kind (LATER
+  → *Sections*). A scattered card is its own nudge: open Views and use one that
+  groups issues into a section. A real *must see it this way* is LATER →
+  *Required views*.
 - **Prototype:** views aren't built yet (ISSUES #19), so the prototype draws open
   issues as a fixed group at the bottom of the Data Card, keyed on the kind. That
   is the "default the section from the kind" idea already in LATER → *Sections*.
@@ -212,7 +218,17 @@ by analysts counting codes. History then tells three cases apart:
 3. **Same symptom, different cause:** the raiser says No.
 
 A reopened issue lists every job that addressed it, so the next person sees what
-was tried. Category is the only pick list; cause codes are an optional Field.
+was tried.
+
+**Merging two issues happens on the card.** *(Decided 2026-12-15.)* Duplicates
+(two people raising the same fault offline) sit side by side on the same thing,
+so the merge belongs there, not in the Library. The issue's Tools offer *Merge
+into…*, picking another open issue on this thing. Its notes and photos move to
+the survivor (a `parentId` change each, kept in history); the merged one is
+resolved with a history note, *merged into Not pumping*, as convergence writes
+notes; and it doesn't count as the fault coming back. Spotting duplicates can
+reuse the Library's *Similar* name matching, shown as a hint in the issues
+section. Category is the only pick list; cause codes are an optional Field.
 
 ### 3.4 Alternatives considered
 
@@ -291,13 +307,14 @@ readings are added as ordinary fields.
 **The row:** a body line; *when*; *who* (from `updatedBy`); tags. No flags:
 issues are raised from the issues surface.
 
-***When* is a Field, drawn as a column.** *(Proposed 2026-12-15.)* SPEC adds no
+***When* is a Field, drawn as a column.** SPEC adds no
 Element columns (*capabilities add behaviour, not columns*), and today's
 `log-entry` is already a node whose details are ordinary Fields. So *when it
 happened* is an optional child Field, added only to backdate (*seal replaced
 Tuesday, written up Thursday*). With none, the row shows when the entry was
 written, from its create row in history. Either way the row draws it in the
 same place, as a column. The storage is a Field; what people see is the column.
+*(Agreed by the user, 2026-12-15.)*
 
 **Status: describe.**
 
@@ -356,8 +373,15 @@ say "checklist" for three things, and they take three shapes:
 things: each extinguisher's own *Checked* reading is fresh, and stale on the one
 that was missed. The job round records in the job: the checklist knows *Ext 12
 ✓*, but Extinguisher 12 itself shows nothing. The job round is quicker to set
-up; only the lens round shows the result on the things. A lens round needs a
-lens row that can take a reading in place, which lenses don't do yet.
+up; only the lens round shows the result on the things. **The job round's gap is
+open** (§13, question 20).
+
+**A live lens row edits like the field.** *(Decided 2026-12-15.)* A lens that
+shows a Field's current value (no date filter) shows the Field itself, so the
+same gestures edit it, with the same access. Double-tap and commit takes the
+reading. Only rows that aren't live (history rows, a date-filtered lens) are
+read-only. That's what a lens round needs, and it belongs in SPEC → *Lenses →
+Anatomy* when this lands.
 
 ### 5.1 The checklist: a field of readings
 
@@ -375,7 +399,11 @@ lens row that can take a reading in place, which lenses don't do yet.
   nothing outside the field reads or changes. They work the same on a thing or
   in a job. **A run ends only when a person ends it.** *(The user, 2026-12-15.)*
   Answers save as they're typed, so nothing is lost, but the *run* is the unit of
-  record. Someone has to choose to finish it, skip it or restart it.
+  record. Someone has to choose to finish it or restart it. *(Decided
+  2026-12-15.)* **Skipping is finishing** with whatever is answered (*stopped at
+  0/12*); there's no Skip button. **New run on an unfinished run finishes it
+  first**, and the snackbar says so: *Finishing with 7/12 answers · Undo*. No run
+  vanishes without a record.
 - **The only home of a true checkbox.** An item can't be added to a node on its
   own (principle 8).
 - **It can sit on a thing, or in a job.** *(Revised 2026-12-14: earlier only a
@@ -530,7 +558,7 @@ declared by its manifest.
 room.)* What goes there is the open question, and **the crux is the field kinds
 that send them**, because people add, remove and edit those Fields freely.
 
-### 7.1 Proposed: signals are marked in the Definition
+### 7.1 Signals are marked in the Definition
 
 A Field **signals** when its value is in a state its Definition marks:
 
@@ -550,29 +578,69 @@ automatically. Raising a Breakdown may *offer* to set Status, but nothing more.
 organisation marks send a signal; the rest are a quiet count. *(Decided: issues
 alone must not set off alerts.)*
 
-### 7.2 Two slots on the header
+### 7.2 Severity and slots
 
-| Slot | Shows | Bubbles up? |
+*(Decided 2026-12-15, the user's framing.)* Two separate things:
+
+- **Severity is a level**: none, amber, red. *Warning* marks are amber and
+  *fault* marks red; `number-kv` already draws them (warn and alarm, from its
+  limits); a stale reading and an overdue Deliverable are amber. Green is just no
+  badge. Severity comes from the mark, never set per issue: the category is the
+  one pick list.
+- **A slot is where a badge sits** on the header card. The app fixes the slots and
+  picks a Field's slot by its kind, so every node has the same slots and they can
+  be targeted. (*Slot*, not *category*, which issues already use.)
+
+| Slot | Fed by | Shows |
 | --- | --- | --- |
-| **Issues** | a quiet count of this thing's own open issues | no *(open)* |
-| **Alerts** | the worst signal here or anywhere below, with a count | yes |
+| **Issues** | `issue` Fields, while Open | the worst marked severity and its count, here and below; unmarked issues as a grey count on their own thing only |
+| **Condition** | Status and other marked `enum-kv`, `number-kv` outside its limits | the worst severity and count, here and below |
+| **Due** | stale readings, overdue Deliverables | the count, here and below |
 
-How far alerts bubble is open. The simple start is all the way up. Ideas kept
-for later: stop at the first ancestor that has its own Status Field, or let a
-node stop the bubble.
+**Alerts bubble all the way up.** Every slot is a plain read: the worst level and
+a count from below, the same gather the Jobs and Logbook lenses use. Unmarked
+issues don't bubble, or every site would read *Issues 340*.
+
+**Awaiting approval isn't a slot.** It's addressed to a person, not about the
+thing's condition, so it goes to the approver's *Awaiting my approval* lens and
+activity (§9, §10).
 
 ### 7.3 Tap a badge, see the problems
 
-Tapping the Alerts badge opens a **problems-below lens**. It lists every node
-below with a signalling Field, flattened into one indented list: the node, the
-Field that signals, and the issue it links to, if any. One tap from a site to
-what is wrong under it. The same lens is available from the header menu (*Show
-everything below with a fault*), and it's an ordinary lens: a gather over
-descendants, filtered by signal.
+Tapping a slot's badge opens a **problems-below lens** for that slot: only the
+nodes below with a Field signalling into it, and only those Fields, flattened
+into one indented list (the node, the Field, the issue it links to, if any). One
+tap from a site to what is wrong under it. It's an ordinary lens: a gather over
+descendants, filtered by signal. A lens made by hand (*Problems Below*, from the
+header menu or a pack) can include every open issue, marked or not.
 
-Subscriptions and channels (push, email) stay in LATER → *Alerts that bubble up*.
+### 7.4 Quieting is a view rule
 
-**Status: open.**
+*(Decided 2026-12-15.)* What one person wants to hear differs (*only electrical
+alerts*), so **quieting belongs to the view**, and changes nothing for anyone
+else. With no rule, every marked Field signals: that is the baseline everyone
+starts from.
+
+- **`quiet` is a view-rule declaration** beside `hidden` and `highlight` (SPEC →
+  *Views*). A quieted Field draws its value as usual, but sends nothing to the
+  badges above.
+- **Set from the Field**, in its Tools beside *Hide*, not in its config: config
+  belongs to the Definition and is shared. The snackbar offers the wider scopes
+  as for every view rule: *Quieted · Everywhere this fact appears · Under Site B
+  · Undo*.
+- **Finding the noisy Field**: tap the badge (§7.3) and the lens shows exactly the
+  Fields feeding it; or search and filter.
+- **"Only electrical" is two rules**: quiet everything under the site, then
+  un-quiet *everywhere Volts appears*. The most specific scope already wins
+  within a view.
+- **What's quieted is counted** (§15, rule 3): Node Details shows *Quieted here
+  (3)*, like *Hidden here (3)*, so a borrowed view can't hide a Safety Hazard
+  without saying so. Perhaps as a faint *shadow badge*.
+- **Push stays on the person, not the view.** Trying Tom's view mustn't change
+  what buzzes your phone. Subscriptions and channels (push, email) stay in LATER
+  → *Alerts that bubble up*.
+
+**Status: describe.**
 
 ---
 
@@ -639,7 +707,7 @@ it.** Nothing is held back.
 | **Where, and who approves** | the `Approver` link on any node, read down the tree, nearest first. It points at a person, or at a position once they land, so it follows the seat | the link is in the pack; inheritance is `SourceSpec` `ancestors/transitive` |
 | **Approving** | a history row on the field: approved, by whom, when, naming the row it approves (ELEMENT-MODEL open question 11's first route) | history rows |
 | **Rejecting** | set the value back (§5.4), with a reason; the rejected row shows struck through with its reason. This answers PRD open question 3 for marked fields | setting a value back |
-| **Telling the approver** | *awaiting approval* is a signal (§7.1): it badges and bubbles, and *Awaiting my approval* is the problems-below lens (§7.3) filtered to it | signals, the lens |
+| **Telling the approver** | an *Awaiting my approval* lens and the approver's activity (§9); not a badge slot (§7.2) | a lens |
 | **Approving many** | *Approve all* in that lens | a lens action |
 
 **Granularity comes from combining the two marks.** A field waits for approval
@@ -651,7 +719,20 @@ approved as they're written.
 
 **Sign-off of a whole piece of work** (a job, a checklist run) may be the same
 mechanism: mark job State's *Done* option, and *Done* waits for the supervisor.
-Whether that replaces the `approval` kind is an open question.
+Whether that replaces the `approval` kind is open (§13, question 17). Three
+ways are in sight:
+
+1. **Marked Done**: an approve row in the State field's history. Cheap, but it
+   signs only that value; later changes to the job's photos or answers don't
+   show against it.
+2. **The `approval` kind** (ELEMENT-MODEL): a record frozen at what was signed,
+   which audits and permits care about. Its value can't pin a `rev` (open
+   question 11 there).
+3. **Read it from history.** History can rebuild the job as it stood when the
+   approve row was written, so *what was signed* and *changed since sign-off*
+   are both reads, and the `approval` kind may never be needed. The catch:
+   timestamps come from each device's clock, so an edit made offline before the
+   approval but synced after it looks as if the approver saw it.
 
 **The app comes first.** The mark on the row and the *Awaiting my approval* lens
 are where approval happens. Email or push, when channels land (LATER), carry a
@@ -749,7 +830,7 @@ items, Create, mark *Standard* (§5.6), with no job needed.
 **Raise an issue and see an alert (blank).** Open the pump (1) → *+ Raise issue*
 (1) → no past issues to offer → category list is empty: type *Breakdown*, mark
 it *fault* (2) → statement (1) → Raise (1). **About 6 moves.** The site's header
-then shows an Alerts badge. *Exposes:* in a blank app the category has to be
+then shows a red Issues badge (§7.2). *Exposes:* in a blank app the category has to be
 coined at the first raise, and its *fault* mark set then or later by a steward.
 There's no Status field yet, so *offer to set Status* has nothing to offer:
 perhaps *add one?*
@@ -759,12 +840,18 @@ scope: here and below (1) → channel (1). **About 5 moves.** *Exposes:* you
 can't subscribe from the badge, because there is no badge while all is well; so
 subscribing lives in the header menu. Channels are LATER.
 
+**Quiet an alert I don't care about.** *(2026-12-15.)* Site B shows an amber Due
+badge from a lighting check nobody in mechanical cares about. Tap the badge (1):
+the lens shows the one stale reading → its Tools → *Quiet* (2) → snackbar:
+*Everywhere this fact appears* (1). **About 4 moves.** Only this person's view
+changes; Node Details on Site B now says *Quieted here (1)*.
+
 **A manager sees every issue and alert on an asset, and where each comes
-from.** Open the site (1) → tap the Alerts badge (1): the problems-below list,
-flattened, each row the node's path, the signalling field and its issue → tap a
-row (1) to reveal it in place. **About 3 moves.** *Exposes:* issues that don't
-signal aren't in that list; the list wants a toggle, *also open issues that
-don't alert* (open question 6).
+from.** Open the site (1) → tap a slot's badge (1): the problems-below list for
+that slot, flattened, each row the node's path, the signalling field and its
+issue → tap a row (1) to reveal it in place. **About 3 moves.** Issues that don't
+signal aren't in a badge's list; a *Problems Below* lens, from the header menu or
+a pack, shows every open issue (§7.3).
 
 **Read a Logbook, then other slices of the same asset.** Open the pump (1) →
 expand Logbook (1): human entries, newest first. Slices are report lenses:
@@ -881,8 +968,8 @@ filtered to the client's site.
 **About 7 moves.** Nothing else waits, anywhere.
 
 **A set pressure is changed.** Dana sets it to 160 (2). The row reads *160,
-awaiting approval (was 150)*; Site B's header shows an Alerts badge. The
-engineer taps it (1) → the row in *Awaiting my approval* → *Approve* (1).
+awaiting approval (was 150)*, and it appears in the engineer's *Awaiting my
+approval*. The engineer opens it (1) → the row → *Approve* (1).
 **2 moves to approve.**
 
 **A typo is rejected.** Dana records 1400 for 140 psi. The engineer taps
@@ -920,26 +1007,19 @@ Numbers are kept from the first list so the discussion can refer to them.
 
 **Still open:**
 
-2. Severity, and the badge slots it's shown in (§7): is severity a level
-   (green / amber / red) set by the marks on categories, options and limits, and
-   which slots does a header card have?
-5. Lockable sections: who locks, and what does a view that tries to remove one
-   see? (§3.2)
-6. Does the Issues badge roll up from below, or only the Alerts badge? Does the
-   problems-below list show non-alerting issues? (§7.2, §12.1)
-7. How far do alerts bubble, and can a view quiet them? (§7.2)
-10. A checklist run ends by a person's act (§5.1): is *skip* its own act, and
-    what does *New run* do to an unfinished run?
-14. Issue merge, for two raised offline about the same fault (§12.2): on the
-    card where they sit, or a Library surface like Convergence?
 17. Does a marked *Done* option replace the `approval` kind for sign-offs, or
-    do both stay? (§10.2)
+    do both stay? Three ways are set out in §10.2.
+20. A job round records in the job, not on the things it checks (§5): the
+    checklist says *Ext 12 ✓*, and Extinguisher 12 shows nothing. A checklist
+    with side effects on the things is ruled out (principle 11). Ideas welcome.
+    One: each item carries a link to the thing it's about, so the thing's
+    *Linked from* shows the run, read backwards with nothing written to it.
 
 **Settled 2026-12-15** (each written into its section):
 
 1. Anyone with Contributor access or higher resolves (§3.1).
 3. No account, no raising (§3.1).
-4. *When* on a log entry is an optional Field, drawn as a column (§4, proposed).
+4. *When* on a log entry is an optional Field, drawn as a column (§4).
 8. *Need Request* (§3.1).
 9. No *round* concept: a lens or a job, both shown as examples (§5).
 11. Nothing pauses a Deliverable by itself (§5.4).
@@ -949,6 +1029,11 @@ Numbers are kept from the first list so the discussion can refer to them.
 16. No *Send to…*: people tell each other a view's name (§12.2).
 18. The *Addresses →* link isn't protected (§3.3).
 19. No *as at* tree for now: LATER (§15).
+2, 6, 7. Severity is a level; three fixed slots; everything marked bubbles all
+   the way up; quieting is a view rule, counted (§7).
+5. No locked sections; the Starting View is the baseline (§3.2).
+10. Skipping is finishing; *New run* finishes an unfinished run first (§5.1).
+14. Issues merge on the card (§3.3).
 
 ---
 

@@ -311,7 +311,7 @@ Spec calls for user-driven reordering within a DataCard (SPECIFICATION.md → *F
 
 ### Move a Field to another node
 
-*Move to…* in a Field's Tools, for a Field on the wrong thing (an issue raised on Pump 3 that was meant for Pump 4). Today the only way is delete and re-add, which loses its children (an issue's photos and notes) and its history. The write is one `parentId` change, which history already logs as a move. The cost is the target picker and the rules about what may land where. Moving something you didn't write may also want an *escalate if not mine* step, but the access ladder has no notion of *mine* today (SPEC → *Access and house standards*). Comes after copy-as-template, which does much more. Decided by the user, 2026-12-15 (`docs/DRAFT-WORK-RECORDS.md` §12.2).
+*Move to…* in a Field's Tools, for a Field on the wrong thing (an issue raised on Pump 3 that was meant for Pump 4). Today the only way is delete and re-add, which loses its children (an issue's photos and notes) and its history. The write is one `parentId` change, which history already logs as a move. The cost is the target picker and the rules about what may land where. Moving something you didn't start may also want an *escalate if not mine* step. *Mine* means **originator, not ownership** (the user, 2026-12-15): a private check on who created the Field. Elements carry no creator column (`updatedBy` is the last editor), so it's read from the Field's create row in history. Comes after copy-as-template, which does much more. Decided by the user, 2026-12-15 (`docs/DRAFT-WORK-RECORDS.md` §12.2).
 
 ### cardOrder Compaction on Delete
 
