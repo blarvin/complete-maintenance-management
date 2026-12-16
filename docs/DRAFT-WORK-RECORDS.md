@@ -47,10 +47,11 @@ the user has settled in discussion.
    the job pack, checklists and the alert marks below are what the starter pack
    suggests. An organisation can change or drop any of them.
 8. **No loose checkboxes.** A tick on its own invites the worst habits: an *I
-   read the Risk Assessment* box on a machine. Ticks live in checklists, and every
-   item in a checklist is a reading, so every tick has a person and a date (§5).
-   Working to plan, to schedule or to sign-off means the checklist must go in a job. *(Proposed; the user's concern.)* Physical observations
-   that are yes/no are readings, which record who looked and when.
+   read the Risk Assessment* box on a machine. *(Revised 2026-12-16.)* A yes/no
+   fact about a thing is a reading, which records who looked and when. A tick
+   that isn't about a thing belongs to an occasion, so it lives in a checklist,
+   and checklists live only in jobs (§5). The RA box on a machine has no
+   occasion, so it has no home there.
 9. **Reports may be about people, and should be complete.** Managers will report
    on people; the app does not stop them. It makes sure a report about a person
    can show *everything* they did (edits, log entries, issues resolved), not only
@@ -83,6 +84,12 @@ the user has settled in discussion.
 13. **Live unless it says so.** *(Proposed 2026-12-14.)* Everyone is always
    looking through a view, so no view may show a false picture. Anything that
    isn't the live value says what it is, where it sits (§15).
+14. **Facts about things live on the things; facts about the doing live in the
+   doing.** *(Decided 2026-12-16.)* A thing's state, checked over and over, is
+   a reading on the tree; many readings taken together are a round, a lens over
+   them. The steps of a piece of work are a checklist, in its job. Test: would
+   the answer still interest someone looking at the thing after the job is
+   over? Then it belongs on the thing (§5).
 
 ---
 
@@ -341,8 +348,9 @@ say a template, and an organisation's practice. Example in §14.3.
 **Done** is setting State to Done; who and when are in its history.
 
 **Deliverable** is one row: the statement and its state (not done / done),
-optionally an evidence link. The job's header can show *3 of 4 done*. A
-checklist (§5) is the other common deliverable, often the only one.
+optionally an evidence link. The job's header can show *3 of 4 done*.
+Deliverables are *what* must be true when the job is done; a checklist (§5.3)
+is *how*, the steps. A Deliverable can stand for a round or a checklist (§5.4).
 
 **Status:** `job` **current**; the job pack and Deliverable **describe**.
 
@@ -355,108 +363,166 @@ checklist (§5) is the other common deliverable, often the only one.
 
 ---
 
-## 5. Checklists and scheduled work
+## 5. Checks, rounds, checklists and scheduled work
 
-*(Rewritten 2026-12-14, after re-reading PRD and SPEC as a whole. A checklist is
-a field of readings, with runs of its own (revised again the same day). When a
-job manages it, "done" lives in a field on the job, a Deliverable, and the
-schedule lives in that Deliverable. Nothing holds hidden state.)* People
-say "checklist" for three things, and they take three shapes:
+*(Rewritten 2026-12-16, from a discussion over 15–16 Dec. Earlier drafts made
+every set of checks a checklist field; now facts about things stay on the tree,
+and a checklist holds only what has no home there.)* People say "checklist" for
+very different things. The test is **what the answer is about**:
 
-| What people mean | Example | Shape |
-| --- | --- | --- |
-| **A check on one thing that stays true** | *Guard fitted* on a lathe | a yes/no **reading**: who looked, when, stale after its interval |
-| **A round across many things** | 30 extinguishers, weekly | a **lens over readings** on those things (the PRD's rounds). The app has no *round* concept; the pack ships an example round lens (§12.1) *(decided 2026-12-15)* |
-| **A set of checks done together** | a forklift's daily pre-use check; the monthly pump check | a **checklist** field: on the thing itself, or in a **job** when it's work to plan, schedule or sign off |
+| Is it… | Example | It's a… | Lives |
+| --- | --- | --- | --- |
+| **A thing's state**, checked over time | *Guard fitted*; discharge pressure; *Seal dry* | **reading** (SPEC → *Readings*) | on the thing |
+| **A fact with a story** | *Oil sampled*: date, results, the lab sheet | a **rich field** (principle 11) | on the thing |
+| **Many readings taken together** | 30 extinguishers weekly; a forklift's pre-use check; the monthly pump check | a **round**: a lens over those readings, with runs (§5.2) | on the tree, or on a view's shelf |
+| **An occasion**: steps that mean something only together, often in order | lock-out; shutting down a line; preparing for an audit visit | a **checklist**, with runs (§5.3) | in a job, only |
 
-**A round is a lens round, not a job's checklist.** *(Decided 2026-12-15.)* The
-lens round records on the things: each extinguisher's own *Checked* reading is
-fresh, and stale on the one that was missed. A checklist in a job would record
-in the job: it would know *Ext 12 ✓* while Extinguisher 12 itself showed
-nothing. Checklist items that point at the things' own readings were considered
-and dropped: the same round as the lens, tracked a second way. The lens round
-is faithful to the tree. What a checklist of items *not* in the tree is for is
-open (§13, question 20).
+**If it's a fact, make it a field.** A checklist item that keeps naming the same
+thing (*Exit 2 clear*, every week) is a fact the tree is missing: a reading on
+the building, or a node for Exit 2 if it's worth one. The pack teaches this by
+shipping the fields, and help text says it; nothing enforces it.
 
-**A live lens row edits like the field.** *(Decided 2026-12-15.)* A lens that
-shows a Field's current value (no date filter) shows the Field itself, so the
-same gestures edit it, with the same access. Double-tap and commit takes the
-reading. Only rows that aren't live (history rows, a date-filtered lens) are
-read-only. That's what a lens round needs, and it belongs in SPEC → *Lenses →
-Anatomy* when this lands.
+**Rounds and checklists share one run engine**: *New run*, *Finish run*, the run
+row in history, progress (*9 of 12*). They differ in where the answers live: a
+round's answers are the things' own readings; a checklist's answers are its
+own.
 
-### 5.1 The checklist: a field of readings
+### 5.1 Facts on the tree: readings and rich fields
 
-- **A composite field kind.** Its children are its items, and each item is an
-  ordinary field of a **reading** kind (SPEC → *Readings*): pass / fail / N/A, a
-  number with limits, a short note, a photo. Answering an item is an
-  observation: who, when, and stale after the item's interval if it has one.
-  Answers save as they're typed, like every field.
-- **Runs: *Finish run* and *New run*.** *(Decided 2026-12-14.)* Without runs, a
-  list can be half ticked and abandoned, and no coherent picture results.
-  *Finish run* writes one row to the checklist's own history: who, when, and a
-  snapshot of the answers (*12/12 · 11 ✓ 1 ✗*, or *stopped at 7/12*), so each
-  run is a finite, unified record, partial runs included. *New run* clears the
-  answers; the last run stays in history. Both act on the checklist alone:
-  nothing outside the field reads or changes. They work the same on a thing or
-  in a job. **A run ends only when a person ends it.** *(The user, 2026-12-15.)*
-  Answers save as they're typed, so nothing is lost, but the *run* is the unit of
-  record. Someone has to choose to finish it or restart it. *(Decided
-  2026-12-15.)* **Skipping is finishing** with whatever is answered (*stopped at
-  0/12*); there's no Skip button. **New run on an unfinished run finishes it
-  first**, and the snackbar says so: *Finishing with 7/12 answers · Undo*. No run
-  vanishes without a record.
-- **The only home of a true checkbox.** An item can't be added to a node on its
-  own (principle 8).
-- **It can sit on a thing, or in a job.** *(Revised 2026-12-14: earlier only a
-  job admitted it.)* A naked checklist on a forklift, its daily pre-use check, is
-  fine: every tick is a reading with a person and a date, and its items go stale
-  daily. Work that is planned, scheduled or signed off puts the checklist in a
-  job (§5.2).
-- **Functions inside the field** (a rich field, principle 11): progress (*9 of
-  12*); *All others OK*, confirming the unanswered items in one gesture, as a
-  person's act; *Finish run* and *New run* (above). A failed item offers *Raise
-  issue* on the thing.
-- **The template is a Library Definition**: written in the Library (§5.6) or
-  coined in place, the way the Add Surface coins a fact type today. A steward can
-  mark one *Standard*.
+- **Taking a reading is the check.** A reading records who looked and when,
+  changed or not (SPEC → *Readings*), and goes stale after its interval. A
+  yes/no observation (*Guard fitted*) is a reading too (principle 8).
+- **Rich fields absorb the "steps" that are really facts.** *Oil Sampled* holds
+  the date, the results and a link to the lab sheet, and can move through its
+  own small states (*sampled → posted → results in*). It says more than
+  *☑ Oil sampled* ever could, and it goes stale. Sophistication goes inside the
+  field (principle 11).
+- **Attestation at save** is LATER (*Attestation at save*): a field that asks
+  *Read RA 4122?* when saved and writes the answer into that history row. A
+  speed bump, never a lock (SPEC: no value is locked).
+
+### 5.2 Rounds: a lens over readings, with runs
+
+*(Decided 2026-12-15/16.)* A round is an ordinary lens (SPEC → *Lenses*) whose
+rows are reading Fields: picked by hand, or gathered (*every Extinguisher
+Checked under Site B*). The app has no *round* kind; the pack ships an example
+round lens (§12.1).
+
+- **A live lens row edits like the field.** A lens that shows a Field's current
+  value (no date filter) shows the Field itself, so the same gestures edit it,
+  with the same access. Double-tap and commit takes the reading. Only rows that
+  aren't live (history rows, a date-filtered lens) are read-only. This belongs in
+  SPEC → *Lenses → Anatomy* when it lands.
+- **The run is a window, and the ticks are read, not stored.** *New run* writes
+  one row to the lens's history: who, when. From then on, each row shows ✓ if
+  its Field has an observation since the run started, with who took it. No
+  checkbox exists anywhere: the Field's own history already says who looked and
+  when, and the run only asks *since when?* A reading's freshness colour isn't
+  enough: it says someone looked lately, not that this run covered it.
+- ***Finish run*** writes a row to the lens's history: who, when, and a snapshot
+  (*18/20 · 1 out of limits · 2 not taken*), with an optional note on why (*no
+  access to the roof*). A run ends only when a person ends it. **Skipping is
+  finishing** with whatever was taken; there's no Skip button. ***New run* on an
+  unfinished run finishes it first**: *Finishing with 7/12 · Undo*. No run
+  vanishes without a record. *(Decided 2026-12-15.)*
+- **Whose readings count** is the run's choice: anyone's since it started (a
+  team's round), or only mine (my round). *(Proposed.)*
+- ***All others OK*** confirms every untaken reading as unchanged, one
+  observation each, as the person's act. Only for yes/no readings: a number is
+  taken by looking at it.
+- **A reading out of its limits offers *Raise issue*** on its own thing, which
+  is where the issue belongs anyway.
+- **A round on one thing.** The forklift's pre-use check is the forklift's own
+  readings, perhaps in a section named *Pre-use*, with a round lens over them on
+  the forklift. *(Open: whether a section could carry the run itself, with no
+  lens.)*
+- **Where it lives**: in the tree, for a round the organisation keeps (*Weekly
+  extinguisher round* on the site); or on a view's shelf, for a round that's
+  mine (*the three machines I check on Mondays*).
+- **It leaves no Logbook entry.** Its runs are in the lens's history, and the
+  readings in the things' own histories.
+
+**Why not a checklist whose items are the things' readings?** Considered and
+dropped: it's the same round as the lens, tracked a second way. A checklist
+whose items are its own would record in the job (*Ext 12 ✓*) while Extinguisher
+12 showed nothing. The round is faithful to the tree.
+
+### 5.3 Checklists: the record of an occasion, in a job
+
+A checklist is about **one occasion**: answers that mean something only
+together, this time, often in order. Its unit is the run, not any item. What's
+left once facts are on the tree is real, and much of it is safety-critical:
+
+- **Sequences where the order is the safety**: lock-out and isolation, start-up
+  and shutdown.
+- **One-off task lists**: *prepare for the audit visit*: book the room, print the
+  certificates, escort the inspector.
+- **Work that is its own subject**: moving a machine, a site hand-over.
+- **Pre-start attestations**: risk assessment read, permit issued, tools ready
+  (§14.4). About the person and the work, not the machine.
+
+**How it works:**
+
+- **A composite field kind.** Its children are its items, each an ordinary
+  field: pass / fail / N/A, a number, a short note, a photo. Answering an item
+  records who and when. Answers save as they're typed, like every field.
+- **Only in a job.** *(Decided 2026-12-16.)* A job admits a checklist; a node
+  doesn't, so the Add Surface never offers one on a pump (the kind's children
+  policy, as for any kind). That is also why there's no checkbox kind on things:
+  a loose tick has no occasion (principle 8).
+- **Runs**, the same engine as a round: *Finish run* snapshots the answers (*12/12
+  · 11 ✓ 1 ✗*, or *stopped at 7/12*); *New run* finishes an unfinished run first,
+  then clears the answers. Here the ticks *are* stored, as the items' values,
+  because the items have no home elsewhere.
+- ***All others OK*** answers the unanswered items in one gesture, as a person's
+  act.
+- **A failed item is a problem with the work**, said in a note or the Logbook.
+  If it found a fault on a thing, raise the issue there.
+- **Deliverables are *what*; a checklist is *how*.** A job's Deliverables are
+  the outcomes that must be true when it's done, few, each with its own state
+  and perhaps a schedule. A checklist is the steps. The shutdown task order
+  (§14.4) is only steps; *Rewire bench lights* (§14.3) is only outcomes.
+- **The template is a Library Definition**: written in the Library (§5.8) or
+  coined in place. A steward can mark one *Standard*.
 - **It leaves no Logbook entry.** Its runs are in its own history, and its
   answers in its items' histories.
 
-### 5.2 When the job manages the checklist: a Deliverable
+### 5.4 When the job manages a round or a checklist: a Deliverable
 
-A checklist's runs record what was answered; whether the *job* is done with it
-is the job's business, said with a **Deliverable**, called whatever the
-organisation likes (*Checklist X*, *Monthly check*, *D3*). **That's optional.**
-*(Decided 2026-12-14.)* A checklist in a job needn't be managed through a
-Deliverable: the immaterial ones management likes adding to jobs (a pre-start
-check, §14.4) stand on their own runs. Recurring checklists, PPMs above all, are
-best managed by a job (§5.3), so the checklist stays a lean field.
+A run records what was taken or answered; whether the *job* is done with it is
+the job's business, said with a **Deliverable**, called whatever the
+organisation likes (*Monthly check*, *D3*). **That's optional.** *(Decided
+2026-12-14.)* A pre-start checklist (§14.4) stands on its own runs. Recurring
+work, PPMs above all, is best managed by a job (§5.5).
 
-- **The Deliverable links to the checklist** (its evidence link; field link
-  targets are decided, §3.5). **Ticking it is the submit**: a value, who and when
-  in its history. Unticking it, with a *New run* on the checklist, is the
+- **The Deliverable links to the round or the checklist** (its evidence link;
+  links may target lenses and fields, §3.5). **Ticking it is the submit**: a
+  value, who and when in its history. Unticking it, with a *New run*, is the
   restart.
 - **It is what everything reads.** Approval marks its *done* (§10); the job's
-  *3 of 4 done* counts it; reports count it; the schedule lives in it (§5.3).
-  The checklist itself holds only answers and runs.
+  *3 of 4 done* counts it; reports count it; the schedule lives in it (§5.5).
+  The round and the checklist hold only readings, answers and runs.
 - **Letting the boss know** is not automatic: a mention in the Logbook (*Monthly
-  check done @Lee, one fail*), or the boss subscribes to the overdue signal
-  (§7.1).
-- **An offer to tick** (*All 12 answered: tick Monthly pump check?*) is sugar for
+  check done @Lee, one out of limits*), or the boss watches the Due slot (§7.2).
+- **An offer to tick** (*Run finished: tick Monthly pump check?*) is sugar for
   later, and never needed. Without it, nothing is coupled.
 
-### 5.3 Scheduled work (PPMs): a job with a recurring Deliverable
+### 5.5 Scheduled work (PPMs): a job with a recurring Deliverable
 
 **A PPM must be a job,** because the job holds the fields that make it one, and
-the organisation chooses them. *(Revised 2026-12-14.)* **The schedule lives in
-the Deliverable:** it can carry an interval, *⟳ every 1 month*, which makes its
-*done* behave like a reading.
+the organisation chooses them. **The typical PPM has three parts, each in its
+natural home**: a recurring Deliverable (the schedule, on the job), a round (the
+thing's readings, on the thing), and perhaps a checklist of steps (*isolate,
+sample, label, de-isolate*, in the job). *(Revised 2026-12-16: the pump check's
+items were a checklist; they're the pump's own readings now.)*
+
+**The schedule lives in the Deliverable:** it can carry an interval, *⟳ every 1
+month*, which makes its *done* behave like a reading.
 
 - **Done goes stale.** Ticked on 3 Dec, it reads *☑ done 3 Dec · due 3 Jan*; after
   3 Jan it reads *☐ due since 3 Jan*. Nothing unticks it and no timer runs:
   staleness is computed when read, as SPEC → *Readings* already does. Ticking it
-  again is the next run's observation.
+  again is the next period's observation.
 - **The interval is owned by the job's Deliverable** (SPEC → *Config is
   Elements*: owned sub-fields are copied at mint and editable per instance), so
   one pump can be monthly and another quarterly under the same Definition.
@@ -465,23 +531,23 @@ the Deliverable:** it can carry an interval, *⟳ every 1 month*, which makes it
 - **Several schedules on one job**: oil sample monthly, filter quarterly, each
   Deliverable with its own interval.
 - **The job is kept, not copied.** One ordinary job, used again every period.
-- **Each run is in history**: the Deliverable's ticks, and the items' answers.
-- **Overdue is a signal** (§7.1): the stale Deliverable.
+- **Each period is in history**: the Deliverable's ticks, the round's runs, the
+  readings themselves.
+- **The pump tells its own story.** Between PPMs, the pump shows *Bearing noise
+  ✗ 3 Dec* and goes stale if nobody checks: the result is on the thing, not
+  filed in the job.
+- **Overdue is a signal** (§7.1): the stale Deliverable, in the Due slot.
 - **The Jobs list** shows the job quietly when nothing is due (*next due 3 Jan*)
   and as open when something is.
-- **Credit** goes to whoever answered and whoever ticked, not to the Lead.
+- **Credit** goes to whoever took the readings and whoever ticked, not to the
+  Lead.
 - **A run window or timeout** is another field on the job, next to the
-  Deliverable it's about and naming it (*Finish within: 2 days of due*, or
-  *Missed if not ticked by: due + 3 days*). *(The user, 2026-12-14.)* It relates
-  to the Deliverable by reference only: people read it, and nothing computes
-  from it or enforces it. A half-answered checklist with an overdue Deliverable
-  simply shows as overdue, which is honest.
+  Deliverable it's about and naming it (*Finish within: 2 days of due*).
+  *(The user, 2026-12-14.)* People read it; nothing computes from it or
+  enforces it. A half-taken round with an overdue Deliverable simply shows as
+  overdue, which is honest.
 
-Earlier drafts had a separate *Every* field on the job reading a run state on the
-checklist. Putting the interval in the Deliverable keeps each schedule inside
-one field, with nothing coupled.
-
-### 5.4 Mistakes, early runs and pauses: it's all just values
+### 5.6 Mistakes, early runs and pauses: it's all just values
 
 A ticked Deliverable, a job marked Done and a status reading are the same thing
 underneath: **a field value, set by a person, kept as a history row.** So the
@@ -501,14 +567,15 @@ edge cases need no features of their own.
   available* doesn't pause a Deliverable. A field changing another field is the
   side effect principle 11 rules out, now and for a long while.
 
-### 5.5 Keeping it humane
+### 5.7 Keeping it humane
 
 People hate checklists when they're made to tick boxes that don't apply. So:
-*N/A* is always an answer; a partial run simply stays as it is; the fast path is
-to answer the exceptions, then *All others OK*; a run says honestly what it
-holds. Checklists are offered by packs and never required.
+*N/A* is always an answer; a reading not taken just counts as not taken, with an
+optional reason; a partial run simply finishes as it is; the fast path is to
+take the exceptions, then *All others OK*; a run says honestly what it holds.
+Rounds and checklists are offered by packs and never required.
 
-### 5.6 Creating in the Library
+### 5.8 Creating in the Library
 
 *(Decided 2026-12-13; not yet in SPEC.)* **Everything in the Library can be
 created there, except kinds.** A checklist, an enum with its options, an issue
@@ -519,12 +586,16 @@ curates (marks *Standard*, retires, converges look-alikes). The Library becomes
 elsewhere. Kinds stay fixed in code. SPEC's Library is read-and-preview today
 (previews are write-free), so SPEC → The Library needs this when it lands.
 
-### 5.7 Costs
+### 5.9 Costs
 
-- A `checklist` kind: children are reading-kind items; progress, *All others
-  OK*, *Finish run* and *New run* inside the field; a run row in its history.
-- A Deliverable kind: *not done* / *done*, an optional evidence link, and an
-  optional owned interval that makes *done* go stale.
+- **The run engine**, shared: *New run*, *Finish run*, the run row in history,
+  progress, *All others OK*.
+- **Rounds**: live, editable lens rows; a run window on a lens, with ticks read
+  from the Fields' history; a yes/no reading kind.
+- A `checklist` kind: items of its own, admitted only by `job`.
+- A Deliverable kind: *not done* / *done*, an optional evidence link (to a
+  field, a lens or a job), and an optional owned interval that makes *done* go
+  stale.
 - A *+ New* in the Library for every kind of Definition.
 
 **Status: open.**
@@ -708,7 +779,7 @@ it.** Nothing is held back.
 | **Which fields need approval** | a mark on the Definition, set by a steward: *Changes need approval*. Finer: one option (*Done* on job State, *Back in service* on Status), or one issue category (resolving a *Safety Hazard*), as the signal marks in §7.1 do | the mark pattern (Standard, fault) |
 | **Where, and who approves** | the `Approver` link on any node, read down the tree, nearest first. It points at a person, or at a position once they land, so it follows the seat | the link is in the pack; inheritance is `SourceSpec` `ancestors/transitive` |
 | **Approving** | a history row on the field: approved, by whom, when, naming the row it approves (ELEMENT-MODEL open question 11's first route) | history rows |
-| **Rejecting** | set the value back (§5.4), with a reason; the rejected row shows struck through with its reason. This answers PRD open question 3 for marked fields | setting a value back |
+| **Rejecting** | set the value back (§5.6), with a reason; the rejected row shows struck through with its reason. This answers PRD open question 3 for marked fields | setting a value back |
 | **Telling the approver** | an *Awaiting my approval* lens and the approver's activity (§9); not a badge slot (§7.2) | a lens |
 | **Approving many** | *Approve all* in that lens | a lens action |
 
@@ -812,22 +883,26 @@ organisation with no pack: no Definitions, no categories, no lenses.
 Deliverable kind, name, statement, Create (5) → two more, picking the coined
 Definition (4 each). **About 21 moves; about 14 with a job pack.**
 *Exposes:* three rows all labelled *Deliverable:*, the same label noise as the
-first real job. A job's deliverables could instead be **one list, written in the
-job**: a checklist made in the job (§5.1). Both stay possible; Deliverable rows
-can also stand for a checklist, ticked when it's done (§5.2).
+first real job. If they're really steps rather than outcomes, they're **one
+checklist** made in the job (§5.3): Deliverables are *what*, a checklist is
+*how*.
 
-**A checklist PPM (blank).** Open the pump (1) → new job *Monthly pump check*
-(3) → open it (1) → *+*, Checklist kind, name (3) → six items: text, answer kind
-(2 each, 12) → Create (1) → *+*, Deliverable kind, name, link to the checklist,
-interval, Create (6). **About 27 moves.** *Exposes:* authoring the items is most of it;
-a default answer kind (pass / fail / N/A) saves one move an item. The second
-pump costs about 12, picking the same checklist.
+**A round PPM (blank).** *(Redrawn 2026-12-16.)* Open the pump (1) → add six
+readings to it, in a section *Monthly check*: name, reading kind (3 each, 18) →
+*+ lens* on the pump: a round over that section's readings (3) → new job *Monthly
+pump check* (3) → open it (1) → *+*, Deliverable kind, name, link to the round,
+interval, Create (6). **About 32 moves.** *Exposes:* adding the readings is most
+of it, and it's the part that pays: the pump now carries its own condition. A
+default reading kind (pass / fail / N/A) saves a move each. The second pump costs
+about 12 if a pack (or copy-as-template) brings the readings; until then, adding
+them again is the price. Whether a section could carry the run, saving the lens,
+is open (§5.2).
 
 **A job with the company-standard risk checklist.** Open the crane (1) → new
 job (3) → open it (1) → *+*, Checklist kind, show checklists, pick *Lifting
 risk assessment (Standard)*, Create (5). **About 10 moves**, then the run.
 Before that, the steward wrote it in the Library: *+ New*, Checklist, name,
-items, Create, mark *Standard* (§5.6), with no job needed.
+items, Create, mark *Standard* (§5.8), with no job needed.
 
 **Raise an issue and see an alert (blank).** Open the pump (1) → *+ Raise issue*
 (1) → no past issues to offer → category list is empty: type *Breakdown*, mark
@@ -884,24 +959,26 @@ reopens, and its history now says *raised 3 times*.
 Sam starts to raise one and is shown *Open now: Not pumping (Dana, 10 min ago).
 Same?* → Yes, and adds a photo. *Exposes:* **the raise search must offer open
 issues, not only past ones.** Offline, both can still raise one, and then
-**issues need a merge** (convergence for issues).
+**issues need a merge**, on the card (§3.3).
 
-**A failed check becomes a job.** In *Monthly pump check*, *Seal dry?* fails (1)
-→ *Raise issue* offered, filled in (2) → on the issue, *Create job* (2) →
-tick the check's Deliverable as it stands (1). **About 6 moves**, three linked records. Next
+**A failed check becomes a job.** In the pump's *Monthly check* round, the
+reading *Seal dry?* is taken as a fail (1) → *Raise issue* offered on the pump,
+filled in (2) → on the issue, *Create job* (2) → *Finish run* (1) → tick the
+PPM's Deliverable (1). **About 7 moves**, and the pump itself now shows the
+failed reading and the open issue. Next
 month the PPM comes round regardless.
 
 **The asset is out of service, and its PPM keeps ringing.** A pump is away for
 three months of overhaul; *Monthly pump check overdue* alerts every month.
-*Answer:* someone empties the Deliverable's interval (paused, §5.4) and restores it
+*Answer:* someone empties the Deliverable's interval (paused, §5.6) and restores it
 after the overhaul. Availability *Not available* doesn't silence it by itself
-(§5.4, decided 2026-12-15).
+(§5.6, decided 2026-12-15).
 
 **A need for something that doesn't exist yet.** On the pump station, raise
 *Need Request: a fifth pump* (5) → *Create job* (2) → in the station, add *Pump 5* with
 Status *Planned* (5). *Exposes:* the job addresses the issue, but nothing ties
 the job to the node it created. *(Decided 2026-12-15.)* **Nothing links them
-automatically** (§5.4). Anyone may add a link field to the job (*Produced → Pump
+automatically** (§5.6). Anyone may add a link field to the job (*Produced → Pump
 5*), and it's a kindness when they do.
 
 **An issue on the wrong thing.** Raised on Pump 3, meant for Pump 4. Today the
@@ -925,19 +1002,21 @@ filters, printed to PDF. *Exposes:* reports over checklist answers need the
 answers to be readable per item, not as one blob.
 
 **A contractor completes a PPM.** The contractor is a person in the
-organisation; acting as them, they answer the checklist and tick its Deliverable. The run is credited to
-them, not to the job's Lead.
+organisation; acting as them, they take the round's readings and tick its
+Deliverable. The readings and the tick are credited to them, not to the job's
+Lead.
 
 **A manager tries to add an "I read the Risk Assessment" box to a machine.**
 The Add Surface offers no checkbox kind. The nearest is a two-option enum,
 which the app can't prevent. *Exposes:* the rule limits the habit but can't
 remove it; help text has to carry the rest (principle 8).
 
-**Offline conflict on a PPM.** A technician completes the checklist and ticks it offline at
-10:00. The supervisor marks the job Done from the office at 10:30 without it.
-The technician syncs at noon. Both are in history, the checklist's Deliverable counts as
-done, and *Done without the checklist* is visible to anyone who looks.
-Works as designed; worth a test.
+**Offline conflict on a PPM.** A technician takes the round's readings and ticks
+its Deliverable offline at 10:00. The supervisor marks the job Done from the
+office at 10:30 without them. The technician syncs at noon. Both are in history,
+the Deliverable counts as done, and the readings land on the pump with their
+10:00 times. Works as designed.
+Worth a test.
 
 **Delete an asset with open issues and a PPM.** Soft delete hides them all and
 the alerts go; restore brings them back. *Exposes:* Delete may want a warning:
@@ -1011,12 +1090,10 @@ Numbers are kept from the first list so the discussion can refer to them.
 
 17. Does a marked *Done* option replace the `approval` kind for sign-offs, or
     do both stay? Three ways are set out in §10.2.
-20. What is a checklist of items that aren't in the tree for (*Exits 1 and 2
-    clear*, *Oil sampled*, *Oil sample posted*)? Rounds are lens rounds (§5),
-    so this is what's left. A proposal under discussion: checks on the
-    *condition* of things are readings in the tree, at whatever node the
-    organisation models; a checklist holds the *conduct* of work (steps,
-    attestations), and lives in a job.
+21. Can a section of a card carry a round's run itself, with no lens (the
+    forklift's *Pre-use* section)? (§5.2)
+22. Does a round's run count anyone's readings since it started, or only the
+    runner's, or is that the run's choice? (§5.2)
 
 **Settled 2026-12-15** (each written into its section):
 
@@ -1024,8 +1101,8 @@ Numbers are kept from the first list so the discussion can refer to them.
 3. No account, no raising (§3.1).
 4. *When* on a log entry is an optional Field, drawn as a column (§4).
 8. *Need Request* (§3.1).
-9. No *round* concept: a lens or a job, both shown as examples (§5).
-11. Nothing pauses a Deliverable by itself (§5.4).
+9. No *round* kind: a round is a lens over readings (§5.2).
+11. Nothing pauses a Deliverable by itself (§5.6).
 12. No automatic link from a job to what it produced; anyone may add one (§12.2).
 13. *Move to…* for Fields, LATER; copy-as-template first (§12.2).
 15. Packs ship lens and report templates (§12.1).
@@ -1035,8 +1112,15 @@ Numbers are kept from the first list so the discussion can refer to them.
 2, 6, 7. Severity is a level; three fixed slots; everything marked bubbles all
    the way up; quieting is a view rule, counted (§7).
 5. No locked sections; the Starting View is the baseline (§3.2).
-10. Skipping is finishing; *New run* finishes an unfinished run first (§5.1).
+10. Skipping is finishing; *New run* finishes an unfinished run first (§5.2).
 14. Issues merge on the card (§3.3).
+
+**Settled 2026-12-16:**
+
+20. Facts about things live on the things (principle 14). Checks on a thing's
+    state are readings; many taken together are a round, a lens with runs whose
+    ticks are read from history. A checklist is the record of an occasion, and
+    lives only in a job (§5).
 
 ---
 
@@ -1065,7 +1149,9 @@ Pump 3 › Jobs ›          where the job lives: in a thing's Jobs lens
     ☐ / ☑ statement      a Deliverable, not done / done
     ☰ Name  3/5          a checklist and its progress; its items indented:
         ✓ ✗ – ·          passed / failed / not applicable / not answered
-    ⟳ every …            a recurring Deliverable's interval (§5.3)
+    ◎ Name  3/5          a round (a lens over readings) and its run; its
+                         readings indented, each with when and who took it
+    ⟳ every …            a recurring Deliverable's interval (§5.5)
     ⏳ / ✔               awaiting approval / approved (§10)
     (from Site B)        a value read from above: an inherited Approver
     ← note               a remark on the drawing, not part of the app
@@ -1205,34 +1291,58 @@ Line 2 › Jobs ›
 
 ### 14.5 PPMs (scheduled work)
 
-**Checklist only.** The commonest PPM: the job is little more than its
-checklist and its schedule.
+*(Redrawn 2026-12-16.)* The pump's condition is in the pump's readings; the
+job holds the schedule and, when there are steps, the checklist (§5.5).
+
+**A round on the thing.** The commonest PPM: the job is little more than its
+schedule, and its Deliverable links to a round over the pump's own readings.
 
 ```text
+Pump 3
+    …                                   ← nameplate and other facts
+    ── Monthly check ──                 ← a section of the pump's readings
+    Seal dry: ✓  3 Dec, Dana
+    Bearing noise: ✗  3 Dec, Dana       → Issue: Bearing noise
+    Discharge pressure: 92 psi  3 Dec, Dana
+    …
+    ◎ Monthly check round  12/12 · finished 3 Dec, Dana · 1 out of limits
+
 Pump 3 › Jobs ›
 ▾ Job: Monthly pump check
     Type Of: PPM
     Lead: → Dana
-    ☑ Monthly pump check → ☰   ⟳ every month · done 3 Dec, Dana · due 3 Jan
-    ☰ Monthly pump check (Standard)  12/12 · 11 ✓ 1 ✗
-        ✓ Seal dry
-        ✗ Bearing noise   → Issue: Bearing noise
-        ✓ Discharge pressure 92 psi
-        …
+    ☑ Monthly pump check → ◎   ⟳ every month · done 3 Dec, Dana · due 3 Jan
 ```
 
-**Deliverables and a checklist,** one Deliverable standing for it (§5.2).
+After 3 Jan the Deliverable reads *due*, and readings with their own interval go
+stale on the pump: anyone looking at Pump 3 sees it needs checking, without
+opening the job.
+
+**Deliverables, a round and a checklist of steps.** One Deliverable stands for
+the round (§5.4); the oil sample is a rich field on the gearbox (§5.1); the
+checklist holds only the steps.
 
 ```text
+Gearbox 2
+    Oil sampled: 1 Feb · results: normal · lab sheet GB2-0201.pdf
+    ── Quarterly inspection ──
+    Backlash: ·            ← not taken in this run
+    Breather clear: ·
+    …
+    ◎ Quarterly inspection round  0/6 · started 1 Mar, Sam
+
 Gearbox 2 › Jobs ›
 ▾ Job: Quarterly gearbox service
     Type Of: PPM
     Lead: → Sam
     ☐ Take oil sample             ⟳ every month · due since 1 Mar
     ☐ Change oil filter           ⟳ every 3 months · due since 1 Mar
-    ☐ Gearbox inspection → ☰      ⟳ every 3 months · due since 1 Mar
-    ☰ Gearbox inspection  0/6     ← answers cleared for this run
-        · …
+    ☐ Gearbox inspection → ◎      ⟳ every 3 months · due since 1 Mar
+    ☰ Filter change  0/4
+        · Isolate and lock off
+        · Drain into the waste drum
+        · Fit filter, refill
+        · Remove lock, test run
 ```
 
 **No checklist, Deliverables only.**
@@ -1262,13 +1372,13 @@ Site B › Air receiver AR-1 › Jobs ›
         Approver: → Site Engineer (from Site B)
 ```
 
-**A paused PPM** (§5.4).
+**A paused PPM** (§5.6).
 
 ```text
 Pump 4 › Jobs ›
 ▾ Job: Monthly pump check
     Type Of: PPM
-    ☑ Monthly pump check → ☰   ⟳ paused (was every month; emptied 2 Dec by Lee:
+    ☑ Monthly pump check → ◎   ⟳ paused (was every month; emptied 2 Dec by Lee:
                                  pump away for overhaul)
 ```
 
@@ -1277,7 +1387,7 @@ Pump 4 › Jobs ›
 **With sub-tasks: a job whose Deliverables link to other jobs.** No job inside
 a job: each sub-job lives on its own thing. When a sub-job is marked Done, the
 project's Deliverable that links to it is ticked by whoever notices, or offered
-as sugar later (§5.2).
+as sugar later (§5.4).
 
 ```text
 Pump station › Jobs ›
@@ -1331,9 +1441,9 @@ Site B › Store roof › Jobs ›
 The quote waits for approval because the *Quote* Definition is marked; the work
 is accepted by a field.
 
-**A contractor's PPM.** The same as *Checklist only* above, with *Contractor: →
-Acme Fire Ltd*; the contractor's person answers the checklist, ticks it and gets
-the credit (§5.3).
+**A contractor's PPM.** The same as *A round on the thing* above, with
+*Contractor: → Acme Fire Ltd*; the contractor's person takes the readings,
+ticks the Deliverable and gets the credit (§5.5).
 
 ### 14.8 Permission before work starts
 
@@ -1356,7 +1466,7 @@ but doesn't stop it. A hard stop needs held edits (LATER) or access.
 
 ### 14.9 What these expose
 
-- **A Deliverable can link to a job**, as it links to a checklist: this gives
+- **A Deliverable can link to a job**, as it links to a round or a checklist: this gives
   projects their sub-tasks without nesting, and without derived values.
 - **A template is strictly a set of fields to mint a node with.** *(The user,
   2026-12-14.)* Copy a previous job as a template: that's what copying is for.

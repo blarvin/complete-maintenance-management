@@ -313,6 +313,10 @@ Spec calls for user-driven reordering within a DataCard (SPECIFICATION.md → *F
 
 *Move to…* in a Field's Tools, for a Field on the wrong thing (an issue raised on Pump 3 that was meant for Pump 4). Today the only way is delete and re-add, which loses its children (an issue's photos and notes) and its history. The write is one `parentId` change, which history already logs as a move. The cost is the target picker and the rules about what may land where. Moving something you didn't start may also want an *escalate if not mine* step. *Mine* means **originator, not ownership** (the user, 2026-12-15): a private check on who created the Field. Elements carry no creator column (`updatedBy` is the last editor), so it's read from the Field's create row in history. Comes after copy-as-template, which does much more. Decided by the user, 2026-12-15 (`docs/DRAFT-WORK-RECORDS.md` §12.2).
 
+### Attestation at save
+
+A field that asks for an attestation when it's saved (*Read RA 4122, oil handling [link]?*) and writes the answer into that save's history row: *saved by Dana; confirmed RA 4122 read*. Bound to an act, so it's the good kind of tick (`docs/DRAFT-WORK-RECORDS.md` principle 8). A speed bump, never a lock: SPEC says no value is locked, and approval is *approve after, never hold*. The user's first version gated editing until the boxes were ticked; the soft version keeps the record without the lock. A capability a field kind can have, declared in its manifest, nothing between fields. Raised 2026-12-15.
+
 ### cardOrder Compaction on Delete
 
 Currently deleting a field leaves a gap in `cardOrder`. Display sorts ascending so the gap is invisible. Revisit only if accumulated gaps become user-visible or cause ordering surprises — then compact on delete, accepting the write cost.
