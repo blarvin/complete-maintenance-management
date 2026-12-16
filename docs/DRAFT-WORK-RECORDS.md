@@ -425,11 +425,21 @@ round lens (§12.1).
   finishing** with whatever was taken; there's no Skip button. ***New run* on an
   unfinished run finishes it first**: *Finishing with 7/12 · Undo*. No run
   vanishes without a record. *(Decided 2026-12-15.)*
-- **Whose readings count is the lens's scope, set by whoever sets the lens
-  up.** *(Decided 2026-12-16.)* Scoped to anyone, it's a team's round: anyone may
-  run it, and anyone's readings since the run started count. Scoped to me, it's
-  my round: others' readings still show, with who and when (a live lens never
-  hides a value), but without the ✓.
+- **The lens says *what*; the run says *who* and *when*.** *(Decided
+  2026-12-16.)* A lens holds things, not people, so whose readings count is the
+  **run's** scope, chosen at *New run*: anyone's (a team's run) or only mine.
+  Scoped to me, others' readings still show, with who and when (a live lens
+  never hides a value), but without the ✓.
+- **Copy it to make it yours.** A lens can be copied (SPEC → *Lenses → Two
+  homes*: moving across is copy and paste), and a copy is a new lens that should
+  get a new name. So Jane copies John's round onto her view's shelf, adds two
+  readings, removes two, renames it, and scopes her runs to herself. John's
+  later changes don't reach her copy.
+- **Who runs a round depends on its home.** A round in the tree is the
+  organisation's: anyone may run it. A round on a view's shelf is its author's to
+  run; anyone else copies it. A round several people run is one someone else
+  would be wrong without, which is SPEC's test for the tree. *(Proposed
+  2026-12-16.)*
 - **A round stays the same lens as its members change.** *(Decided
   2026-12-16.)* A lens is an Element, known by its id (SPEC: names need not be
   unique), so adding a Field to a picked round, or a new extinguisher landing
@@ -1104,9 +1114,8 @@ Numbers are kept from the first list so the discussion can refer to them.
     do both stay? Three ways are set out in §10.2.
 21. Can a section of a card carry a round's run itself, with no lens (the
     forklift's *Pre-use* section)? (§5.2)
-23. May someone run a round that lives on another person's view shelf? A run
-    writes to the lens's history, and only a view's author changes the view
-    and its lenses. A run is an act, not an arrangement, which argues yes. (§5.2)
+23. Who may run a round on someone's view shelf? Proposed: only its author;
+    others copy it, and a shared round belongs in the tree (§5.2).
 
 **Settled 2026-12-15** (each written into its section):
 
@@ -1134,9 +1143,9 @@ Numbers are kept from the first list so the discussion can refer to them.
     state are readings; many taken together are a round, a lens with runs whose
     ticks are read from history. A checklist is the record of an occasion, and
     lives only in a job (§5).
-22. Whose readings count is the round lens's scope, set by whoever sets it up;
-    a round is the same lens as its members change, and each run snapshots its
-    members (§5.2).
+22. Whose readings count is the run's scope, chosen at *New run*; a round is the
+    same lens as its members change, a copy is a new one, and each run snapshots
+    its members (§5.2).
 
 ---
 
