@@ -620,6 +620,22 @@ elsewhere. Kinds stay fixed in code. SPEC's Library is read-and-preview today
   stale.
 - A *+ New* in the Library for every kind of Definition.
 
+**First version of rounds** *(proposed 2026-12-16)*: the smallest round that's
+still faithful to the tree.
+
+1. A **picked lens** of reading Fields (`picked-lens` is only `describe` today:
+   the largest single piece).
+2. **Live rows**, editable in place with the ordinary field editor.
+3. ***New run*** with one question (*Just me / Anyone*), the **✓ read from
+   history**, and ***Finish run*** recording every member.
+
+People meet a **Round**, with its own word and icon, never the parts: *New run*
+asks one question, *Copy* says *Make it yours* and asks for a name, and the pack
+ships ready-made rounds. **Waits:** gathered rounds, *All others OK*, a section
+carrying a run (§13, question 21), runs on another person's shelf (question 23),
+a Deliverable linking to a round. Checklists aren't needed for it: rounds cover
+the asset side, and checklists come with jobs' steps.
+
 **Status: open.**
 
 ---
