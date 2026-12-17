@@ -43,7 +43,7 @@ the user has settled in discussion.
 6. **Evidence goes where people will look for it.** A photo or a note can be
    attached to the issue itself, or to a log entry. *(Decided: an issue must be
    able to hold a photo.)*
-7. **Offered, never forced.** *(Decided; PRD principle 13.)* Sections, categories,
+7. **Offered, never forced.** *(Decided; PRD principle 15.)* Sections, categories,
    the job pack, checklists and the alert marks below are what the starter pack
    suggests. An organisation can change or drop any of them.
 8. **No loose checkboxes.** A tick on its own invites the worst habits: an *I
@@ -759,7 +759,7 @@ starts from.
 
 - **No job inside a job**, already decided. **But it leaks:** a plain node
   inside a job gets its own Jobs lens, so job → node → job can be made (ISSUES
-  #83). Proposed: a node inside a job grows no lenses.
+  #87). Proposed: a node inside a job grows no lenses.
 - **An issue holds only attachments** (field kinds), never nodes, jobs or
   issues.
 - **A checklist is not a node** and holds no records; its items exist only
