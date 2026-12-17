@@ -1,18 +1,71 @@
-rules_version='2'
+rules_version = '2';
 
+// Open-by-shape rules: no sign-in yet, so anyone holding the app's public
+// Firebase config can still read and write. What these rules take away is
+// everything the app itself never does — so there is no expiry date to fall
+// off, and the damage a stranger can do is bounded:
+//
+//   - only the two synced collections exist; every other path is refused
+//   - nothing is ever hard-deleted (the app soft-deletes via `deletedAt`)
+//   - history is append-only: created once, never changed or removed
+//   - every write must carry the row's own id, the expected fields with the
+//     expected types, and a server-stamped `updatedAt`
+//
+// Real sign-in replaces the "anyone" part (LATER → *Real sign-in*;
+// SPEC → *Next: sign-in and accounts*). See IMPLEMENTATION.md → *Firestore
+// rules without sign-in*.
 service cloud.firestore {
   match /databases/{database}/documents {
-    match /{document=**} {
-      // This rule allows anyone with your database reference to view, edit,
-      // and delete all data in your database. It is useful for getting
-      // started, but it is configured to expire after 30 days because it
-      // leaves your app open to attackers. At that time, all client
-      // requests to your database will be denied.
-      //
-      // Make sure to write security rules for your app before that time, or
-      // else all client requests to your database will be denied until you
-      // update your rules.
-      allow read, write: if request.time < timestamp.date(2027, 1, 31);
+
+    function nullOrString(v) {
+      return v == null || v is string;
     }
+
+    function validElement(id) {
+      let d = request.resource.data;
+      return d.keys().hasAll(['id', 'kind', 'name', 'parentId', 'siblingOrder',
+                              'treeType', 'updatedBy', 'updatedAt'])
+        && d.id == id
+        && d.kind is string
+        && d.name is string
+        && nullOrString(d.get('subtitle', null))
+        && nullOrString(d.parentId)
+        && d.siblingOrder is number
+        && nullOrString(d.get('definitionId', null))
+        && d.treeType in ['business', 'library', 'config', 'view-state']
+        && d.updatedBy is string
+        && d.updatedAt == request.time
+        && (d.get('deletedAt', null) == null
+            || d.deletedAt is number
+            || d.deletedAt is timestamp);
+    }
+
+    function validHistory(id) {
+      let d = request.resource.data;
+      return d.keys().hasAll(['id', 'elementId', 'rev', 'action', 'property',
+                              'updatedBy', 'updatedAt'])
+        && d.id == id
+        && d.elementId is string
+        && d.rev is int
+        && d.action in ['create', 'update', 'delete']
+        && d.property in ['value', 'name', 'subtitle', 'parentId', 'siblingOrder']
+        && d.updatedBy is string
+        && d.updatedAt == request.time;
+    }
+
+    match /elements/{id} {
+      allow read: if true;
+      allow create, update: if validElement(id);
+      allow delete: if false;
+    }
+
+    match /elementHistory/{id} {
+      allow read: if true;
+      allow create: if validHistory(id);
+      allow update, delete: if false;
+    }
+
+    // Everything else (incl. the legacy `fieldDefinitions`) is closed by
+    // default: no rule matches, so the request is denied.
   }
 }
