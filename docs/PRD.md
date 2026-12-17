@@ -129,6 +129,13 @@ against them.
     here*; *everywhere this fact appears*; *everything of this type*. The same
     four answer every "which things?" in the product, so they are learned once
     (§6.5).
+15. **Offered, never forced.** The product ships good defaults: packs of fact
+    types, the facts new things start with, words, types, lens and section
+    suggestions. Every one of them is an offer. An organisation can change,
+    ignore or replace any of it, and a person can arrange it differently in
+    their own view. Nothing works only if the defaults are kept. We expect
+    some people to reject all of it and find a better way, and the product
+    must still work for them.
 
 ## 5. The core concepts, in the user's words
 
