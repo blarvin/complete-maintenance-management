@@ -28,7 +28,7 @@ number present, and stops being that the moment the top item is resolved. So
 
 83.) **A deleted person's edits show as raw ids** — `personName` (`src/data/people.ts`) resolves only live people, so once a person, or an ancestor of theirs, is deleted, every history row, *deleted by* and *coined by* they authored shows a bare id. SPEC → *Who you are* promises a name, never an id. Resolve names over deleted people too (perhaps *Dana (left)*). Read from the code answering PRD §13 (forgetting a person), 2026-12-10.
 
-84.) **The Firestore rules expire on 2027-01-31** — `firestore.rules` is still the open starter rule; after that date every read and write is refused and sync stops on every device. Replace it before then, with or without sign-in (LATER → *Real sign-in*). Re-read 2026-12-10, seven weeks out.
+84.) **Deploy the new Firestore rules before 2027-01-31** — `firestore.rules` no longer expires (IMPLEMENTATION → *Firestore rules without sign-in*), but rules don't ship with Netlify: until the file is published (Firebase console → Firestore → Rules, or `firebase deploy --only firestore:rules`) production still runs the open starter rule, which refuses every read and write after that date. Delete this item once deployed. Rules replaced 2026-12-17.
 
 86.) **The app never asks for persistent storage** — nothing in `src/` calls `navigator.storage.persist()`, so the browser may evict IndexedDB under storage pressure (and Safari has cleared storage for sites unused for a week unless installed to the home screen), taking any unpushed writes with it: against principle 5. Ask for it (on install or first write) and show the answer near sync status. Needs an installed-PWA check. Read from the code answering PRD §13 (holding the whole organisation), 2026-12-10.
 

@@ -154,3 +154,7 @@ npm run wipe:elements -- --yes
 
 There is almost always a better option above. Note these no longer clear any
 client, so a production wipe alone does not give you a clean slate.
+
+**Against production these are refused by `firestore.rules`**, which forbid hard
+deletes (IMPLEMENTATION → *Firestore rules without sign-in*). A production wipe
+is done from the Firebase console (Firestore → Data → delete the collection).

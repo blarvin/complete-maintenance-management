@@ -904,3 +904,13 @@ The closing phase: the PWA/build pass the cutover deferred, plus SOLIDJS-MIGRATI
 - **`/*` → `/index.html` at status 200.** Inert today: the FSM is the navigation model and puts nothing in the URL, so no deep link exists to 404 on. It's here so that stays true if a URL-bearing surface ever lands.
 
 Deliberately still absent: build-time env vars (the Firebase config is committed), preview-deploy config, and any cache headers on the hashed `assets/*` bundles — Netlify's defaults are already correct for content-hashed filenames.
+
+## Firestore rules without sign-in (`firestore.rules`, 2026-12-17)
+
+**Status:** Accepted, until real sign-in (LATER → *Real sign-in*). Replaced the 30-day starter rule, which expired on 2027-01-31 and would then have refused every sync (ISSUES #84).
+
+With no sign-in the rules cannot tell who is writing, so they can't make the data private. Pushing the date out would have kept the full exposure and brought the deadline back. Instead the rules allow exactly what `FirestoreAdapter` does and nothing else: read and write `elements` and `elementHistory`; every other path, including the legacy `fieldDefinitions`, is closed. Elements can be created and updated but never hard-deleted (the app soft-deletes with `deletedAt`); history can only be created. Each write must carry its own document id as `id`, the model's required fields with the right types, and `updatedAt == request.time`, which `serverTimestamp()` satisfies.
+
+What a stranger with the public config can still do: read everything, and overwrite or soft-delete any element. What they can no longer do: erase data, rewrite or remove history, or write junk anywhere else. Anonymous Auth was considered and passed over: it needs code and a console switch, and anyone can sign in anonymously, so it adds little before real accounts exist.
+
+Consequences: `wipe:elements` / `wipe:fielddefs` (client-SDK hard deletes) are refused against production, so a production wipe goes through the Firebase console. Rules are **not** deployed by Netlify: a changed `firestore.rules` reaches production only when published by hand (console, or `firebase deploy --only firestore:rules`). The emulator does load this file, so Cypress runs against the same rules. Verified 2026-12-17 with 17 allow/deny cases against the emulator, and by minting the demo tree under old and new rules (identical: 85 elements and 85 history rows pushed, empty sync queue, no permission errors).
