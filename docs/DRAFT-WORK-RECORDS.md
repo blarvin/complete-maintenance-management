@@ -64,12 +64,15 @@ the user has settled in discussion.
 11. **"How do I…?" Usually: a field or a lens, not a service.** *(A loose rule
    of thumb, 2026-12-13/14.)* A schedule is a Deliverable that goes stale; a
    pause is its interval emptied; an issue, a deliverable, a checklist and a status are fields;
-   correcting a mistake is setting a value back; a problems list, a report and a
+   a mistake caught at once is Undo, and one found later is struck (SPEC →
+   *Striking an entry*); a problems list, a report and a
    notification feed are lenses. When a new need turns up, try a field (and its
    Definition in the Library) or a lens before a new feature, screen or state.
    Don't add side computation either: no background jobs, no timers, no
    notification service. Due dates, alerts, approvals and mentions are read from
-   values and history when someone looks. Not every answer is a field or a lens,
+   values and history when someone looks. (SPEC's one exception is approval
+   escalation: whichever client notices a passed deadline writes it, with a
+   deterministic id so two writes merge.) Not every answer is a field or a lens,
    but most are. **Sophistication goes inside a field**, not between fields: a
    field can grow into a rich component (charts, widgets, buttons, functions of
    its own), declared by its manifest. What to avoid is machinery that couples
@@ -151,7 +154,7 @@ Field.
   2026-12-15.)* Resolving is an edit to the shared record, which is what
   Contributor means (SPEC → *Access and house standards*). There's no
   *raiser confirms* step. An organisation that wants a check marks resolving
-  that category as needing approval (§10).
+  that category to approval (§10).
 - **Raising needs an account.** *(Decided 2026-12-15.)* Only a person in the
   organisation raises an issue. No anonymous raising, no QR-code intake.
 - **Resolving is editing the value, never deleting.** Double-tap the row, pick
@@ -417,7 +420,8 @@ round lens (§12.1).
   one row to the lens's history: who, when. From then on, each row shows ✓ if
   its Field has an observation since the run started, with who took it. No
   checkbox exists anywhere: the Field's own history already says who looked and
-  when, and the run only asks *since when?* A reading's freshness colour isn't
+  when, and the run only asks *since when?* A struck reading doesn't count
+  (SPEC → *Striking an entry*). A reading's freshness colour isn't
   enough: it says someone looked lately, not that this run covered it.
 - ***Finish run*** writes a row to the lens's history: who, when, and a snapshot
   (*18/20 · 1 out of limits · 2 not taken*), with an optional note on why (*no
@@ -575,10 +579,13 @@ A ticked Deliverable, a job marked Done and a status reading are the same thing
 underneath: **a field value, set by a person, kept as a history row.** So the
 edge cases need no features of their own.
 
-- **Ticked in error.** Undo straight away; later, set the value back (or restore
-  the right row from Field Details history). The mistake and its correction both
-  stay in history, which is the honest record. The same goes for a job marked
-  Done too soon, or a reading taken on the wrong pump.
+- **Ticked in error.** Undo straight away. Found later, **strike** the entry,
+  with a reason (SPEC → *Striking an entry*): whoever recorded it, or an Owner.
+  It stays legible, struck through, drops out of every chart, count and alert,
+  and the last unstruck value comes back. The same goes for a job marked Done
+  too soon, or a reading taken on the wrong pump; a struck reading leaves the
+  fact honestly stale until someone takes a good one. *(Reconciled 2026-12-17:
+  earlier this said "set the value back".)*
 - **Run any time.** A PPM can be run early; *next due* counts from the new tick
   (*fixed gap*) or stays on the calendar date.
 - **Pause** is emptying the Deliverable's interval: no next due, no overdue, no
@@ -675,14 +682,16 @@ A Field **signals** when its value is in a state its Definition marks:
 
 | Kind | What marks a signalling value | Example |
 | --- | --- | --- |
-| `enum-kv` | an option marked *fault* or *warning* in the config | Status: *Out of service* is a fault |
-| `issue` | a category marked *fault* or *warning*, while Open | Breakdown and Safety Hazard signal; Service Needed doesn't |
-| `number-kv` | outside its alarm limits (already in its config) | Discharge Pressure under 80 psi |
+| `enum-kv` | an option marked with a tier (§7.2) in the config | Status: *Out of service* is a breakdown |
+| `issue` | a category marked with a tier, while Open | Breakdown and Safety Hazard signal; Service Needed doesn't |
+| `number-kv` | outside its limits (already in its config) | Discharge Pressure under 80 psi |
 | reading | stale past its interval | not checked for 40 days |
 | a recurring Deliverable | stale: past its interval, not paused | monthly pump check overdue |
 
 This keeps people in charge without a second system. The signal reads the value,
-and people set the value. Status Fields stay user-made, and nothing "bumps" them
+and people set the value. Every alert comes from a fact a person entered: not an
+alarm system, and nothing is acknowledged (PRD §8.3). A struck entry drops out
+(SPEC → *Striking an entry*). Status Fields stay user-made, and nothing "bumps" them
 automatically. Raising a Breakdown may *offer* to set Status, but nothing more.
 
 **Not every issue rings.** Assets always have issues. Only categories the
@@ -691,26 +700,40 @@ alone must not set off alerts.)*
 
 ### 7.2 Severity and slots
 
-*(Decided 2026-12-15, the user's framing.)* Two separate things:
+*(Decided 2026-12-15, the user's framing; tiers reconciled 2026-12-17 with PRD
+§8.3.)* Two separate things:
 
-- **Severity is a level**: none, amber, red. *Warning* marks are amber and
-  *fault* marks red; `number-kv` already draws them (warn and alarm, from its
-  limits); a stale reading and an overdue Deliverable are amber. Green is just no
-  badge. Severity comes from the mark, never set per issue: the category is the
-  one pick list.
+- **Severity is a tier**, from the PRD: **fault** (most of them, faults and
+  remedials, which wait their turn in the tree), **breakdown** (the thing can't
+  be used) and **emergency** (very few). Only breakdowns and emergencies push to
+  the front. A mark on an option or category names its tier. `number-kv` limits
+  are faults unless its Definition gives the alarm band a higher tier; a stale
+  reading and an overdue Deliverable are faults. Drawn amber for a fault, red
+  for the other two; no badge means nothing marked. The tier comes from the
+  mark, never set per issue: the category is the one pick list.
+- **In hand.** An alert with work raised against it draws as *in hand*, apart
+  from one nobody has touched (PRD §8.3): that's how a site's badge stops
+  being permanently red without anyone acknowledging anything. *Work raised
+  against it* is an open job whose *Addresses →* link points at the signalling
+  Field, read backwards like *Linked from*. *(Proposed; whether a Logbook
+  entry linking it counts too is open.)* The badge shows both: *3 · 2 in hand*.
 - **A slot is where a badge sits** on the header card. The app fixes the slots and
   picks a Field's slot by its kind, so every node has the same slots and they can
   be targeted. (*Slot*, not *category*, which issues already use.)
 
 | Slot | Fed by | Shows |
 | --- | --- | --- |
-| **Issues** | `issue` Fields, while Open | the worst marked severity and its count, here and below; unmarked issues as a grey count on their own thing only |
-| **Condition** | Status and other marked `enum-kv`, `number-kv` outside its limits | the worst severity and count, here and below |
+| **Issues** | `issue` Fields, while Open | the worst tier and its count, here and below, with how many are in hand; unmarked issues as a grey count on their own thing only |
+| **Condition** | Status and other marked `enum-kv`, `number-kv` outside its limits | the worst tier and count, here and below |
 | **Due** | stale readings, overdue Deliverables | the count, here and below |
 
-**Alerts bubble all the way up.** Every slot is a plain read: the worst level and
+**Alerts bubble all the way up.** Every slot is a plain read: the worst tier and
 a count from below, the same gather the Jobs and Logbook lenses use. Unmarked
 issues don't bubble, or every site would read *Issues 340*.
+
+**Pushing to the front** is open (§13, question 25): what a breakdown or
+emergency does beyond its badge (top of the home screen? past a view's
+quieting?), and how it meets subscriptions by reach (PRD §8.3).
 
 **Awaiting approval isn't a slot.** It's addressed to a person, not about the
 thing's condition, so it goes to the approver's *Awaiting my approval* lens and
@@ -784,92 +807,88 @@ person reads the same query (principle 9).
 
 ## 10. Approvals
 
-**What's written so far is little.** PRD §8.3 (Horizon) names *change approval*
-up the reporting line and *sign-off* that records what was signed; PRD open
-question 4 asks which edits wait. SPEC has the pack's `Approver` link as
-groundwork ("nothing resolves or enforces it") and says *approval follows the
-seat*, with holding an edit back "its own design". LATER → *Positions, access and
-approval* item 8 says the same: held edits need a design beside sync.
-ELEMENT-MODEL describes an `approval` kind for sign-off, a reference frozen at
-what was signed.
+*(Reconciled 2026-12-17 with PRD §7.8 and §8.3, SPEC → *People, positions and
+access → Next* and *Striking an entry*, and LATER → *Change approval —
+intent*, all settled on master. Those win; this section only adds what work
+records need.)*
 
-### 10.1 Proposed: approve after, never hold
+### 10.1 What's settled
 
-*(Proposed 2026-12-14; the user's aim: an organisation controls what becomes the
-lasting record, at a fine grain, easily.)* **Every edit lands at once, as today.
-An edit that needs approval shows as *awaiting approval* until someone approves
-it.** Nothing is held back.
+- **Permissions are not approvals.** Access says who may edit; approval says
+  what becomes the record. An organisation may route any edits, even all of
+  them, to an approver, and people edit exactly as freely as before.
+- **Approve after, never hold.** A pending edit is written and synced at once,
+  visible to everyone, marked pending by its history. Approval commits it.
+  Denial reverts it, as a strike with the reason *denied*, and only if it's
+  still the live value. An offline edit syncs late and waits like any other.
+- **No answer escalates; it never reverts.** Past the deadline, the edit passes
+  up the reporting line. An approver on holiday must not erase a team's work.
+- **The approver follows the seat**: the holder of the position yours `Reports
+  To`, if that position holds the approval grant. The queue goes with the seat
+  when its holder changes.
+- **Routing rules are reaches** (SPEC → *Reach*), plus which property: value,
+  name, structure, config. *Relief valve set pressure, under Site B* is one
+  rule.
+- **Only decisions wait** (PRD principle 13): a limit, a name, the structure, a
+  Standard, a job closed, an issue resolved. **A reading is never denied**; it
+  records what was seen. It can be **countersigned**, which adds and never
+  reverts, or **struck** by whoever recorded it (or an Owner) as a mistake.
+- **The live value stays last-write-wins.** *Pending*, *approved* and *denied*
+  are history rows about the edit, not a second store. *Set pressure 160 by
+  Dana, pending (was 150)* is true at once. A report can filter to approved
+  values only.
 
-- **Holding edits is the expensive road.** It needs pending writes beside sync,
-  and offline edits make it worse. Approving after needs neither: an offline
-  edit syncs late and waits like any other.
-- **The record stays honest.** *Set pressure changed to 160 by Dana, awaiting
-  approval (was 150)* is true at once. Hiding it would be less true.
-- **The lasting record is a reading of history, not a second store.** Where the
-  organisation says so, readers see a field's last approved value, with the
-  waiting one beside it, marked. Reports and exports can ask for *approved
-  values only*.
+### 10.2 What work records add
 
-### 10.2 Built from what's there
-
-| Need | Answered by | Already exists? |
+| Need | Answered by | Already settled? |
 | --- | --- | --- |
-| **Which fields need approval** | a mark on the Definition, set by a steward: *Changes need approval*. Finer: one option (*Done* on job State, *Back in service* on Status), or one issue category (resolving a *Safety Hazard*), as the signal marks in §7.1 do | the mark pattern (Standard, fault) |
-| **Where, and who approves** | the `Approver` link on any node, read down the tree, nearest first. It points at a person, or at a position once they land, so it follows the seat | the link is in the pack; inheritance is `SourceSpec` `ancestors/transitive` |
-| **Approving** | a history row on the field: approved, by whom, when, naming the row it approves (ELEMENT-MODEL open question 11's first route) | history rows |
-| **Rejecting** | set the value back (§5.6), with a reason; the rejected row shows struck through with its reason. This answers PRD open question 3 for marked fields | setting a value back |
+| **Which edits wait** | a routing rule: a reach plus a property | yes (SPEC) |
+| **Finer than a Definition** | one option (*Done* on job State, *Back in service* on Status) or one issue category (resolving a *Safety Hazard*): a reach plus a value | no: this draft's extension *(proposed)* |
+| **Approving, countersigning, denying** | one shape: a row appended about another row, with a reason (SPEC → *Striking an entry → One shape for judgements*) | yes |
 | **Telling the approver** | an *Awaiting my approval* lens and the approver's activity (§9); not a badge slot (§7.2) | a lens |
 | **Approving many** | *Approve all* in that lens | a lens action |
 
-**Granularity comes from combining the two marks.** A field waits for approval
-when its Definition (or option, or category) is marked **and** an Approver is
-found above it. *Relief valve set pressures need approval* is one mark in the
-Library; *only on Site B* is one Approver link on Site B. With no Approver
-above, nothing waits (*offered, never forced*). An approver's own edits are
-approved as they're written.
+An approver's own edits are approved as they're written. With no routing rule,
+nothing waits (*offered, never forced*).
 
-**Sign-off of a whole piece of work** (a job, a checklist run) may be the same
-mechanism: mark job State's *Done* option, and *Done* waits for the supervisor.
-Whether that replaces the `approval` kind is open (§13, question 17). Three
-ways are in sight:
+**The thing's authority is open** (§13, question 24). The settled route asks the
+*editor's* manager. Some approvals belong to the *thing* instead: a hot-work
+permit is the Area Authority's whoever asks (§14.8), a contractor's quote the
+Facilities Manager's (§14.7). The pack's `Approver` link on a node, read down the
+tree, would answer that, and LATER → *Positions, access and approval* item 8
+already asks whether that link survives. Until it's decided, the examples that
+lean on it are marked.
 
-1. **Marked Done**: an approve row in the State field's history. Cheap, but it
+**The field route stays**: an *Approved by* link field the approver fills in,
+who and when in its history (§14.2). It's only a field, so nothing enforces it;
+it rests on trust.
+
+**Sign-off of a whole piece of work** (a job, a round's run) must record exactly
+what was signed and show when it has since changed (PRD §8.3, §7.8). How is open
+(§13, question 17). Three ways are in sight:
+
+1. **Marked Done**: an approve row about the State field's row. Cheap, but it
    signs only that value; later changes to the job's photos or answers don't
-   show against it.
-2. **The `approval` kind** (ELEMENT-MODEL): a record frozen at what was signed,
-   which audits and permits care about. Its value can't pin a `rev` (open
-   question 11 there).
+   show against it, so on its own it falls short of the PRD.
+2. **The `approval` kind** (ELEMENT-MODEL): a record frozen at what was signed.
+   Its value can't pin a `rev` (open question 11 there).
 3. **Read it from history.** History can rebuild the job as it stood when the
    approve row was written, so *what was signed* and *changed since sign-off*
    are both reads, and the `approval` kind may never be needed. The catch:
    timestamps come from each device's clock, so an edit made offline before the
    approval but synced after it looks as if the approver saw it.
 
-**The app comes first.** The mark on the row and the *Awaiting my approval* lens
-are where approval happens. Email or push, when channels land (LATER), carry a
-link into the app, not an approve button.
-
-**All of these are options.** *(Decided 2026-12-14: the app enables them all.)*
-An organisation can route approval by the *thing's* Approver (above), by the
-*editor's* reporting line (SPEC today), or by a field the approver fills in
-(*Approved by*, §14.2), and use any of them together or none.
-
-**Which value counts while an edit waits** (the new one, marked, or the last
-approved one) is set with the *needs approval* mark, on the Definition. *(Revised
-2026-12-14: earlier this said "a view setting".)* It decides what the record
-says, so it's the organisation's: a Steward sets it, and access protects it like
-any Standard. A view, which anyone may change for themselves, can filter or
-highlight waiting values but can't change which one counts. One field differing
-from its Definition waits for LATER → *Standard below the Definition*.
-**Not proposed:** holding edits (stays in LATER).
+**The app comes first.** The pending mark on the row and the *Awaiting my
+approval* lens are where approval happens. Email or push, when channels land
+(LATER), carry a link into the app, not an approve button.
 
 ### 10.3 Costs
 
-- The *needs approval* mark on Definitions, options and categories.
-- An approve history row (a new `action`, or `observe` with a role), naming the
-  row it approves.
-- The Approver read by inheritance.
-- *Awaiting approval* as a signal; *which value counts* in the mark's config.
+Mostly SPEC's already (LATER → *Change approval — intent*). This draft adds:
+
+- Routing rules that name a value (an option, a category).
+- The *Awaiting my approval* lens and *Approve all*.
+- Whatever question 24 decides about the thing's authority.
 
 **Status: open.**
 
@@ -944,9 +963,10 @@ items, Create, mark *Standard* (§5.8), with no job needed.
 
 **Raise an issue and see an alert (blank).** Open the pump (1) → *+ Raise issue*
 (1) → no past issues to offer → category list is empty: type *Breakdown*, mark
-it *fault* (2) → statement (1) → Raise (1). **About 6 moves.** The site's header
-then shows a red Issues badge (§7.2). *Exposes:* in a blank app the category has to be
-coined at the first raise, and its *fault* mark set then or later by a steward.
+it *breakdown* (2) → statement (1) → Raise (1). **About 6 moves.** The site's
+header then shows a red Issues badge (§7.2). *Exposes:* in a blank app the
+category has to be coined at the first raise, and its tier set then or later by
+a steward.
 There's no Status field yet, so *offer to set Status* has nothing to offer:
 perhaps *add one?*
 
@@ -1082,30 +1102,39 @@ a date filter needs both forms: fixed, for a report that should stay as sent,
 and rolling, for one that stays live. A contractor can do the same for a client,
 filtered to the client's site.
 
-**A steward sets up approvals.** Library → *Relief valve set pressure* → Tools →
-*Changes need approval* (3). Site B → *+*, Approver, pick *Site Engineer* (4).
-**About 7 moves.** Nothing else waits, anywhere.
+**Approvals are set up.** A routing rule: *Relief valve set pressure* (everywhere
+this fact appears), *under Site B*, property *value* (about 4 moves). The Site
+Engineer's position holds the approval grant, given by the position above, and
+the fitters' positions report to it. Nothing else waits, anywhere. *Who may write
+routing rules isn't settled.*
 
 **A set pressure is changed.** Dana sets it to 160 (2). The row reads *160,
-awaiting approval (was 150)*, and it appears in the engineer's *Awaiting my
-approval*. The engineer opens it (1) → the row → *Approve* (1).
-**2 moves to approve.**
+pending (was 150)*, and it appears in her line's *Awaiting my approval*: the
+Site Engineer's. The engineer opens it (1) → the row → *Approve* (1). **2
+moves to approve.** *Deny*, with a reason, strikes it and puts 150 back, if 160
+is still the live value.
 
-**A typo is rejected.** Dana records 1400 for 140 psi. The engineer taps
-*Reject*, types *should be 140* (2). The value goes back; 1400 stays in history,
-struck through, with the reason. An inspector sees both.
+**A typo in a reading.** Dana records 1400 for 140 psi discharge pressure. A
+reading is what was seen, so nobody approves or denies it (PRD principle 13).
+The engineer notices and mentions Dana (*@Dana 1400?*). Dana opens Field
+History → the row → *Strike…*, reason *typo, read 140* (3), then takes it again.
+1400 stays legible, struck through with the reason, and drops out of charts and
+alerts. An inspector sees both. If Dana has left, an Owner can strike it.
 
-**A job waits for sign-off.** *Done* on job State is marked; Kim marks the job
-Done (1). It reads *Done, awaiting sign-off* until the supervisor approves.
-The Jobs list counts it as done, flagged.
+**A job waits for approval.** A routing rule sends *Done* on job State (under the
+workshop) to approval; Kim marks the job Done (1). It reads *Done, pending*
+until her supervisor approves; a job closed is a decision. The Jobs list counts
+it as done, flagged. Whether this is also a *sign-off*, recording what was
+signed, is question 17.
 
-**Offline edits.** A fitter changes three marked fields in a basement with no
+**Offline edits.** A fitter changes three routed fields in a basement with no
 signal. At noon they sync and wait for approval like any others. Nothing
 conflicts, because nothing was held.
 
-**The approver leaves.** The Approver link points at a person who has left, so
-nobody's lens shows the waiting edits. *Exposes:* the Approver should point at
-a position, and a vacant seat with edits waiting should itself signal.
+**The approver leaves.** Approval follows the seat, so the queue stays with the
+Site Engineer's position and waits for its next holder. Past the deadline,
+each edit passes up the reporting line; nothing reverts. *Exposes:* a vacant
+seat with edits waiting might itself want to show somewhere.
 
 **Assigned through the Logbook, no job.** Dana raises *Relay K4 burnt* on the
 relay, problem note *@Nigel* (5). Nigel taps the badge on the asset (1) and
@@ -1126,12 +1155,18 @@ Numbers are kept from the first list so the discussion can refer to them.
 
 **Still open:**
 
-17. Does a marked *Done* option replace the `approval` kind for sign-offs, or
-    do both stay? Three ways are set out in §10.2.
+17. How does a sign-off record what was signed and show when it has since
+    changed (PRD §8.3)? Marked Done alone falls short; the `approval` kind, or
+    reading it from history. Set out in §10.2.
 21. Can a section of a card carry a round's run itself, with no lens (the
     forklift's *Pre-use* section)? (§5.2)
 23. Who may run a round on someone's view shelf? Proposed: only its author;
     others copy it, and a shared round belongs in the tree (§5.2).
+24. Does a node's `Approver` survive, so some approvals follow the *thing* (a
+    permit, a quote) rather than the editor's reporting line? (§10.2, §14.7,
+    §14.8; LATER → *Positions, access and approval* item 8)
+25. What does *push to the front* mean for a breakdown or emergency beyond its
+    badge, and may a view quiet one? (§7.2, §7.4)
 
 **Settled 2026-12-15** (each written into its section):
 
@@ -1147,7 +1182,7 @@ Numbers are kept from the first list so the discussion can refer to them.
 16. No *Send to…*: people tell each other a view's name (§12.2).
 18. The *Addresses →* link isn't protected (§3.3).
 19. No *as at* tree for now: LATER (§15).
-2, 6, 7. Severity is a level; three fixed slots; everything marked bubbles all
+2, 6, 7. Severity is a tier (PRD: fault, breakdown, emergency); three fixed slots; everything marked bubbles all
    the way up; quieting is a view rule, counted (§7).
 5. No locked sections; the Starting View is the baseline (§3.2).
 10. Skipping is finishing; *New run* finishes an unfinished run first (§5.2).
@@ -1193,8 +1228,8 @@ Pump 3 › Jobs ›          where the job lives: in a thing's Jobs lens
     ◎ Name  3/5          a round (a lens over readings) and its run; its
                          readings indented, each with when and who took it
     ⟳ every …            a recurring Deliverable's interval (§5.5)
-    ⏳ / ✔               awaiting approval / approved (§10)
-    (from Site B)        a value read from above: an inherited Approver
+    ⏳ / ✔               pending approval / approved (§10)
+    (Dana's line)        whose approval it waits for: the editor's reporting line
     ← note               a remark on the drawing, not part of the app
 ```
 
@@ -1202,14 +1237,15 @@ Pump 3 › Jobs ›          where the job lives: in a thing's Jobs lens
 
 | Option | How it's set up | Shown as |
 | --- | --- | --- |
-| **None** | nothing marked | plain values |
-| **Approver route** | an option or Definition marked *needs approval*, and an Approver found above (§10.2), or on the job itself | `State: Done ⏳` until approved |
+| **None** | no routing rule | plain values |
+| **Reporting line** | a routing rule (a reach plus a property, perhaps a value) and an approver up the editor's line (§10.1) | `State: Done ⏳` until approved |
+| **The thing's authority** | an `Approver` on the node, read down the tree *(open, question 24)* | `Quote: £1,850 ✔` |
 | **Field route** | an *Approved by* link field that the approver fills in; who and when are in its history | `Approved by: → Lee ✔ 12 Dec` |
-| **Acceptance** | the same two routes, by the requester: an *Accepted by* field, or the job's own Approver set to the requester with *Accepted* marked | `Accepted by: → Kim` |
+| **Acceptance** | the field route, by the requester: an *Accepted by* field | `Accepted by: → Kim` |
 
 The field route is lighter but rests on trust: anyone who can edit could fill
-it in. The Approver route is what enforces. Both are offered; an organisation
-can use either, both, or neither.
+it in. Routing is what enforces. An organisation can use either, both, or
+neither. *(Reconciled 2026-12-17 with PRD §8.3.)*
 
 ### 14.3 Work orders, and work already done
 
@@ -1249,26 +1285,26 @@ Pump 3 › Jobs ›
 Done on the job doesn't resolve the issue: *fixed, still not pumping* stays
 sayable (principle 4).
 
-**A planned work order, signed off by the usual Approver.**
+**A planned work order, approved up Dana's line.**
 
 ```text
 Pump 3 › Jobs ›
 ▾ Job: Replace mechanical seal
     Type Of: Work order
-    State: Done  ⏳ awaiting approval
-        Approver: → Site Engineer (from Site B)
+    State: Done  ⏳ pending · Site Engineer (Dana's line)
     Addresses: → Issue: Seal weeping
     Lead: → Dana
     Participants: → Sam
     Due: 20 Dec
-    ☑ Isolate and drain
-    ☑ Fit new seal
-    ☑ Test run, no leak
+    ☐ Seal no longer weeps            ← the outcome
+    ☰ Seal change  3/3                ← the steps
+        ✓ Isolate and drain
+        ✓ Fit new seal
+        ✓ Test run, no leak
     Photo: seal fitted
 ```
 
-*Options:* an Approver on the job itself instead of inherited; or *Done* not
-marked, and nothing waits.
+*Options:* no routing rule on job State, and nothing waits.
 
 **A work order with a field sign-off and the requester's acceptance.**
 
@@ -1409,8 +1445,7 @@ Site B › Air receiver AR-1 › Jobs ›
     Inspector: → J. Patel (Acme)
     ☑ Examination done   ⟳ every 14 months from 1 Jan 2026 · due 1 Mar 2027
     Certificate: AR-1-2026.pdf
-    State: Done  ⏳ awaiting approval
-        Approver: → Site Engineer (from Site B)
+    State: Done  ⏳ pending · Site Engineer (Lee's line)
 ```
 
 **A paused PPM** (§5.6).
@@ -1472,15 +1507,16 @@ Site B › Store roof › Jobs ›
     Requested by: → Kim
     Contractor: → Top Roofing Ltd
     Quote: £1,850  ✔ 9 Dec
-        Approver: → Facilities Manager (from Site B)
+        Approver: → Facilities Manager (from Site B)   ← question 24
     PO number: 4410-221
     ☐ Repair the leak
     Photos: before
     Accepted by: →                    ← Kim, after checking it in the rain
 ```
 
-The quote waits for approval because the *Quote* Definition is marked; the work
-is accepted by a field.
+The quote waits for the Facilities Manager because the site names them, whoever
+enters it: the thing's authority, open (question 24). The work is accepted by a
+field.
 
 **A contractor's PPM.** The same as *A round on the thing* above, with
 *Contractor: → Acme Fire Ltd*; the contractor's person takes the readings,
@@ -1502,8 +1538,10 @@ Boiler house › Jobs ›
 ```
 
 When the Area Authority sets *Granted*, it's approved as written. If Sam sets it
-instead, it reads *Granted ⏳*. *Exposes:* approve-after records the shortcut
-but doesn't stop it. A hard stop needs held edits (LATER) or access.
+instead, it reads *Granted ⏳*. That needs the thing's authority (question 24):
+up Sam's own line it would go to his manager, not the Area Authority.
+*Exposes:* approve-after records the shortcut but doesn't stop it. A hard stop
+needs held edits (LATER) or access.
 
 ### 14.9 What these expose
 
@@ -1529,7 +1567,7 @@ never wrong"). So the tree itself can't be falsified by a view. Past values
 appear only in **lenses**, which can show history and filter by a date range,
 a person or a value (SPEC → *Lenses → Anatomy*), and reports are lenses. That
 is where a warped picture could come from, and also the approval display
-(§10), which may show the last approved value instead of the newest.
+(§10), which marks a pending value as pending.
 
 **Proposed: three rules, all about drawing, none needing a service.**
 
@@ -1540,8 +1578,8 @@ is where a warped picture could come from, and also the approval display
 2. **What isn't live says so where it sits.** A past value never draws without
    its date: *140 psi · 3 Dec*. A lens filtered by date shows its range in its
    header: *Changes · 1–7 Dec*. A value is never drawn without its field's
-   label (or a column header). The approval display marks its value: *150
-   (approved) · 160 waiting*.
+   label (or a column header). A pending value is marked: *160 pending (was
+   150)*.
 3. **What's left out is counted.** Hidden rows already show as *Hidden here
    (3)* in Node Details; a filtered lens says *12 of 40* and its filters read
    as words. Omission is the likelier way to mislead than falsehood, so it is
